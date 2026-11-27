@@ -33,7 +33,9 @@ export default async function CarrierPage({ params }: Props) {
     ["Median take-home", agg ? `${formatUsd(roundMoney(agg.medianTakeHomeCents))}` : "—", "/wk", p.categoryRanks ? `#${p.categoryRanks.take_home} in take-home` : null],
     ["Pay as promised", pct(agg?.payAccuracy), "", p.categoryRanks ? `#${p.categoryRanks.pay_accuracy} in pay accuracy` : null],
     ["Home time honored", pct(agg?.homeTime), "", p.categoryRanks ? `#${p.categoryRanks.home_time} in home time` : null],
-    ["Would tell a buddy", pct(agg?.recommend), "", agg?.ratingDrivers ? `${agg.recommendYes} of ${agg.ratingDrivers} drivers said yes` : null],
+    ["Detention paid", pct(agg?.detentionPay), "", agg?.ratingDrivers ? `${agg.ratingDrivers} drivers answered` : null],
+    ["Layovers paid", pct(agg?.layoverPay), "", agg?.ratingDrivers ? `${agg.ratingDrivers} drivers answered` : null],
+    ["Equipment", pct(agg?.equipment), "", agg?.ratingDrivers ? `rated good · ${agg.ratingDrivers} drivers answered` : null],
   ] as const;
 
   return (
@@ -120,11 +122,11 @@ export default async function CarrierPage({ params }: Props) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {stats.map(([label, value, unit, sub]) => (
-                <div key={label} className="card flex flex-col gap-1.5 p-[22px]">
+                <div key={label} className="card flex flex-col gap-1.5 p-5">
                   <div className="text-sm text-muted">{label}</div>
-                  <div className="font-display text-[34px] font-bold">
+                  <div className="font-display text-[30px] font-bold">
                     {value}
                     {unit ? <span className="text-base font-medium text-muted"> {unit}</span> : null}
                   </div>

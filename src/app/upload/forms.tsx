@@ -153,7 +153,9 @@ function Field(props: { label: string; name: string } & React.InputHTMLAttribute
 const QUESTIONS = [
   { name: "payAsPromised", label: "Was your pay what they promised?", options: [["yes", "Yes"], ["mostly", "Mostly"], ["no", "No"]] },
   { name: "homeTime", label: "Did they get you home when promised?", options: [["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]] },
-  { name: "recommend", label: "Would you tell a buddy to drive here?", options: [["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]] },
+  { name: "detentionPay", label: "Do they pay detention?", options: [["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]] },
+  { name: "layoverPay", label: "Do they pay layovers?", options: [["yes", "Yes"], ["sometimes", "Sometimes"], ["no", "No"]] },
+  { name: "equipment", label: "How's the equipment?", options: [["good", "Good"], ["ok", "OK"], ["bad", "Bad"]] },
 ] as const;
 
 export function RateForm({ id }: { id: string }) {

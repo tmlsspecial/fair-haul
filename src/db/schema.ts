@@ -119,7 +119,10 @@ export const ratings = pgTable(
       .references(() => carriers.id),
     payAsPromised: text("pay_as_promised").notNull(), // yes | mostly | no
     homeTime: text("home_time").notNull(), // yes | sometimes | no
-    recommend: text("recommend").notNull(), // yes | maybe | no
+    recommend: text("recommend"), // retired question (yes | maybe | no), kept for older ratings
+    detentionPay: text("detention_pay"), // yes | sometimes | no
+    layoverPay: text("layover_pay"), // yes | sometimes | no
+    equipment: text("equipment"), // good | ok | bad
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("ratings_statement_idx").on(t.statementId)],

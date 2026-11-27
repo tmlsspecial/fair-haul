@@ -107,7 +107,9 @@ async function seed() {
         carrierId: carrier.id,
         payAsPromised: pick(c.acc, "yes", "mostly", "no"),
         homeTime: pick(c.home, "yes", "sometimes", "no"),
-        recommend: pick((c.acc + c.home) / 2, "yes", "maybe", "no"),
+        detentionPay: pick(c.acc - 0.15, "yes", "sometimes", "no"),
+        layoverPay: pick(c.acc - 0.25, "yes", "sometimes", "no"),
+        equipment: pick(c.home, "good", "ok", "bad"),
       });
     }
   }

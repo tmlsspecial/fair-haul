@@ -215,7 +215,9 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
 const ANSWERS = {
   payAsPromised: ["yes", "mostly", "no"],
   homeTime: ["yes", "sometimes", "no"],
-  recommend: ["yes", "maybe", "no"],
+  detentionPay: ["yes", "sometimes", "no"],
+  layoverPay: ["yes", "sometimes", "no"],
+  equipment: ["good", "ok", "bad"],
 } as const;
 
 export async function rateStatement(_: FormState, form: FormData): Promise<FormState> {
@@ -230,13 +232,15 @@ export async function rateStatement(_: FormState, form: FormData): Promise<FormS
   };
   const payAsPromised = pick("payAsPromised");
   const homeTime = pick("homeTime");
-  const recommend = pick("recommend");
-  if (!payAsPromised || !homeTime || !recommend) return { error: "Answer all three, or skip for now." };
+  const detentionPay = pick("detentionPay");
+  const layoverPay = pick("layoverPay");
+  const equipment = pick("equipment");
+  if (!payAsPromised || !homeTime || !detentionPay || !layoverPay || !equipment) return { error: "Answer all five, or skip for now." };
 
   await db
     .insert(schema.ratings)
-    .values({ statementId: st.id, driverId: driver.id, carrierId: st.carrierId, payAsPromised, homeTime, recommend })
-    .onConflictDoUpdate({ target: schema.ratings.statementId, set: { payAsPromised, homeTime, recommend } });
+    .values({ statementId: st.id, driverId: driver.id, carrierId: st.carrierId, payAsPromised, homeTime, detentionPay, layoverPay, equipment })
+    .onConflictDoUpdate({ target: schema.ratings.statementId, set: { payAsPromised, homeTime, detentionPay, layoverPay, equipment } });
 
   redirect(`/upload/${st.id}/result`);
 }

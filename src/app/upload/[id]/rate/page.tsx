@@ -28,7 +28,7 @@ export default async function RatePage({ params }: { params: Promise<{ id: strin
     <StepShell step="Step 2 of 2">
       <div className="flex flex-col gap-1.5">
         <h1 className="font-display text-3xl font-bold leading-tight">How&apos;s {short} treating you?</h1>
-        <p className="text-[15px] text-muted">Three taps. No typing. Your answers are anonymous.</p>
+        <p className="text-[15px] text-muted">Five quick taps. No typing. Your answers are anonymous.</p>
       </div>
       <RateForm id={id} />
       <Link href={`/upload/${id}/result`} className="text-center text-sm text-muted">

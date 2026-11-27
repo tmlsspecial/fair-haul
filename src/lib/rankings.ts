@@ -28,7 +28,9 @@ export type RatingRow = {
   driverId: string;
   payAsPromised: string;
   homeTime: string;
-  recommend: string;
+  detentionPay: string | null;
+  layoverPay: string | null;
+  equipment: string | null;
   createdAt: Date;
 };
 
@@ -39,13 +41,14 @@ export type CarrierAggregate = {
   medianTakeHomeCents: number;
   payAccuracy: number | null; // 0..1
   homeTime: number | null;
-  recommend: number | null;
-  recommendYes: number;
+  detentionPay: number | null;
+  layoverPay: number | null;
+  equipment: number | null;
   ratingDrivers: number;
   eligible: boolean;
 };
 
-const SCORE: Record<string, number> = { yes: 1, mostly: 0.5, sometimes: 0.5, maybe: 0.5, no: 0 };
+const SCORE: Record<string, number> = { yes: 1, mostly: 0.5, sometimes: 0.5, maybe: 0.5, no: 0, good: 1, ok: 0.5, bad: 0 };
 
 /** Each driver counts once: their own median week, then the carrier's median of those. */
 function driverMedians(rows: StatementRow[]): Map<string, number> {
@@ -86,8 +89,11 @@ export function aggregateCarriers(statements: StatementRow[], ratings: RatingRow
   for (const [carrierId, rows] of byCarrier) {
     const medians = [...driverMedians(rows).values()];
     const rs = ratingsByCarrier.get(carrierId) ?? [];
-    const avg = (key: "payAsPromised" | "homeTime" | "recommend") =>
-      rs.length ? rs.reduce((sum, r) => sum + (SCORE[r[key]] ?? 0), 0) / rs.length : null;
+    // Average over the drivers who answered that question (older ratings may not have every question).
+    const avg = (key: "payAsPromised" | "homeTime" | "detentionPay" | "layoverPay" | "equipment") => {
+      const answered = rs.filter((r) => r[key] != null && SCORE[r[key]!] != null);
+      return answered.length ? answered.reduce((sum, r) => sum + SCORE[r[key]!], 0) / answered.length : null;
+    };
     out.set(carrierId, {
       carrierId,
       statementCount: rows.length,
@@ -95,8 +101,9 @@ export function aggregateCarriers(statements: StatementRow[], ratings: RatingRow
       medianTakeHomeCents: median(medians),
       payAccuracy: avg("payAsPromised"),
       homeTime: avg("homeTime"),
-      recommend: avg("recommend"),
-      recommendYes: rs.filter((r) => r.recommend === "yes").length,
+      detentionPay: avg("detentionPay"),
+      layoverPay: avg("layoverPay"),
+      equipment: avg("equipment"),
       ratingDrivers: rs.length,
       eligible: rows.length >= RULES.minStatements && medians.length >= RULES.minDrivers,
     });

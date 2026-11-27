@@ -70,7 +70,9 @@ async function loadRatings(carrierIds: string[]): Promise<RatingRow[]> {
       driverId: schema.ratings.driverId,
       payAsPromised: schema.ratings.payAsPromised,
       homeTime: schema.ratings.homeTime,
-      recommend: schema.ratings.recommend,
+      detentionPay: schema.ratings.detentionPay,
+      layoverPay: schema.ratings.layoverPay,
+      equipment: schema.ratings.equipment,
       createdAt: schema.ratings.createdAt,
     })
     .from(schema.ratings)
