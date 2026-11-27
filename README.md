@@ -50,3 +50,5 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
 ## Before launch (not code)
 
 Lawyer review of Terms, Privacy and the CDL consent text (Illinois BIPA), data retention policy, carrier dispute process, trademark clearance for "Fair Haul", and a separate LLC.
+
+Deploys: Railway builds every push to `main` automatically.
