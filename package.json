@@ -5,14 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start -p ${PORT:-3000}",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "lint": "eslint",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:clear": "tsx --env-file=.env.local scripts/seed.ts --clear",
-    "start:prod": "node scripts/migrate.mjs && next start -p ${PORT:-3000}"
+    "start:prod": "node scripts/migrate.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
