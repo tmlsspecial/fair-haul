@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { getSession } from "@/lib/session";
-import { getDriver, getDriverStatements } from "@/lib/data";
+import { EQUIPMENT, getDriver, getDriverStatements } from "@/lib/data";
 import { formatUsd } from "@/lib/stats";
 import { logout } from "../signup/actions";
 
@@ -27,7 +27,10 @@ export default async function MePage() {
     <StepShell step={driver.legalName ?? undefined}>
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-bold">My pay</h1>
-        <p className="text-[15px] text-muted">Only you can see this page.</p>
+        <p className="text-[15px] text-muted">
+          Only you can see this page. You run: <strong className="text-fg">{EQUIPMENT[driver.equipment as keyof typeof EQUIPMENT] ?? "not set"}</strong> ·{" "}
+          <Link href="/signup/equipment">Change</Link>
+        </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">

@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { startPhone, verifyPhone, resendCode, submitCdl, type FormState } from "./actions";
+import { startPhone, verifyPhone, resendCode, submitCdl, setEquipment, type FormState } from "./actions";
 import { ErrorBox } from "@/components/site";
 
 const initial: FormState = {};
@@ -136,6 +136,34 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       <div className="flex-1" />
       <button className="btn-primary w-full" disabled={pending}>
         {pending ? "Checking your CDL…" : "Verify my CDL"}
+      </button>
+    </form>
+  );
+}
+
+export function EquipmentForm({ options, current, next }: { options: { value: string; label: string; hint: string }[]; current: string | null; next?: string }) {
+  const [state, action, pending] = useActionState(setEquipment, initial);
+  return (
+    <form action={action} className="flex flex-1 flex-col gap-5">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
+      <fieldset className="flex flex-col gap-2.5">
+        <legend className="sr-only">Equipment</legend>
+        {options.map((o) => (
+          <label key={o.value} className="cursor-pointer">
+            <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="peer sr-only" />
+            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-xl border border-line-2 bg-card px-4 py-3 peer-checked:border-2 peer-checked:border-action peer-checked:bg-action-soft peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+              <span className="flex flex-col">
+                <span className="text-base font-semibold">{o.label}</span>
+                <span className="text-[13px] text-muted">{o.hint}</span>
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <ErrorBox message={state.error} />
+      <div className="flex-1" />
+      <button className="btn-primary w-full" disabled={pending}>
+        {pending ? "Saving…" : "Continue"}
       </button>
     </form>
   );

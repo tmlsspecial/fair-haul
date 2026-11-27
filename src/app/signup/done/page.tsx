@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { CheckIcon } from "@/components/icons";
 import { getSession } from "@/lib/session";
-import { getDriver } from "@/lib/data";
+import { EQUIPMENT, getDriver } from "@/lib/data";
 
 export const metadata = { title: "You're verified" };
 
@@ -24,6 +24,7 @@ export default async function DonePage() {
   const driver = await getDriver(session.driverId);
   if (!driver) redirect("/signup");
   if (driver.status === "pending_cdl") redirect("/signup/cdl");
+  if (!driver.equipment) redirect("/signup/equipment");
   const review = driver.status === "flagged";
 
   return (
@@ -44,6 +45,7 @@ export default async function DonePage() {
       <div className="card flex flex-col px-[18px] py-1.5">
         <Row label="Phone number" value="Confirmed" />
         <Row label={`CDL · Class ${driver.cdlClass ?? "A"}`} value={review ? "In review" : "Verified"} good={!review} />
+        <Row label="Equipment" value={EQUIPMENT[driver.equipment as keyof typeof EQUIPMENT] ?? "Not set"} good={false} />
         <Row label="CDL photo" value="Deleted" good={false} />
       </div>
       <p className="text-center text-[13px] leading-relaxed text-muted">Your settlements need to show the same name as your CDL to count.</p>

@@ -28,6 +28,7 @@ export const drivers = pgTable("drivers", {
   cdlClass: text("cdl_class"),
   cdlState: text("cdl_state"),
   cdlExpires: date("cdl_expires"),
+  equipment: text("equipment"), // what they run: dry_van | reefer | flatbed | box_truck | car_hauler
   // pending_cdl -> verified | flagged | rejected
   status: text("status").notNull().default("pending_cdl"),
   flagReasons: jsonb("flag_reasons").$type<string[]>().notNull().default([]),
@@ -79,7 +80,7 @@ export const statements = pgTable(
     payPeriodStart: date("pay_period_start"),
     payPeriodEnd: date("pay_period_end"),
     payType: text("pay_type"), // cpm | percent | owner_op | hourly | other
-    equipment: text("equipment").notNull().default("dry_van"), // dry_van | reefer | flatbed | other
+    equipment: text("equipment").notNull().default("dry_van"), // dry_van | reefer | flatbed | box_truck | car_hauler
     miles: integer("miles"),
     ratePerMile: doublePrecision("rate_per_mile"), // dollars
     grossCents: integer("gross_cents"),

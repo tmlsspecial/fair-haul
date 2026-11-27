@@ -108,7 +108,7 @@ Read it and return only JSON with these keys. Money as plain numbers in US dolla
   "gross_pay": number | null,             // total earnings before deductions
   "total_deductions": number | null,      // total of all deductions (fuel, advances, escrow, insurance, taxes, etc.) as a positive number
   "net_pay": number | null,               // the amount actually paid to the driver
-  "equipment": "dry_van" | "reefer" | "flatbed" | "other" | null,
+  "equipment": "dry_van" | "reefer" | "flatbed" | "box_truck" | "car_hauler" | "other" | null, // only if the statement says so
   "signs_of_digital_editing": boolean     // mismatched fonts, pasted or altered numbers
 }`;
 
@@ -127,7 +127,7 @@ const SettlementSchema = z.object({
   gross_pay: z.number().nullable(),
   total_deductions: z.number().nullable(),
   net_pay: z.number().nullable(),
-  equipment: z.enum(["dry_van", "reefer", "flatbed", "other"]).nullable(),
+  equipment: z.enum(["dry_van", "reefer", "flatbed", "box_truck", "car_hauler", "other"]).nullable(),
   signs_of_digital_editing: z.boolean().default(false),
 });
 
@@ -177,7 +177,7 @@ export async function readSettlement(bytes: Buffer, mime: AcceptedType, dev?: { 
       grossCents: gross,
       deductionsCents: 4500,
       netCents: gross - 4500,
-      equipment: "dry_van",
+      equipment: null,
       looksEdited: false,
     };
   }

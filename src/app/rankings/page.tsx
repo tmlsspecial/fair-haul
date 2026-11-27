@@ -1,7 +1,7 @@
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
-import { getRankings } from "@/lib/data";
+import { driverHasVerifiedStatement, getDriver, getRankings } from "@/lib/data";
 import { getSession } from "@/lib/session";
 import { rankingParams, rankingTitle } from "@/lib/params";
 
@@ -13,7 +13,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function RankingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
-  const { state, equipment, sort } = rankingParams(await searchParams);
+  const sp = await searchParams;
+  const [driver, hasUploaded] = await Promise.all([getDriver(session.driverId), driverHasVerifiedStatement(session.driverId)]);
+  const { state, equipment, sort } = rankingParams({ ...sp, equipment: sp.equipment ?? driver?.equipment ?? undefined });
   const rankings = signedIn ? await getRankings({ state, equipment, sort }) : null;
 
   return (
@@ -29,7 +31,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
           basePath="/rankings"
           locked={!signedIn}
         />
-        {rankings ? <RankingsTable rows={rankings.rows} showState={!state} /> : <LockedRankings rows={8} />}
+        {rankings ? <RankingsTable rows={rankings.rows} showState={!state} showPay={hasUploaded} /> : <LockedRankings rows={8} />}
         <p className="text-[13px] leading-relaxed text-muted">
           Take-home is net pay after every deduction, rounded to the nearest $5. Each driver counts once, using their own median week. Overall rank
           blends take-home (60%), pay as promised (20%) and home time honored (20%). Advertising never changes a rank.

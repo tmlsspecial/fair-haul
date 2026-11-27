@@ -13,7 +13,8 @@ import {
   type RatingRow,
 } from "./rankings";
 
-export const EQUIPMENT = { dry_van: "Dry van", reefer: "Reefer", flatbed: "Flatbed", other: "Other" } as const;
+export const EQUIPMENT = { dry_van: "Dry van", reefer: "Reefer", flatbed: "Flatbed", box_truck: "Box truck", car_hauler: "Car hauler" } as const;
+export const EQUIPMENT_KEYS = Object.keys(EQUIPMENT) as (keyof typeof EQUIPMENT)[];
 export type Equipment = keyof typeof EQUIPMENT;
 export const PAY_TYPES: Record<string, string> = {
   cpm: "Cents per mile",
@@ -114,9 +115,20 @@ export async function getRankings(opts: { state?: string | null; equipment?: str
   };
 }
 
-export async function getCarrierProfile(dot: string, equipment = "dry_van") {
+export async function getCarrierProfile(dot: string, equipmentArg?: string) {
   const [carrier] = await db.select().from(schema.carriers).where(eq(schema.carriers.dot, dot)).limit(1);
   if (!carrier) return null;
+  // Default to the equipment most of this carrier's statements are for.
+  const [main] = equipmentArg
+    ? [{ equipment: equipmentArg }]
+    : await db
+        .select({ equipment: schema.statements.equipment, n: sql<number>`count(*)::int` })
+        .from(schema.statements)
+        .where(and(eq(schema.statements.carrierId, carrier.id), eq(schema.statements.status, "verified")))
+        .groupBy(schema.statements.equipment)
+        .orderBy(sql`count(*) desc`)
+        .limit(1);
+  const equipment = main?.equipment ?? "dry_van";
 
   const national = await getRankings({ equipment });
   const nationalRow = national.rows.find((r) => r.carrierId === carrier.id) ?? null;
@@ -128,6 +140,7 @@ export async function getCarrierProfile(dot: string, equipment = "dry_van") {
 
   return {
     carrier,
+    equipment,
     agg,
     nationalRank: nationalRow?.rank ?? null,
     nationalTotal: national.totalRanked,
@@ -172,12 +185,13 @@ export async function getComparisonForStatement(statementId: string) {
   return { statement: s.st, carrier: s.carrier, comparison };
 }
 
+/** True once the driver has confirmed at least one statement (counted or waiting for review). Unlocks carrier take-home pay. */
 export async function driverHasVerifiedStatement(driverId: string | undefined) {
   if (!driverId) return false;
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(schema.statements)
-    .where(and(eq(schema.statements.driverId, driverId), eq(schema.statements.status, "verified")));
+    .where(and(eq(schema.statements.driverId, driverId), inArray(schema.statements.status, ["verified", "flagged"])));
   return (row?.n ?? 0) > 0;
 }
 
@@ -200,7 +214,7 @@ export async function getDriverStatements(driverId: string) {
  * Public homepage numbers: the national snapshot and per-state summaries.
  * Carrier names for each state's top 3 are only included when includeCarriers is true (signed-in drivers).
  */
-export async function getPublicStats(opts: { equipment?: string; includeCarriers: boolean }) {
+export async function getPublicStats(opts: { equipment?: string; includeCarriers: boolean; includeCarrierPay: boolean }) {
   const rows = await loadRows({ equipment: opts.equipment ?? "dry_van" });
   const ratings = await loadRatings([...new Set(rows.map((r) => r.carrierId))]);
   const snapshot = paySnapshot(rows);
@@ -222,7 +236,12 @@ export async function getPublicStats(opts: { equipment?: string; includeCarriers
         topCount: s.top.length,
         // Names, DOTs and pay only for signed-in drivers; logged-out visitors get nothing but the count.
         top: opts.includeCarriers
-          ? s.top.map((t) => ({ rank: t.rank, name: byId.get(t.carrierId)?.legalName ?? "", dot: byId.get(t.carrierId)?.dot ?? "", medianCents: t.medianTakeHomeCents }))
+          ? s.top.map((t) => ({
+              rank: t.rank,
+              name: byId.get(t.carrierId)?.legalName ?? "",
+              dot: byId.get(t.carrierId)?.dot ?? "",
+              medianCents: opts.includeCarrierPay ? t.medianTakeHomeCents : null,
+            }))
           : null,
       },
     ]),

@@ -71,7 +71,7 @@ function Table({ children, showState = true }: { children: React.ReactNode; show
   );
 }
 
-export function RankingsTable({ rows, showState = true, limit }: { rows: RankingRow[]; showState?: boolean; limit?: number }) {
+export function RankingsTable({ rows, showState = true, limit, showPay = true }: { rows: RankingRow[]; showState?: boolean; limit?: number; showPay?: boolean }) {
   const list = limit ? rows.slice(0, limit) : rows;
   if (list.length === 0) {
     return (
@@ -91,7 +91,15 @@ export function RankingsTable({ rows, showState = true, limit }: { rows: Ranking
             </Link>
           </td>
           {showState ? <td className="px-5 py-4 text-soft">{r.carrier.state ?? "—"}</td> : null}
-          <td className="px-5 py-4 font-bold text-good">{formatUsd(roundMoney(r.medianTakeHomeCents))}</td>
+          <td className="px-5 py-4 font-bold text-good">
+            {showPay ? (
+              formatUsd(roundMoney(r.medianTakeHomeCents))
+            ) : (
+              <Link href="/upload" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-action">
+                <LockIcon size={14} color="#B8443E" /> Upload to see
+              </Link>
+            )}
+          </td>
           <td className="px-5 py-4">{pct(r.payAccuracy)}</td>
           <td className="px-5 py-4">{pct(r.homeTime)}</td>
           <td className="px-5 py-4 text-muted">

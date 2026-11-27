@@ -5,7 +5,7 @@ import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rank
 import { CheckIcon, UploadIcon } from "@/components/icons";
 import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
-import { getPublicStats, getRankings, US_STATES } from "@/lib/data";
+import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
 import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
 import { getSession } from "@/lib/session";
@@ -14,13 +14,19 @@ import { rankingParams, rankingTitle } from "@/lib/params";
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
-  const { state, equipment, sort } = rankingParams(await searchParams);
+  const sp = await searchParams;
+  const [driver, hasUploaded] = await Promise.all([getDriver(session.driverId), driverHasVerifiedStatement(session.driverId)]);
+  // Signed-in drivers see their own equipment by default.
+  const myEquipment = (driver?.equipment as Equipment | null) ?? "dry_van";
+  const { state, equipment, sort } = rankingParams({ ...sp, equipment: sp.equipment ?? myEquipment });
   // Logged-out visitors get no ranking data at all, not even hidden in the page.
-  const [rankings, publicStats] = await Promise.all([
+  const [rankings, allStats] = await Promise.all([
     signedIn ? getRankings({ state, equipment, sort }) : null,
-    getPublicStats({ equipment: "dry_van", includeCarriers: signedIn }),
+    Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded }))),
   ]);
-  const qs = new URLSearchParams({ ...(state ? { state } : {}), ...(equipment !== "dry_van" ? { equipment } : {}), ...(sort !== "overall" ? { sort } : {}) }).toString();
+  const statsByEquipment = Object.fromEntries(EQUIPMENT_KEYS.map((e, i) => [e, allStats[i].states]));
+  const snapshot = allStats[EQUIPMENT_KEYS.indexOf(myEquipment)].snapshot;
+  const qs = new URLSearchParams({ ...(state ? { state } : {}), ...(equipment !== myEquipment ? { equipment } : {}), ...(sort !== "overall" ? { sort } : {}) }).toString();
 
   return (
     <>
@@ -67,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
-        <PaySnapshotSection s={publicStats.snapshot} signedIn={signedIn} />
+        <PaySnapshotSection s={snapshot} signedIn={signedIn} equipmentLabel={EQUIPMENT[myEquipment]} />
 
         <section id="rankings" className="scroll-mt-20">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-[72px]">
@@ -82,7 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             />
             {rankings ? (
               <>
-                <RankingsTable rows={rankings.rows} limit={5} showState={!state} />
+                <RankingsTable rows={rankings.rows} limit={5} showState={!state} showPay={hasUploaded} />
                 {rankings.totalRanked > 5 ? (
                   <Link href={`/rankings${qs ? "?" + qs : ""}`} className="self-start text-[15px] font-semibold">
                     See all {rankings.totalRanked} ranked carriers
@@ -99,12 +105,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-[72px]">
             <div className="flex flex-col gap-2">
               <h2 className="font-display text-[clamp(28px,4vw,40px)] font-bold leading-tight text-brand">Driver pay by state</h2>
-              <p className="text-[15px] text-muted">Tap a state to see what dry van drivers there typically take home, and who pays the most.</p>
+              <p className="text-[15px] text-muted">Pick your equipment, then tap a state to see what drivers there typically take home and who pays the most.</p>
             </div>
             <StateMap
               shapes={stateShapes()}
               viewBox={MAP_VIEWBOX}
-              stats={publicStats.states}
+              statsByEquipment={statsByEquipment}
+              equipmentOptions={EQUIPMENT_KEYS.map((e) => ({ value: e, label: EQUIPMENT[e] }))}
+              defaultEquipment={myEquipment}
+              canSeeCarrierPay={hasUploaded}
               names={US_STATES}
               signedIn={signedIn}
               minDrivers={RULES.minDriversPublic}

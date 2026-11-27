@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { CheckIcon, LockIcon } from "@/components/icons";
-import { driverHasVerifiedStatement, getCarrierProfile, PAY_TYPES, US_STATES } from "@/lib/data";
+import { driverHasVerifiedStatement, getCarrierProfile, EQUIPMENT, PAY_TYPES, US_STATES } from "@/lib/data";
 import { getSession } from "@/lib/session";
 import { RULES } from "@/lib/rankings";
 import { formatUsd, roundMoney } from "@/lib/stats";
@@ -30,7 +30,7 @@ export default async function CarrierPage({ params }: Props) {
   const uploadHref = signedIn ? "/upload" : "/signup";
 
   const stats = [
-    ["Median take-home", agg ? `${formatUsd(roundMoney(agg.medianTakeHomeCents))}` : "—", "/wk", p.categoryRanks ? `#${p.categoryRanks.take_home} in take-home` : null],
+    ["Median take-home", agg && unlocked ? `${formatUsd(roundMoney(agg.medianTakeHomeCents))}` : null, "/wk", p.categoryRanks ? `#${p.categoryRanks.take_home} in take-home` : null],
     ["Pay as promised", pct(agg?.payAccuracy), "", p.categoryRanks ? `#${p.categoryRanks.pay_accuracy} in pay accuracy` : null],
     ["Home time honored", pct(agg?.homeTime), "", p.categoryRanks ? `#${p.categoryRanks.home_time} in home time` : null],
     ["Detention paid", pct(agg?.detentionPay), "", agg?.ratingDrivers ? `${agg.ratingDrivers} drivers answered` : null],
@@ -78,7 +78,7 @@ export default async function CarrierPage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               <div className="card flex flex-col gap-0.5 px-6 py-4">
                 <div className="font-display text-[44px] font-bold leading-none text-brand">#{p.nationalRank}</div>
-                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · dry van</div>
+                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · {(EQUIPMENT[p.equipment as keyof typeof EQUIPMENT] ?? "dry van").toLowerCase()}</div>
               </div>
               {p.stateRank ? (
                 <div className="card flex flex-col gap-0.5 px-6 py-4">
@@ -126,10 +126,16 @@ export default async function CarrierPage({ params }: Props) {
               {stats.map(([label, value, unit, sub]) => (
                 <div key={label} className="card flex flex-col gap-1.5 p-5">
                   <div className="text-sm text-muted">{label}</div>
-                  <div className="font-display text-[30px] font-bold">
-                    {value}
-                    {unit ? <span className="text-base font-medium text-muted"> {unit}</span> : null}
-                  </div>
+                  {value == null ? (
+                    <Link href="/upload" className="flex items-center gap-1.5 py-1.5 text-[15px] font-semibold text-action">
+                      <LockIcon size={16} color="#B8443E" /> Upload to see
+                    </Link>
+                  ) : (
+                    <div className="font-display text-[30px] font-bold">
+                      {value}
+                      {unit ? <span className="text-base font-medium text-muted"> {unit}</span> : null}
+                    </div>
+                  )}
                   {sub ? <div className="text-[13px] text-muted">{sub}</div> : null}
                 </div>
               ))}

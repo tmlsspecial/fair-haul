@@ -9,6 +9,7 @@ import { readSettlement, sniffType } from "@/lib/ai";
 import { findCarrierByDot, findCarrierByName } from "@/lib/fmcsa";
 import { runStatementChecks } from "@/lib/checks";
 import { devMode } from "@/lib/env";
+import { EQUIPMENT } from "@/lib/data";
 
 export type FormState = { error?: string | null };
 
@@ -21,6 +22,7 @@ async function currentDriver() {
   if (!driver) redirect("/signup");
   if (driver.status === "pending_cdl") redirect("/signup/cdl");
   if (driver.status === "rejected") redirect("/signup/rejected");
+  if (!driver.equipment) redirect("/signup/equipment");
   return driver;
 }
 
@@ -73,7 +75,7 @@ export async function uploadStatement(_: FormState, form: FormData): Promise<For
       payPeriodStart: read.payPeriodStart,
       payPeriodEnd: read.payPeriodEnd,
       payType: read.payType,
-      equipment: read.equipment ?? "dry_van",
+      equipment: read.equipment && read.equipment !== "other" ? read.equipment : driver.equipment ?? "dry_van",
       miles: read.miles,
       ratePerMile: read.ratePerMile,
       grossCents: read.grossCents,
@@ -124,6 +126,7 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
   const next = {
     payPeriodEnd: editing ? String(form.get("payPeriodEnd") || "") || st.payPeriodEnd : st.payPeriodEnd,
     payType: editing ? String(form.get("payType") || "") || st.payType : st.payType,
+    equipment: editing && String(form.get("equipment") ?? "") in EQUIPMENT ? String(form.get("equipment")) : st.equipment,
     miles: editing ? toInt(form.get("miles")) : st.miles,
     netCents: editing ? toCents(form.get("net")) : st.netCents,
   };
@@ -200,6 +203,7 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
       carrierId,
       payPeriodEnd: next.payPeriodEnd,
       payType: next.payType,
+      equipment: next.equipment,
       miles: next.miles,
       netCents: next.netCents,
       driverEdited: Boolean(changedNumbers),

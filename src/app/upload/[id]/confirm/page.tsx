@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { StepShell, Note } from "@/components/site";
 import { CheckIcon } from "@/components/icons";
 import { getSession } from "@/lib/session";
-import { PAY_TYPES } from "@/lib/data";
+import { EQUIPMENT, PAY_TYPES } from "@/lib/data";
 import { formatUsd } from "@/lib/stats";
 import { ConfirmForm } from "../../forms";
 import { discardStatement } from "../../actions";
@@ -47,6 +47,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
     ],
     ["Pay week", `${fmtDate(st.payPeriodStart)} – ${fmtDate(st.payPeriodEnd)}`],
     ["Pay type", PAY_TYPES[st.payType ?? ""] ?? "Not shown"],
+    ["Equipment", EQUIPMENT[st.equipment as keyof typeof EQUIPMENT] ?? st.equipment],
     ["Miles", st.miles?.toLocaleString("en-US") ?? "Not shown"],
   ];
 
@@ -65,6 +66,8 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
         miles={st.miles}
         netDollars={st.netCents == null ? null : st.netCents / 100}
         payTypes={PAY_TYPES}
+        equipment={st.equipment}
+        equipmentOptions={EQUIPMENT}
       >
         <div className="card flex flex-col px-[18px] py-1.5">
           {lines.map(([k, v]) => (

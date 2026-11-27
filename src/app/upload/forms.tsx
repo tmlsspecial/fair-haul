@@ -79,6 +79,8 @@ type ConfirmProps = {
   miles: number | null;
   netDollars: number | null;
   payTypes: Record<string, string>;
+  equipment: string;
+  equipmentOptions: Record<string, string>;
   children: React.ReactNode; // the read-only summary
 };
 
@@ -101,6 +103,18 @@ export function ConfirmForm(p: ConfirmProps) {
             </label>
             <select id="payType" name="payType" defaultValue={p.payType ?? "cpm"} className="field">
               {Object.entries(p.payTypes).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="equipment" className="text-sm text-muted">
+              Equipment
+            </label>
+            <select id="equipment" name="equipment" defaultValue={p.equipment} className="field">
+              {Object.entries(p.equipmentOptions).map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
                 </option>

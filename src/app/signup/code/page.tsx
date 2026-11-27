@@ -17,8 +17,8 @@ export default async function CodePage() {
   if (!session.pendingPhone) redirect("/signup");
 
   return (
-    <StepShell step="Verify · 1 of 2">
-      <Progress total={2} done={1} />
+    <StepShell step="Verify · 1 of 3">
+      <Progress total={3} done={1} />
       <div className="flex flex-col gap-1.5">
         <h1 className="font-display text-3xl font-bold leading-tight">Enter the code we texted you</h1>
         <p className="text-[15px] leading-normal text-muted">

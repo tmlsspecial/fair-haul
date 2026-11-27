@@ -7,14 +7,14 @@ const TYPE_LABEL: Record<string, string> = { cpm: "Paid by the mile", percent: "
 const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleString("en-US");
 
 /** Public, anonymous pay numbers from every verified statement. Shown to everyone. */
-export function PaySnapshotSection({ s, signedIn }: { s: PaySnapshot; signedIn: boolean }) {
+export function PaySnapshotSection({ s, signedIn, equipmentLabel = "Dry van" }: { s: PaySnapshot; signedIn: boolean; equipmentLabel?: string }) {
   return (
     <section id="pay" className="scroll-mt-20 border-b border-line bg-card">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-7 px-6 py-16">
         <div className="flex flex-col gap-2">
           <div className="text-[13px] font-bold tracking-[0.12em] text-action">{s.shown ? "FROM REAL SETTLEMENTS" : "DRIVER PAY TODAY"}</div>
           <h2 className="font-display text-[clamp(28px,4vw,40px)] font-bold leading-tight text-brand">
-            {s.shown ? "What dry van drivers are really taking home" : "What the industry says drivers make"}
+            {s.shown ? `What ${equipmentLabel.toLowerCase()} drivers are really taking home` : "What the industry says drivers make"}
           </h2>
         </div>
 

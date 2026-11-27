@@ -65,6 +65,7 @@ async function seed() {
           legalName,
           nameKey: nameKey(legalName),
           cdlClass: "A",
+          equipment: "dry_van",
           cdlState: c.state,
           status: "verified",
           isDemo: true,

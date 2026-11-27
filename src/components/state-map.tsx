@@ -8,7 +8,7 @@ type StateStats = {
   drivers: number;
   medianCents: number | null;
   topCount: number;
-  top: { rank: number; name: string; dot: string; medianCents: number }[] | null;
+  top: { rank: number; name: string; dot: string; medianCents: number | null }[] | null;
 };
 
 const RAMP = ["#D7E2EC", "#B5C8DA", "#8FA9C3", "#6787A8", "#44617F"]; // mist blue, light → deep = lower → higher pay
@@ -18,12 +18,18 @@ const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleS
 export function StateMap(props: {
   shapes: StateShape[];
   viewBox: string;
-  stats: Record<string, StateStats>;
+  statsByEquipment: Record<string, Record<string, StateStats>>;
+  equipmentOptions: { value: string; label: string }[];
+  defaultEquipment: string;
+  canSeeCarrierPay: boolean;
   names: Record<string, string>;
   signedIn: boolean;
   minDrivers: number;
 }) {
-  const { shapes, stats, names } = props;
+  const { shapes, names } = props;
+  const [equipment, setEquipment] = useState(props.defaultEquipment);
+  const stats = useMemo(() => props.statsByEquipment[equipment] ?? {}, [props.statsByEquipment, equipment]);
+  const eqLabel = props.equipmentOptions.find((o) => o.value === equipment)?.label ?? "";
 
   // Color bins from the states that have published pay.
   const bins = useMemo(() => {
@@ -46,6 +52,14 @@ export function StateMap(props: {
   const name = names[selected] ?? selected;
 
   return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Equipment">
+        {props.equipmentOptions.map((o) => (
+          <button key={o.value} type="button" className="chip" aria-current={o.value === equipment} aria-pressed={o.value === equipment} onClick={() => setEquipment(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
     <div className="flex flex-wrap gap-6">
       <div className="min-w-0 flex-[999_1_560px]">
         <svg viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
@@ -122,7 +136,7 @@ export function StateMap(props: {
           <h3 className="font-display text-2xl font-bold text-brand">{name}</h3>
           {s?.medianCents != null ? (
             <>
-              <div className="text-sm text-muted">Typical weekly take-home</div>
+              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
               <div className="font-display text-4xl font-bold text-good">{usd(s.medianCents)}</div>
               <div className="text-[13px] text-muted">
                 Median of {s.drivers} verified drivers, after every deduction · last 8 weeks
@@ -137,7 +151,9 @@ export function StateMap(props: {
         </div>
 
         <div className="flex flex-col gap-2 border-t border-line pt-4">
-          <div className="text-[15px] font-semibold text-brand">Top carriers in {name}</div>
+          <div className="text-[15px] font-semibold text-brand">
+            Top {eqLabel.toLowerCase()} carriers in {name}
+          </div>
           {!s || s.topCount === 0 ? (
             <div className="text-sm text-muted">No carriers ranked here yet. Carriers need 8+ statements from 4+ drivers.</div>
           ) : s.top ? (
@@ -149,10 +165,17 @@ export function StateMap(props: {
                       <span className="font-display font-bold text-brand">#{t.rank}</span>
                       <span className="text-[15px] font-semibold">{t.name}</span>
                     </span>
-                    <span className="text-sm font-bold text-good">{usd(t.medianCents)}</span>
+                    {t.medianCents != null ? (
+                      <span className="text-sm font-bold text-good">{usd(t.medianCents)}</span>
+                    ) : null}
                   </Link>
                 </li>
               ))}
+              {!props.canSeeCarrierPay ? (
+                <li className="pt-2 text-[13px]">
+                  <Link href="/upload">Upload your first settlement</Link> to see what each one pays.
+                </li>
+              ) : null}
             </ol>
           ) : (
             <div className="relative min-h-[150px]">
@@ -176,6 +199,7 @@ export function StateMap(props: {
           )}
         </div>
       </aside>
+    </div>
     </div>
   );
 }

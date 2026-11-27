@@ -9,6 +9,7 @@ import { readCdl, sniffType } from "@/lib/ai";
 import { checkCdl } from "@/lib/checks";
 import { nameKey } from "@/lib/names";
 import { devMode } from "@/lib/env";
+import { EQUIPMENT } from "@/lib/data";
 
 export type FormState = { error?: string | null; info?: string | null };
 
@@ -58,7 +59,7 @@ export async function verifyPhone(_: FormState, form: FormData): Promise<FormSta
   await session.save();
 
   if (driver.status === "rejected") redirect("/signup/rejected");
-  redirect(driver.status === "pending_cdl" ? "/signup/cdl" : "/upload");
+  redirect(driver.status === "pending_cdl" ? "/signup/cdl" : !driver.equipment ? "/signup/equipment" : "/upload");
 }
 
 export async function submitCdl(_: FormState, form: FormData): Promise<FormState> {
@@ -127,7 +128,16 @@ export async function submitCdl(_: FormState, form: FormData): Promise<FormState
     })
     .where(eq(schema.drivers.id, session.driverId));
 
-  redirect("/signup/done");
+  redirect("/signup/equipment");
+}
+
+export async function setEquipment(_: FormState, form: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!session.driverId) redirect("/signup");
+  const value = String(form.get("equipment") ?? "");
+  if (!(value in EQUIPMENT)) return { error: "Pick what you run." };
+  await db.update(schema.drivers).set({ equipment: value }).where(eq(schema.drivers.id, session.driverId));
+  redirect(form.get("next") === "upload" ? "/upload" : "/signup/done");
 }
 
 export async function logout() {

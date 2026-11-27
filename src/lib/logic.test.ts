@@ -74,8 +74,9 @@ describe("runStatementChecks", () => {
 describe("checkCdl", () => {
   const cdl = { isCdl: true, fullName: "John Smith", licenseClass: "A", expires: "2029-05-01", state: "IL", looksEdited: false, isScreenshot: false };
   it("accepts a valid class A", () => expect(checkCdl(cdl, new Date("2026-11-27"))).toEqual({ rejectReason: null, flags: [] }));
-  it("rejects class B and expired", () => {
-    expect(checkCdl({ ...cdl, licenseClass: "B" }).rejectReason).toMatch(/Class A/);
+  it("accepts class B, rejects class C and expired", () => {
+    expect(checkCdl({ ...cdl, licenseClass: "B" }, new Date("2026-11-27")).rejectReason).toBeNull();
+    expect(checkCdl({ ...cdl, licenseClass: "C" }).rejectReason).toMatch(/Class A and Class B/);
     expect(checkCdl({ ...cdl, expires: "2020-01-01" }).rejectReason).toMatch(/expired/);
   });
 });
