@@ -11,7 +11,7 @@ const HINTS: Record<string, string> = {
   reefer: "Refrigerated trailer",
   flatbed: "Flatbed, step deck, open deck",
   box_truck: "Straight truck / box truck",
-  car_hauler: "Auto transport, open or enclosed",
+  car_hauler: "Car hauler, open or enclosed",
   other: "Tanker, intermodal, hotshot, dump, and more",
 };
 

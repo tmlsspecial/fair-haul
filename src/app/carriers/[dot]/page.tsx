@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { CheckIcon, LockIcon } from "@/components/icons";
-import { driverHasVerifiedStatement, getCarrierProfile, EQUIPMENT, PAY_TYPES, US_STATES } from "@/lib/data";
+import { driverHasVerifiedStatement, getCarrierProfile, equipmentText, PAY_TYPES, US_STATES } from "@/lib/data";
 import { getSession } from "@/lib/session";
 import { RULES } from "@/lib/rankings";
 import { formatUsd, roundMoney } from "@/lib/stats";
@@ -78,7 +78,7 @@ export default async function CarrierPage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               <div className="card flex flex-col gap-0.5 px-6 py-4">
                 <div className="font-display text-[44px] font-bold leading-none text-brand">#{p.nationalRank}</div>
-                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · {EQUIPMENT[p.equipment as keyof typeof EQUIPMENT] ?? "DRY VAN"}</div>
+                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · {equipmentText(p.equipment)}</div>
               </div>
               {p.stateRank ? (
                 <div className="card flex flex-col gap-0.5 px-6 py-4">

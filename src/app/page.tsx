@@ -22,7 +22,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   // Logged-out visitors get no ranking data at all, not even hidden in the page.
   const [rankings, allStats] = await Promise.all([
     signedIn ? getRankings({ state, equipment, sort }) : null,
-    Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded }))),
+    Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded, includeStatePay: signedIn }))),
   ]);
   const statsByEquipment = Object.fromEntries(EQUIPMENT_KEYS.map((e, i) => [e, allStats[i].states]));
   const snapshot = allStats[EQUIPMENT_KEYS.indexOf(myEquipment)].snapshot;

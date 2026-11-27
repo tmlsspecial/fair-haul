@@ -14,7 +14,7 @@ export function PaySnapshotSection({ s, signedIn, equipmentLabel = "DRY VAN" }: 
         <div className="flex flex-col gap-2">
           <div className="text-[13px] font-bold tracking-[0.12em] text-action">{s.shown ? "FROM REAL SETTLEMENTS" : "DRIVER PAY TODAY"}</div>
           <h2 className="font-display text-[clamp(28px,4vw,40px)] font-bold leading-tight text-brand">
-            {s.shown ? `What ${equipmentLabel} drivers are really taking home` : "What the industry says drivers make"}
+            {s.shown ? `What ${equipmentLabel === "OTHER" ? "" : equipmentLabel.toLowerCase() + " "}drivers are really taking home` : "What the industry says drivers make"}
           </h2>
         </div>
 

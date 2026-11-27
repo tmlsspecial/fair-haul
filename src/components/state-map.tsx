@@ -3,10 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { StateShape } from "@/lib/us-map";
+import { LockIcon } from "./icons";
 
 type StateStats = {
   drivers: number;
-  medianCents: number | null;
+  published: boolean; // enough drivers to show pay
+  level: number | null; // map shade 0-4
+  medianCents: number | null; // null when locked (not signed up) or not published
   topCount: number;
   top: { rank: number; name: string; dot: string; medianCents: number | null }[] | null;
 };
@@ -31,19 +34,9 @@ export function StateMap(props: {
   const stats = useMemo(() => props.statsByEquipment[equipment] ?? {}, [props.statsByEquipment, equipment]);
   const eqLabel = props.equipmentOptions.find((o) => o.value === equipment)?.label ?? "";
 
-  // Color bins from the states that have published pay.
-  const bins = useMemo(() => {
-    const values = Object.values(stats)
-      .map((s) => s.medianCents)
-      .filter((v): v is number => v != null)
-      .sort((a, b) => a - b);
-    if (values.length === 0) return null;
-    return [0.2, 0.4, 0.6, 0.8].map((q) => values[Math.min(values.length - 1, Math.floor(q * values.length))]);
-  }, [stats]);
   const colorFor = (code: string) => {
-    const v = stats[code]?.medianCents;
-    if (v == null || !bins) return NO_DATA;
-    return RAMP[bins.filter((b) => v >= b).length];
+    const lv = stats[code]?.level;
+    return lv == null ? NO_DATA : RAMP[lv];
   };
 
   const busiest = Object.entries(stats).sort((a, b) => b[1].drivers - a[1].drivers)[0]?.[0] ?? "IL";
@@ -65,7 +58,9 @@ export function StateMap(props: {
         <svg viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
           {shapes.map((shape) => {
             const st = stats[shape.code];
-            const label = `${shape.name}: ${st?.medianCents != null ? `typical take-home ${usd(st.medianCents)} a week` : "not enough data yet"}`;
+            const label = `${shape.name}: ${
+              st?.medianCents != null ? `typical take-home ${usd(st.medianCents)} a week` : st?.published ? "pay data available" : "not enough data yet"
+            }`;
             const isSel = shape.code === selected;
             return (
               <path
@@ -134,9 +129,22 @@ export function StateMap(props: {
 
         <div className="flex flex-col gap-1">
           <h3 className="font-display text-2xl font-bold text-brand">{name}</h3>
-          {s?.medianCents != null ? (
+          {s?.published && s.medianCents == null ? (
             <>
-              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel}</div>
+              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <div aria-hidden="true" className="select-none font-display text-4xl font-bold text-good blur-[7px]">
+                  $8,888
+                </div>
+                <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
+                  <LockIcon size={15} color="#B8443E" /> Sign up free to see pay
+                </Link>
+              </div>
+              <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last 8 weeks</div>
+            </>
+          ) : s?.medianCents != null ? (
+            <>
+              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
               <div className="font-display text-4xl font-bold text-good">{usd(s.medianCents)}</div>
               <div className="text-[13px] text-muted">
                 Median of {s.drivers} verified drivers, after every deduction · last 8 weeks
@@ -152,7 +160,7 @@ export function StateMap(props: {
 
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <div className="text-[15px] font-semibold text-brand">
-            Top {eqLabel} carriers in {name}
+            Top {equipment === "other" ? "" : eqLabel.toLowerCase() + " "}carriers in {name}
           </div>
           {!s || s.topCount === 0 ? (
             <div className="text-sm text-muted">No carriers ranked here yet. Carriers need 8+ statements from 4+ drivers.</div>

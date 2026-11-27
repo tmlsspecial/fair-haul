@@ -1,4 +1,4 @@
-import { EQUIPMENT, US_STATES } from "./data";
+import { EQUIPMENT, US_STATES, equipmentText } from "./data";
 import type { RankSort } from "./rankings";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -18,6 +18,7 @@ export function rankingParams(sp: SP) {
 }
 
 export function rankingTitle(state: string | null, equipment: string) {
-  const eq = EQUIPMENT[equipment as keyof typeof EQUIPMENT] ?? "DRY VAN";
+  if (equipment === "other") return state ? `Top-paying carriers in ${US_STATES[state]} · other equipment` : "Top-paying carriers nationwide · other equipment";
+  const eq = equipmentText(equipment);
   return state ? `Top-paying ${eq} carriers in ${US_STATES[state]}` : `Top-paying ${eq} carriers nationwide`;
 }

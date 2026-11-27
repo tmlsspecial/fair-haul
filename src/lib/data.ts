@@ -18,10 +18,15 @@ export const EQUIPMENT = {
   reefer: "REEFER",
   flatbed: "FLATBED",
   box_truck: "BOX TRUCK",
-  car_hauler: "CAR HAULER",
+  car_hauler: "AUTO TRANSPORT",
   other: "OTHER",
 } as const;
 export const EQUIPMENT_KEYS = Object.keys(EQUIPMENT) as (keyof typeof EQUIPMENT)[];
+/** Equipment in normal case for use inside sentences and headings ("Top-paying dry van carriers"). Caps are only for buttons and labels. */
+export function equipmentText(key: string | null | undefined): string {
+  const label = EQUIPMENT[(key ?? "dry_van") as keyof typeof EQUIPMENT] ?? "DRY VAN";
+  return label.toLowerCase();
+}
 export type Equipment = keyof typeof EQUIPMENT;
 export const PAY_TYPES: Record<string, string> = {
   cpm: "Cents per mile",
@@ -221,7 +226,7 @@ export async function getDriverStatements(driverId: string) {
  * Public homepage numbers: the national snapshot and per-state summaries.
  * Carrier names for each state's top 3 are only included when includeCarriers is true (signed-in drivers).
  */
-export async function getPublicStats(opts: { equipment?: string; includeCarriers: boolean; includeCarrierPay: boolean }) {
+export async function getPublicStats(opts: { equipment?: string; includeCarriers: boolean; includeCarrierPay: boolean; includeStatePay: boolean }) {
   const rows = await loadRows({ equipment: opts.equipment ?? "dry_van" });
   const ratings = await loadRatings([...new Set(rows.map((r) => r.carrierId))]);
   const snapshot = paySnapshot(rows);
@@ -234,12 +239,19 @@ export async function getPublicStats(opts: { equipment?: string; includeCarriers
       : [];
   const byId = new Map(carriers.map((c) => [c.id, c]));
 
+  // Shade level 0-4 for the map, computed here so logged-out visitors get the shading without the dollar amounts.
+  const published = summaries.map((s) => s.medianCents).filter((v): v is number => v != null).sort((a, b) => a - b);
+  const cuts = [0.2, 0.4, 0.6, 0.8].map((q) => published[Math.min(published.length - 1, Math.floor(q * published.length))]);
+  const level = (v: number | null) => (v == null || published.length === 0 ? null : cuts.filter((c) => v >= c).length);
+
   const states = Object.fromEntries(
     summaries.map((s) => [
       s.state,
       {
         drivers: s.drivers,
-        medianCents: s.medianCents,
+        published: s.medianCents != null,
+        level: level(s.medianCents),
+        medianCents: opts.includeStatePay ? s.medianCents : null,
         topCount: s.top.length,
         // Names, DOTs and pay only for signed-in drivers; logged-out visitors get nothing but the count.
         top: opts.includeCarriers

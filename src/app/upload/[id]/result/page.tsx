@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { RangeBar } from "@/components/range-bar";
 import { getSession } from "@/lib/session";
-import { EQUIPMENT, PAY_TYPES, US_STATES, getCarrierProfile, getComparisonForStatement } from "@/lib/data";
+import { equipmentText, PAY_TYPES, US_STATES, getCarrierProfile, getComparisonForStatement } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
 import { formatUsd } from "@/lib/stats";
 
@@ -27,7 +27,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const scopeLabel = cmp
     ? [
         cmp.scope.state ? US_STATES[cmp.scope.state] ?? cmp.scope.state : "Nationwide",
-        EQUIPMENT[cmp.scope.equipment as keyof typeof EQUIPMENT] ?? cmp.scope.equipment,
+        equipmentText(cmp.scope.equipment).replace(/^./, (c) => c.toUpperCase()),
         cmp.scope.payType ? PAY_TYPES[cmp.scope.payType] : "All pay types",
       ].join(" · ")
     : "";
