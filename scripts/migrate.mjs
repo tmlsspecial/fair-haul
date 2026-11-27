@@ -4,6 +4,11 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 
+// Local development: read .env.local if it exists (Railway passes real environment variables instead).
+try {
+  process.loadEnvFile(".env.local");
+} catch {}
+
 const prod = process.env.NODE_ENV === "production" || Boolean(process.env.RAILWAY_ENVIRONMENT);
 const problems = [];
 const warnings = [];
