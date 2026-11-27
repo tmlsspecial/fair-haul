@@ -84,7 +84,7 @@ export function RankingsTable({ rows, showState = true, limit }: { rows: Ranking
     <Table showState={showState}>
       {list.map((r) => (
         <tr key={r.carrierId} className="border-t border-line">
-          <td className={`px-5 py-4 font-display text-lg font-bold ${r.rank <= 3 ? "text-gold" : "text-brand"}`}>#{r.rank}</td>
+          <td className={`px-5 py-4 font-display text-lg font-bold text-brand`}>#{r.rank}</td>
           <td className="px-5 py-4 font-semibold">
             <Link href={`/carriers/${r.carrier.dot}`} className="text-fg hover:text-action">
               {r.carrier.legalName}
@@ -130,7 +130,7 @@ export function LockedRankings({ rows = 5 }: { rows?: number }) {
       <div className="absolute inset-0 flex items-center justify-center p-4">
         <div className="card flex max-w-[440px] flex-col items-center gap-3 px-7 py-6 text-center shadow-lg">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-action-soft">
-            <LockIcon color="#1D4ED8" size={22} />
+            <LockIcon color="#B8443E" size={22} />
           </div>
           <h3 className="font-display text-xl font-bold text-brand">See who really pays the most</h3>
           <p className="text-[15px] leading-normal text-muted">Rankings are for verified drivers only. Sign up free with your phone and CDL. It takes about a minute.</p>

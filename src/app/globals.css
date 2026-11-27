@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 /*
-  FAIR HAUL palette (chosen for trust):
-  - Navy brand: blue is rated most trustworthy and is the top favorite color among men.
-  - Light pages: easier to read in daylight (truck cabs, fuel islands) and avoids the "black reads least trustworthy" effect.
-  - Blue for actions, green for verified/approved and money, gold only for ranks and awards.
+  FAIR HAUL palette: graphite, mist blue, coral pink.
+  - Graphite: brand, headings, header/footer bands.
+  - Mist blue: soft surfaces, section backgrounds, data bands.
+  - Coral pink: buttons (with graphite text, since white on coral fails contrast) and accents.
+    Deep coral is used for links and small text so it stays readable on white.
+  - Green stays only for "verified" and pay figures.
 */
 @theme {
-  --color-page: #f4f6fa;
+  --color-page: #f4f6f9;
   --color-card: #ffffff;
-  --color-card-2: #eef2f7;
-  --color-line: #e2e8f0;
-  --color-line-2: #cbd5e1;
-  --color-muted: #566074;
-  --color-soft: #334155;
-  --color-fg: #0f172a;
-  --color-brand: #0b2a4a;
-  --color-brand-2: #123a63;
-  --color-action: #1d4ed8;
-  --color-action-hover: #1e40af;
-  --color-action-soft: #e8effd;
+  --color-card-2: #e9eff5;
+  --color-line: #dde4ec;
+  --color-line-2: #c3cfdb;
+  --color-muted: #555d69;
+  --color-soft: #343a44;
+  --color-fg: #1f2329;
+  --color-brand: #2b2f36;
+  --color-brand-2: #3a3f48;
+  --color-action: #b8443e;
+  --color-action-hover: #9c3732;
+  --color-action-soft: #fdedeb;
   --color-good: #15803d;
   --color-good-soft: #e6f4ea;
-  --color-gold: #b45309;
-  --color-gold-bright: #f2b33d;
+  --color-gold: #b8443e;
+  --color-gold-bright: #f27c73;
+  --color-mist: #a9bfd4;
+  --color-coral: #f27c73;
+  --color-coral-hover: #ee6a60;
   --color-bad: #b91c1c;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Space Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -59,8 +64,8 @@
     min-height: 52px;
     padding: 0 22px;
     border-radius: 12px;
-    background: var(--color-action);
-    color: #fff;
+    background: var(--color-coral);
+    color: var(--color-fg);
     font-weight: 700;
     font-size: 16px;
     text-decoration: none;
@@ -69,8 +74,8 @@
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
   }
   .btn-primary:hover {
-    background: var(--color-action-hover);
-    color: #fff;
+    background: var(--color-coral-hover);
+    color: var(--color-fg);
   }
   .btn-primary:disabled {
     opacity: 0.6;
@@ -113,7 +118,7 @@
   .field:focus {
     border-color: var(--color-action);
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-action-soft);
+    box-shadow: 0 0 0 3px #f9d3cf;
   }
   .chip {
     display: inline-flex;

@@ -14,7 +14,7 @@ export function RangeBar({ low, high, median, you }: { low: number; high: number
         aria-label={`You took home ${formatUsd(you)}. Most drivers like you took home between ${formatUsd(low)} and ${formatUsd(high)}, with a median of ${formatUsd(median)}.`}
       >
         <div className="absolute left-0 right-0 top-6 h-2.5 rounded-full bg-line" />
-        <div className="absolute top-6 h-2.5 rounded-full bg-action/25" style={{ left: pos(low), width: `calc(${pos(high)} - ${pos(low)})` }} />
+        <div className="absolute top-6 h-2.5 rounded-full bg-mist" style={{ left: pos(low), width: `calc(${pos(high)} - ${pos(low)})` }} />
         <div className="absolute top-[18px] h-[22px] w-0.5 bg-muted" style={{ left: pos(median) }} />
         <div className="absolute top-[42px] -translate-x-1/2 whitespace-nowrap text-[11px] text-muted" style={{ left: pos(median) }}>
           Median {formatUsd(median)}

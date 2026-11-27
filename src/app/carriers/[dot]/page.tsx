@@ -75,7 +75,7 @@ export default async function CarrierPage({ params }: Props) {
           {signedIn && ranked ? (
             <div className="flex flex-wrap gap-3">
               <div className="card flex flex-col gap-0.5 px-6 py-4">
-                <div className="font-display text-[44px] font-bold leading-none text-gold">#{p.nationalRank}</div>
+                <div className="font-display text-[44px] font-bold leading-none text-brand">#{p.nationalRank}</div>
                 <div className="text-sm text-soft">of {p.nationalTotal} nationwide · dry van</div>
               </div>
               {p.stateRank ? (
@@ -93,7 +93,7 @@ export default async function CarrierPage({ params }: Props) {
         {!signedIn ? (
           <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-action-soft">
-              <LockIcon color="#1D4ED8" size={22} />
+              <LockIcon color="#B8443E" size={22} />
             </div>
             <h2 className="font-display text-2xl font-bold text-brand">See what {carrier.legalName} really pays</h2>
             <p className="max-w-[480px] text-[15px] leading-normal text-muted">
@@ -172,7 +172,7 @@ export default async function CarrierPage({ params }: Props) {
                 </div>
                 {!unlocked ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-card/85 text-center">
-                    <LockIcon color="#1D4ED8" size={24} />
+                    <LockIcon color="#B8443E" size={24} />
                     <div className="max-w-[340px] text-[15px] font-semibold">Upload one settlement to unlock pay ranges for every carrier.</div>
                     <Link href={uploadHref} className="btn-primary !min-h-11">
                       Unlock with an upload

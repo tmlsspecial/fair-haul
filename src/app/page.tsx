@@ -32,12 +32,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   Search a carrier or DOT number
                 </label>
                 <input id="q" name="q" placeholder="Search a carrier or DOT number" className="field min-w-0 flex-[1_1_280px] !min-h-14 !border-transparent" />
-                <button className="btn-primary !min-h-14 !bg-gold-bright !text-brand hover:!bg-[#f6c25e]">Look up pay</button>
+                <button className="btn-primary !min-h-14 !bg-gold-bright !text-brand hover:!bg-coral-hover">Look up pay</button>
               </form>
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
                 {["CDL-verified drivers", "Your name never shown", "Ads never change rankings"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
-                    <CheckIcon color="#4ADE80" />
+                    <CheckIcon color="#A9BFD4" />
                     {t}
                   </li>
                 ))}
@@ -50,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 href={signedIn ? "/upload" : "/signup"}
                 className="flex flex-col items-center gap-3 rounded-[14px] border-2 border-dashed border-line-2 bg-card-2 px-5 py-9 text-center text-fg no-underline hover:border-action hover:text-fg"
               >
-                <UploadIcon color="#1D4ED8" />
+                <UploadIcon color="#B8443E" />
                 <span className="text-base font-semibold">{signedIn ? "Upload your settlement" : "Sign up free, then upload"}</span>
                 <span className="text-sm text-muted">PDF, photo or screenshot · 30 seconds</span>
                 <span className="btn-primary !min-h-12 !rounded-[10px] !text-[15px]">{signedIn ? "Upload now" : "Get started"}</span>
@@ -86,7 +86,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
-        <section id="how" className="scroll-mt-20 border-y border-line bg-card">
+        <section id="how" className="scroll-mt-20 border-y border-line bg-card-2">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-20">
             <h2 className="font-display text-[clamp(28px,4vw,40px)] font-bold text-brand">Real data, verified three ways</h2>
             <div className="flex flex-wrap gap-5">
@@ -95,8 +95,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 ["Verified statement", "The name must match the CDL, the math must add up, and duplicates are thrown out."],
                 ["Fair ranking", "Every driver counts once. Carriers need 8+ statements from 4+ drivers before they're ranked."],
               ].map(([title, body], i) => (
-                <div key={title} className="flex flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-line bg-page p-7">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-good-soft font-display text-xl font-bold text-good">{i + 1}</div>
+                <div key={title} className="flex flex-[1_1_300px] flex-col gap-3 rounded-2xl border border-line bg-card p-7">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-mist/45 font-display text-xl font-bold text-brand">{i + 1}</div>
                   <h3 className="text-[19px] font-bold text-brand">{title}</h3>
                   <p className="text-[15px] leading-normal text-muted">{body}</p>
                 </div>
@@ -113,7 +113,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 Put your rank in front of verified CDL-A drivers who are comparing pay right now. Pay per application, not per click.
               </p>
             </div>
-            <Link href="/for-carriers" className="btn-primary !bg-brand hover:!bg-brand-2">
+            <Link href="/for-carriers" className="btn-primary !bg-brand !text-white hover:!bg-brand-2">
               Advertise your rank
             </Link>
           </div>
