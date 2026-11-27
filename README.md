@@ -44,7 +44,7 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
    - `SESSION_SECRET`: a long random string (`openssl rand -hex 32`).
    - `ADMIN_PASSWORD`: strong password for `/admin`.
    - `ANTHROPIC_API_KEY`, `TWILIO_*`, `FMCSA_WEBKEY` are all required.
-4. Build command `npm run build`, start command `npm run start:prod` (applies database migrations, then starts).
+4. Build command `npm run build`, start command `npm run start` (checks settings, applies database migrations, then starts). Pushes to `main` deploy automatically.
 5. Do **not** run `npm run seed` in production. If demo data ever gets in, `npm run seed:clear` removes it.
 
 ## Before launch (not code)
