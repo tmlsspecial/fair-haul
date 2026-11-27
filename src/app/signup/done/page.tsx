@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { StepShell } from "@/components/site";
+import { CheckIcon } from "@/components/icons";
+import { getSession } from "@/lib/session";
+import { getDriver } from "@/lib/data";
+
+export const metadata = { title: "You're verified" };
+
+function Row({ label, value, good = true }: { label: string; value: string; good?: boolean }) {
+  return (
+    <div className="flex items-center justify-between border-b border-[#2C3039] py-3.5 last:border-0">
+      <div className="text-[15px]">{label}</div>
+      <div className={`flex items-center gap-1.5 text-sm font-semibold ${good ? "text-good" : "text-muted"}`}>
+        {good ? <CheckIcon /> : null}
+        {value}
+      </div>
+    </div>
+  );
+}
+
+export default async function DonePage() {
+  const session = await getSession();
+  const driver = await getDriver(session.driverId);
+  if (!driver) redirect("/signup");
+  if (driver.status === "pending_cdl") redirect("/signup/cdl");
+  const review = driver.status === "flagged";
+
+  return (
+    <StepShell>
+      <div className="flex flex-col items-center gap-4 pt-10 text-center">
+        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#12301F]">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-ink">
+            <CheckIcon size={40} />
+          </div>
+        </div>
+        <h1 className="font-display text-3xl font-bold leading-tight">{review ? "Almost there" : "You're a verified driver"}</h1>
+        <p className="max-w-[300px] text-[15px] leading-normal text-muted">
+          {review
+            ? "We need a quick manual check on your CDL. You can upload now, and your statements will count once it's done."
+            : "You only do this once. From now on, every upload takes about 30 seconds."}
+        </p>
+      </div>
+      <div className="card flex flex-col px-[18px] py-1.5">
+        <Row label="Phone number" value="Confirmed" />
+        <Row label={`CDL · Class ${driver.cdlClass ?? "A"}`} value={review ? "In review" : "Verified"} good={!review} />
+        <Row label="CDL photo" value="Deleted" good={false} />
+      </div>
+      <p className="text-center text-[13px] leading-relaxed text-muted">Your settlements need to show the same name as your CDL to count.</p>
+      <div className="flex-1" />
+      <Link href="/upload" className="btn-primary w-full">
+        Snap my first settlement
+      </Link>
+    </StepShell>
+  );
+}

@@ -1,0 +1,192 @@
+import { and, eq, gte, ilike, or, inArray, desc, sql } from "drizzle-orm";
+import { db, schema } from "@/db";
+import {
+  aggregateCarriers,
+  payTypeBands,
+  peerComparison,
+  rankCarriers,
+  windowStart,
+  type RankSort,
+  type StatementRow,
+  type RatingRow,
+} from "./rankings";
+
+export const EQUIPMENT = { dry_van: "Dry van", reefer: "Reefer", flatbed: "Flatbed", other: "Other" } as const;
+export type Equipment = keyof typeof EQUIPMENT;
+export const PAY_TYPES: Record<string, string> = {
+  cpm: "Cents per mile",
+  percent: "Percentage",
+  owner_op: "Owner-operator",
+  hourly: "Hourly",
+  other: "Other",
+};
+
+export const US_STATES: Record<string, string> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut",
+  DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan",
+  MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire",
+  NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio",
+  OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota",
+  TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia",
+  WI: "Wisconsin", WY: "Wyoming", DC: "Washington DC",
+};
+
+type Row = StatementRow & { carrierState: string | null };
+
+/** Verified statements inside the rolling window. */
+async function loadRows(filter: { equipment?: string; carrierId?: string } = {}): Promise<Row[]> {
+  const conds = [eq(schema.statements.status, "verified"), gte(schema.statements.payPeriodEnd, windowStart())];
+  if (filter.equipment) conds.push(eq(schema.statements.equipment, filter.equipment));
+  if (filter.carrierId) conds.push(eq(schema.statements.carrierId, filter.carrierId));
+  const rows = await db
+    .select({
+      id: schema.statements.id,
+      carrierId: schema.statements.carrierId,
+      driverId: schema.statements.driverId,
+      netCents: schema.statements.netCents,
+      payType: schema.statements.payType,
+      equipment: schema.statements.equipment,
+      payPeriodEnd: schema.statements.payPeriodEnd,
+      carrierState: schema.carriers.state,
+    })
+    .from(schema.statements)
+    .innerJoin(schema.carriers, eq(schema.statements.carrierId, schema.carriers.id))
+    .where(and(...conds));
+  return rows
+    .filter((r) => r.carrierId && r.netCents != null && r.payPeriodEnd)
+    .map((r) => ({ ...r, carrierId: r.carrierId!, netCents: r.netCents!, payPeriodEnd: r.payPeriodEnd! }));
+}
+
+async function loadRatings(carrierIds: string[]): Promise<RatingRow[]> {
+  if (carrierIds.length === 0) return [];
+  const since = new Date(Date.now() - 183 * 86_400_000);
+  return db
+    .select({
+      carrierId: schema.ratings.carrierId,
+      driverId: schema.ratings.driverId,
+      payAsPromised: schema.ratings.payAsPromised,
+      homeTime: schema.ratings.homeTime,
+      recommend: schema.ratings.recommend,
+      createdAt: schema.ratings.createdAt,
+    })
+    .from(schema.ratings)
+    .innerJoin(schema.statements, eq(schema.ratings.statementId, schema.statements.id))
+    .where(
+      and(
+        inArray(schema.ratings.carrierId, carrierIds),
+        eq(schema.statements.status, "verified"),
+        gte(schema.ratings.createdAt, since),
+      ),
+    );
+}
+
+export type RankingRow = Awaited<ReturnType<typeof getRankings>>["rows"][number];
+
+export async function getRankings(opts: { state?: string | null; equipment?: string; sort?: RankSort }) {
+  const equipment = opts.equipment ?? "dry_van";
+  const all = await loadRows({ equipment });
+  const rows = opts.state ? all.filter((r) => r.carrierState === opts.state) : all;
+  const aggs = aggregateCarriers(rows, await loadRatings([...new Set(rows.map((r) => r.carrierId))]));
+  const ranked = rankCarriers([...aggs.values()], opts.sort ?? "overall");
+
+  const carriers = ranked.length
+    ? await db.select().from(schema.carriers).where(inArray(schema.carriers.id, ranked.map((r) => r.carrierId)))
+    : [];
+  const byId = new Map(carriers.map((c) => [c.id, c]));
+
+  // States that have at least one ranked carrier, so empty states can be greyed out.
+  const allAggs = aggregateCarriers(all, []);
+  const stateOf = new Map(all.map((r) => [r.carrierId, r.carrierState]));
+  const statesWithData = new Set(
+    [...allAggs.values()].filter((a) => a.eligible).map((a) => stateOf.get(a.carrierId)).filter(Boolean) as string[],
+  );
+
+  return {
+    rows: ranked.map((r) => ({ ...r, carrier: byId.get(r.carrierId)! })),
+    statesWithData,
+    totalRanked: ranked.length,
+  };
+}
+
+export async function getCarrierProfile(dot: string, equipment = "dry_van") {
+  const [carrier] = await db.select().from(schema.carriers).where(eq(schema.carriers.dot, dot)).limit(1);
+  if (!carrier) return null;
+
+  const national = await getRankings({ equipment });
+  const nationalRow = national.rows.find((r) => r.carrierId === carrier.id) ?? null;
+  const stateRanks = carrier.state ? await getRankings({ equipment, state: carrier.state }) : null;
+  const stateRow = stateRanks?.rows.find((r) => r.carrierId === carrier.id) ?? null;
+
+  const rows = await loadRows({ carrierId: carrier.id, equipment });
+  const agg = aggregateCarriers(rows, await loadRatings([carrier.id])).get(carrier.id) ?? null;
+
+  return {
+    carrier,
+    agg,
+    nationalRank: nationalRow?.rank ?? null,
+    nationalTotal: national.totalRanked,
+    stateRank: stateRow?.rank ?? null,
+    stateTotal: stateRanks?.totalRanked ?? 0,
+    categoryRanks: nationalRow?.categoryRanks ?? null,
+    bands: payTypeBands(rows),
+  };
+}
+
+export async function searchCarriers(q: string) {
+  const term = q.trim();
+  if (!term) return [];
+  const digits = term.replace(/\D/g, "");
+  return db
+    .select()
+    .from(schema.carriers)
+    .where(
+      digits.length >= 4
+        ? or(eq(schema.carriers.dot, digits), eq(schema.carriers.mc, digits))
+        : ilike(schema.carriers.legalName, `%${term.replace(/[%_]/g, "")}%`),
+    )
+    .orderBy(schema.carriers.legalName)
+    .limit(25);
+}
+
+export async function getComparisonForStatement(statementId: string) {
+  const [s] = await db
+    .select({ st: schema.statements, carrier: schema.carriers })
+    .from(schema.statements)
+    .leftJoin(schema.carriers, eq(schema.statements.carrierId, schema.carriers.id))
+    .where(eq(schema.statements.id, statementId))
+    .limit(1);
+  if (!s) return null;
+  const rows = await loadRows({ equipment: s.st.equipment });
+  const comparison = peerComparison(rows, {
+    driverId: s.st.driverId,
+    equipment: s.st.equipment,
+    payType: s.st.payType,
+    state: s.carrier?.state ?? null,
+  });
+  return { statement: s.st, carrier: s.carrier, comparison };
+}
+
+export async function driverHasVerifiedStatement(driverId: string | undefined) {
+  if (!driverId) return false;
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.statements)
+    .where(and(eq(schema.statements.driverId, driverId), eq(schema.statements.status, "verified")));
+  return (row?.n ?? 0) > 0;
+}
+
+export async function getDriver(driverId: string | undefined) {
+  if (!driverId) return null;
+  const [d] = await db.select().from(schema.drivers).where(eq(schema.drivers.id, driverId)).limit(1);
+  return d ?? null;
+}
+
+export async function getDriverStatements(driverId: string) {
+  return db
+    .select({ st: schema.statements, carrier: schema.carriers })
+    .from(schema.statements)
+    .leftJoin(schema.carriers, eq(schema.statements.carrierId, schema.carriers.id))
+    .where(eq(schema.statements.driverId, driverId))
+    .orderBy(desc(schema.statements.payPeriodEnd));
+}

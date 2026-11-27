@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fair Haul
 
-## Getting Started
+What truck drivers really take home: verified settlement statements, ranked carriers nationwide and by state.
 
-First, run the development server:
+## What works today
+
+- **Driver signup**: phone code (Twilio Verify), then a CDL photo read for printed text only (name, class A, expiration, state). No face matching, no biometric data. The photo is never saved.
+- **Settlement upload**: photo, screenshot or PDF. AI reads carrier, USDOT, pay week, pay type, miles and pay. Driver confirms or fixes it, then answers three tap questions.
+- **Automatic checks**: name on statement must match the CDL, gross − deductions = net, miles × rate = mileage pay, duplicate files and duplicate weeks blocked, FMCSA authority check, edited numbers and signs of document editing sent to review, burst holds for sudden waves of uploads from new accounts, many signups from one network flagged.
+- **Payoff screen**: the driver's take-home against drivers like them (same state, equipment and pay type, widening to nationwide when there isn't enough data).
+- **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 8 weeks. A carrier needs 8+ statements from 4+ drivers. Each driver counts once. States without enough data are greyed out.
+- **Carrier pages**: national and state rank, category ranks, pay ranges by driver type (hidden under 4 drivers, and locked until the visitor uploads a statement).
+- **Review queue** at `/admin` for the owner.
+
+Not built yet (on purpose, see the plan): carrier logins and DOT claims, hiring ads, the native app, voice notes, carrier template fingerprints (needs real data first).
+
+## Privacy rules built into the code
+
+- No CDL number, CDL photo or settlement file is ever stored. Only the numbers read from a statement and a hash of the file (to catch duplicates).
+- IP addresses are stored only as salted hashes.
+- Public numbers are medians and ranges rounded to $5, never one driver's pay.
+
+## Run it locally
+
+Needs Node 20+ and Postgres.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local     # then fill in values (dev mode works without API keys)
+npm install
+npm run db:migrate
+npm run seed                   # demo carriers (fake USDOT numbers starting at 900000001)
+npm run dev                    # http://localhost:3000
+npm test                       # ranking and check logic tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and the AI readers return sample results so you can click through everything.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy on Railway
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Push this repo to GitHub, then in Railway: **New Project → Deploy from GitHub repo**.
+2. Add a **Postgres** database to the project. Railway sets `DATABASE_URL` for you (reference it from the web service's variables).
+3. Set the variables from `.env.example` on the web service. In production:
+   - `FAIRHAUL_DEV_MODE` must be unset or `0`.
+   - `SESSION_SECRET`: a long random string (`openssl rand -hex 32`).
+   - `ADMIN_PASSWORD`: strong password for `/admin`.
+   - `ANTHROPIC_API_KEY`, `TWILIO_*`, `FMCSA_WEBKEY` are all required.
+4. Build command `npm run build`, start command `npm run start:prod` (applies database migrations, then starts).
+5. Do **not** run `npm run seed` in production. If demo data ever gets in, `npm run seed:clear` removes it.
 
-## Learn More
+## Before launch (not code)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Lawyer review of Terms, Privacy and the CDL consent text (Illinois BIPA), data retention policy, carrier dispute process, trademark clearance for "Fair Haul", and a separate LLC.

@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    // Settlement photos and PDFs from phones can be a few MB.
+    serverActions: { bodySizeLimit: "12mb" },
+  },
+  poweredByHeader: false,
 };
 
 export default nextConfig;

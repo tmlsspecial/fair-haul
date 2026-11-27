@@ -1,0 +1,197 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/site";
+import { SiteHeader } from "@/components/site-header";
+import { CheckIcon, LockIcon } from "@/components/icons";
+import { driverHasVerifiedStatement, getCarrierProfile, PAY_TYPES, US_STATES } from "@/lib/data";
+import { getSession } from "@/lib/session";
+import { RULES } from "@/lib/rankings";
+import { formatUsd, roundMoney } from "@/lib/stats";
+
+type Props = { params: Promise<{ dot: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const p = await getCarrierProfile((await params).dot);
+  return { title: p ? `${p.carrier.legalName} driver pay` : "Carrier not found" };
+}
+
+const pct = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v * 100)}%`);
+
+export default async function CarrierPage({ params }: Props) {
+  const { dot } = await params;
+  const p = await getCarrierProfile(dot.replace(/\D/g, ""));
+  if (!p) notFound();
+  const session = await getSession();
+  const unlocked = await driverHasVerifiedStatement(session.driverId);
+  const { carrier, agg } = p;
+  const ranked = p.nationalRank != null;
+  const stateName = carrier.state ? US_STATES[carrier.state] ?? carrier.state : null;
+  const uploadHref = session.driverId ? "/upload" : "/signup";
+
+  const stats = [
+    ["Median take-home", agg ? `${formatUsd(roundMoney(agg.medianTakeHomeCents))}` : "—", "/wk", p.categoryRanks ? `#${p.categoryRanks.take_home} in take-home` : null],
+    ["Pay as promised", pct(agg?.payAccuracy), "", p.categoryRanks ? `#${p.categoryRanks.pay_accuracy} in pay accuracy` : null],
+    ["Home time honored", pct(agg?.homeTime), "", p.categoryRanks ? `#${p.categoryRanks.home_time} in home time` : null],
+    ["Would tell a buddy", pct(agg?.recommend), "", agg?.ratingDrivers ? `${agg.recommendYes} of ${agg.ratingDrivers} drivers said yes` : null],
+  ] as const;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-7 px-6 pb-[72px] pt-9">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <Link href="/rankings" className="text-muted">
+            National rankings
+          </Link>
+          {carrier.state ? (
+            <>
+              {" / "}
+              <Link href={`/rankings?state=${carrier.state}`} className="text-muted">
+                {stateName}
+              </Link>
+            </>
+          ) : null}
+          {" / "}
+          {carrier.legalName}
+        </nav>
+
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-2.5">
+            <h1 className="font-display text-[clamp(34px,6vw,52px)] font-bold leading-[1.05]">{carrier.legalName}</h1>
+            <div className="text-[15px] text-muted">
+              USDOT {carrier.dot}
+              {carrier.city || stateName ? ` · ${[carrier.city, stateName].filter(Boolean).join(", ")}` : ""}
+              {carrier.authorityActive === true ? " · Authority active" : carrier.authorityActive === false ? " · Authority not active" : ""}
+              {carrier.isDemo ? " · Demo data" : ""}
+            </div>
+            {agg ? (
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-good">
+                <CheckIcon />
+                {agg.statementCount} verified statements from {agg.driverCount} drivers · last {RULES.windowWeeks} weeks
+              </div>
+            ) : null}
+          </div>
+          {ranked ? (
+            <div className="flex flex-wrap gap-3">
+              <div className="card flex flex-col gap-0.5 px-6 py-4">
+                <div className="font-display text-[44px] font-bold leading-none text-amber">#{p.nationalRank}</div>
+                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · dry van</div>
+              </div>
+              {p.stateRank ? (
+                <div className="card flex flex-col gap-0.5 px-6 py-4">
+                  <div className="font-display text-[44px] font-bold leading-none">#{p.stateRank}</div>
+                  <div className="text-sm text-soft">
+                    of {p.stateTotal} in {stateName}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        {!ranked ? (
+          <div className="card flex flex-col gap-2 p-6">
+            <h2 className="text-lg font-bold">Not ranked yet</h2>
+            <p className="text-[15px] leading-normal text-muted">
+              Carriers need {RULES.minStatements}+ verified statements from {RULES.minDrivers}+ different drivers in the last {RULES.windowWeeks} weeks.
+              So far: {agg?.statementCount ?? 0} statements from {agg?.driverCount ?? 0} drivers.
+            </p>
+            <Link href={uploadHref} className="btn-primary mt-2 self-start">
+              Drive here? Upload a settlement
+            </Link>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+              {stats.map(([label, value, unit, sub]) => (
+                <div key={label} className="card flex flex-col gap-1.5 p-[22px]">
+                  <div className="text-sm text-muted">{label}</div>
+                  <div className="font-display text-[34px] font-bold">
+                    {value}
+                    {unit ? <span className="text-base font-medium text-muted"> {unit}</span> : null}
+                  </div>
+                  {sub ? <div className="text-[13px] text-muted">{sub}</div> : null}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-5">
+              <section className="card relative flex min-w-0 flex-[999_1_560px] flex-col gap-5 p-7">
+                <h2 className="font-display text-[26px] font-bold">Pay by driver type</h2>
+                <div className="relative min-h-[220px]">
+                <div className={`overflow-x-auto ${unlocked ? "" : "pointer-events-none select-none blur-[6px]"}`} aria-hidden={!unlocked}>
+                  <table className="w-full min-w-[480px] border-collapse text-[15px]">
+                    <thead>
+                      <tr className="text-left text-[13px] text-muted">
+                        <th scope="col" className="py-2.5 font-semibold">Pay type</th>
+                        <th scope="col" className="py-2.5 font-semibold">Middle 50% take-home</th>
+                        <th scope="col" className="py-2.5 font-semibold">Median</th>
+                        <th scope="col" className="py-2.5 font-semibold">Drivers</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {p.bands.map((b) => (
+                        <tr key={b.payType} className="border-t border-[#2C3039]">
+                          <td className="py-3.5 font-semibold">{PAY_TYPES[b.payType] ?? b.payType}</td>
+                          {b.shown && unlocked ? (
+                            <>
+                              <td className="py-3.5">
+                                {formatUsd(roundMoney(b.p25Cents!))} – {formatUsd(roundMoney(b.p75Cents!))}
+                              </td>
+                              <td className="py-3.5 font-bold">{formatUsd(roundMoney(b.medianCents!))}</td>
+                            </>
+                          ) : (
+                            <>
+                              <td className="py-3.5 text-muted">{b.shown ? "$•,••• – $•,•••" : `Needs ${RULES.minDriversPerPayType}+ drivers to show`}</td>
+                              <td className="py-3.5 text-muted">—</td>
+                            </>
+                          )}
+                          <td className="py-3.5 text-muted">{b.driverCount}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!unlocked ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-ink/70 text-center">
+                    <LockIcon color="#F5A524" size={24} />
+                    <div className="max-w-[340px] text-[15px] font-semibold">Upload one settlement to unlock pay ranges for every carrier.</div>
+                    <Link href={uploadHref} className="btn-primary !min-h-11">
+                      Unlock with an upload
+                    </Link>
+                  </div>
+                ) : null}
+                </div>
+                <p className="text-[13px] leading-normal text-muted">
+                  Take-home is net pay after every deduction on the statement. Ranges, not exact figures, so no single driver can be identified.
+                </p>
+              </section>
+
+              <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
+                <div className="card flex flex-col gap-3 border border-amber p-6">
+                  <h2 className="text-[19px] font-bold">Drive for {carrier.legalName}?</h2>
+                  <p className="text-[15px] leading-normal text-muted">Upload a settlement to see your own comparison and add your voice to their rating.</p>
+                  <Link href={uploadHref} className="btn-primary !min-h-12 !rounded-[10px]">
+                    Upload settlement
+                  </Link>
+                </div>
+                <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-panel-2 p-6">
+                  <h2 className="text-base font-bold">Carrier response</h2>
+                  <p className="text-sm leading-normal text-muted">
+                    {carrier.claimed
+                      ? "This carrier has claimed its profile."
+                      : "This carrier hasn't claimed its profile yet. Carriers will be able to reply to ratings and post open jobs. They can never edit or remove a verified statement."}
+                  </p>
+                  <Link href="/for-carriers" className="text-sm font-semibold">
+                    Are you {carrier.legalName}? Get notified when profiles open
+                  </Link>
+                </div>
+              </aside>
+            </div>
+          </>
+        )}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
