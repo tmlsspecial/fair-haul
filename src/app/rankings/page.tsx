@@ -1,7 +1,8 @@
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
-import { RankingsHeader, RankingsTable } from "@/components/rankings";
+import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
 import { getRankings } from "@/lib/data";
+import { getSession } from "@/lib/session";
 import { rankingParams, rankingTitle } from "@/lib/params";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -10,15 +11,25 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function RankingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const session = await getSession();
+  const signedIn = Boolean(session.driverId);
   const { state, equipment, sort } = rankingParams(await searchParams);
-  const { rows, statesWithData } = await getRankings({ state, equipment, sort });
+  const rankings = signedIn ? await getRankings({ state, equipment, sort }) : null;
 
   return (
     <>
       <SiteHeader />
       <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 pb-20 pt-12">
-        <RankingsHeader title={rankingTitle(state, equipment)} state={state} equipment={equipment} sort={sort} statesWithData={statesWithData} basePath="/rankings" />
-        <RankingsTable rows={rows} showState={!state} />
+        <RankingsHeader
+          title={rankingTitle(state, equipment)}
+          state={state}
+          equipment={equipment}
+          sort={sort}
+          statesWithData={rankings?.statesWithData ?? new Set()}
+          basePath="/rankings"
+          locked={!signedIn}
+        />
+        {rankings ? <RankingsTable rows={rankings.rows} showState={!state} /> : <LockedRankings rows={8} />}
         <p className="text-[13px] leading-relaxed text-muted">
           Take-home is net pay after every deduction, rounded to the nearest $5. Each driver counts once, using their own median week. Overall rank
           blends take-home (60%), pay as promised (20%) and home time honored (20%). Advertising never changes a rank.

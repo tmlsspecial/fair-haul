@@ -68,7 +68,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
       >
         <div className="card flex flex-col px-[18px] py-1.5">
           {lines.map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-4 border-b border-[#2C3039] py-3.5">
+            <div key={k} className="flex items-center justify-between gap-4 border-b border-line py-3.5">
               <div className="text-sm text-muted">{k}</div>
               <div className="text-right text-[15px] font-semibold">{v}</div>
             </div>

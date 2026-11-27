@@ -26,14 +26,14 @@ export function RankingFilters(props: {
     router.push(`${props.basePath}${qs ? "?" + qs : ""}${props.basePath === "/" ? "#rankings" : ""}`, { scroll: false });
   };
 
-  const select = "min-h-11 rounded-full border bg-panel px-3.5 text-sm font-semibold text-fg";
+  const select = "min-h-11 rounded-full border bg-card px-3.5 text-sm font-semibold text-fg";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label htmlFor="rk-state" className="sr-only">
         State
       </label>
-      <select id="rk-state" className={`${select} border-amber`} value={props.state ?? ""} onChange={(e) => go({ state: e.target.value })}>
+      <select id="rk-state" className={`${select} border-action`} value={props.state ?? ""} onChange={(e) => go({ state: e.target.value })}>
         <option value="">All states</option>
         {props.states.map((s) => (
           <option key={s.code} value={s.code} disabled={!s.hasData}>

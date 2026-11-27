@@ -10,7 +10,7 @@ export const metadata = { title: "My pay" };
 
 const STATUS: Record<string, [string, string]> = {
   verified: ["Counted", "text-good"],
-  flagged: ["In review", "text-amber"],
+  flagged: ["In review", "text-action"],
   rejected: ["Not counted", "text-bad"],
   pending_confirm: ["Needs your OK", "text-muted"],
 };
@@ -47,7 +47,7 @@ export default async function MePage() {
           const [label, color] = STATUS[st.status] ?? [st.status, "text-muted"];
           const href = st.status === "pending_confirm" ? `/upload/${st.id}/confirm` : `/upload/${st.id}/result`;
           return (
-            <li key={st.id} className="border-b border-[#2C3039] last:border-0">
+            <li key={st.id} className="border-b border-line last:border-0">
               <Link href={href} className="flex items-center justify-between gap-3 py-3.5 text-fg no-underline">
                 <div className="flex flex-col gap-0.5">
                   <div className="text-[15px] font-semibold">{carrier?.legalName ?? st.carrierNameOnStatement ?? "Unknown carrier"}</div>

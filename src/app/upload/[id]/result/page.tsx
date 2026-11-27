@@ -36,7 +36,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   return (
     <StepShell>
       {inReview ? (
-        <div className="rounded-xl border border-amber/40 bg-amber-deep px-4 py-3 text-sm">
+        <div className="rounded-xl border border-action/30 bg-action-soft px-4 py-3 text-sm">
           This statement gets a quick manual check before it counts in the rankings. Your comparison below is ready now.
         </div>
       ) : null}
@@ -57,7 +57,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
             <RangeBar low={cmp.p10 / 100} high={cmp.p90 / 100} median={cmp.p50 / 100} you={net} />
             <p className="text-sm leading-relaxed">
               You&apos;re{" "}
-              <span className="font-bold text-amber">
+              <span className="font-bold text-action">
                 {formatUsd(Math.abs(diff))} {diff >= 0 ? "above" : "below"}
               </span>{" "}
               the middle driver. Top 25% clear <span className="font-bold">{formatUsd(cmp.p75 / 100)}+</span>.
@@ -89,7 +89,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
                   [profile.categoryRanks.home_time, "Home time"],
                   [profile.categoryRanks.take_home, "Take-home"],
                 ].map(([rank, label]) => (
-                  <div key={label} className="flex flex-col gap-0.5 rounded-[10px] bg-panel-2 p-2.5">
+                  <div key={label} className="flex flex-col gap-0.5 rounded-[10px] bg-card-2 p-2.5">
                     <div className="text-lg font-bold">#{rank}</div>
                     <div className="text-xs text-muted">{label}</div>
                   </div>

@@ -6,7 +6,7 @@ import "@fontsource/space-grotesk/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Fair Haul — what truck drivers really take home", template: "%s · Fair Haul" },
+  title: { default: "FAIR HAUL — what truck drivers really take home", template: "%s · FAIR HAUL" },
   description:
     "Real pay from verified truck driver settlement statements. See which carriers actually pay, nationwide and by state.",
 };
@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#0F1115", width: "device-width"
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className="min-h-dvh bg-ink text-fg antialiased">{children}</body>
+      <body className="min-h-dvh bg-page text-fg antialiased">{children}</body>
     </html>
   );
 }

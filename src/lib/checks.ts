@@ -109,7 +109,7 @@ export function checkCdl(c: CdlRead, today = new Date()): { rejectReason: string
   if (!c.isCdl) return { rejectReason: "That doesn't look like the front of a commercial driver's license.", flags: [] };
   if (!c.fullName) return { rejectReason: "We couldn't read the name. Try again with less glare.", flags: [] };
   if (!c.licenseClass || !/^A$/i.test(c.licenseClass.trim()))
-    return { rejectReason: "Fair Haul is for Class A CDL holders right now.", flags: [] };
+    return { rejectReason: "FAIR HAUL is for Class A CDL holders right now.", flags: [] };
   if (c.expires && new Date(c.expires + "T00:00:00Z") < today)
     return { rejectReason: "This CDL looks expired.", flags: [] };
 

@@ -5,7 +5,7 @@ export const metadata = { title: "Privacy" };
 export default function Privacy() {
   return (
     <DocPage title="Privacy" draft>
-      <p>Plain-English summary of how Fair Haul handles your information today:</p>
+      <p>Plain-English summary of how FAIR HAUL handles your information today:</p>
       <ul className="list-disc space-y-2 pl-6">
         <li>
           <strong className="text-fg">Phone number:</strong> used only to sign you in. Never shown, sold or shared with carriers.

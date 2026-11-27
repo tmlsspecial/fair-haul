@@ -1,129 +1,146 @@
 @import "tailwindcss";
 
+/*
+  FAIR HAUL palette (chosen for trust):
+  - Navy brand: blue is rated most trustworthy and is the top favorite color among men.
+  - Light pages: easier to read in daylight (truck cabs, fuel islands) and avoids the "black reads least trustworthy" effect.
+  - Blue for actions, green for verified/approved and money, gold only for ranks and awards.
+*/
 @theme {
-  --color-ink: #0f1115;
-  --color-panel: #1c1f26;
-  --color-panel-2: #15181e;
-  --color-line: #23262d;
-  --color-line-2: #3a3f4a;
-  --color-muted: #a1a7b3;
-  --color-soft: #d1d5db;
-  --color-fg: #f3f4f6;
-  --color-amber: #f5a524;
-  --color-amber-hover: #ffc35c;
-  --color-amber-deep: #2a2414;
-  --color-good: #4ade80;
-  --color-bad: #f87171;
+  --color-page: #f4f6fa;
+  --color-card: #ffffff;
+  --color-card-2: #eef2f7;
+  --color-line: #e2e8f0;
+  --color-line-2: #cbd5e1;
+  --color-muted: #566074;
+  --color-soft: #334155;
+  --color-fg: #0f172a;
+  --color-brand: #0b2a4a;
+  --color-brand-2: #123a63;
+  --color-action: #1d4ed8;
+  --color-action-hover: #1e40af;
+  --color-action-soft: #e8effd;
+  --color-good: #15803d;
+  --color-good-soft: #e6f4ea;
+  --color-gold: #b45309;
+  --color-gold-bright: #f2b33d;
+  --color-bad: #b91c1c;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Space Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-html {
-  background: var(--color-ink);
-  color: var(--color-fg);
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  font-family: var(--font-sans);
-}
-a {
-  color: var(--color-amber);
-}
-a:hover {
-  color: var(--color-amber-hover);
-}
-:focus-visible {
-  outline: 2px solid var(--color-amber);
-  outline-offset: 2px;
-}
-
+  html {
+    background: var(--color-page);
+    color: var(--color-fg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  a {
+    color: var(--color-action);
+  }
+  a:hover {
+    color: var(--color-action-hover);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 0 22px;
-  border-radius: 14px;
-  background: var(--color-amber);
-  color: var(--color-ink);
-  font-weight: 700;
-  font-size: 16px;
-  text-decoration: none;
-  border: none;
-  cursor: pointer;
-}
-.btn-primary:hover {
-  background: var(--color-amber-hover);
-  color: var(--color-ink);
-}
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 14px;
-  background: transparent;
-  border: 1px solid var(--color-line-2);
-  color: var(--color-fg);
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn-secondary:hover {
-  border-color: var(--color-muted);
-  color: var(--color-fg);
-}
-.field {
-  width: 100%;
-  min-height: 52px;
-  box-sizing: border-box;
-  border-radius: 12px;
-  border: 1px solid var(--color-line-2);
-  background: var(--color-panel);
-  color: var(--color-fg);
-  padding: 0 16px;
-  font-size: 16px; /* 16px stops iOS zooming into inputs */
-}
-.field:focus {
-  border-color: var(--color-amber);
-  outline: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 22px;
-  border: 1px solid var(--color-line-2);
-  color: var(--color-fg);
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-  background: transparent;
-}
-.chip:hover {
-  color: var(--color-fg);
-  border-color: var(--color-muted);
-}
-.chip[aria-current="true"] {
-  background: var(--color-fg);
-  color: var(--color-ink);
-  border-color: var(--color-fg);
-}
-.card {
-  background: var(--color-panel);
-  border-radius: 16px;
-}
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 22px;
+    border-radius: 12px;
+    background: var(--color-action);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+  }
+  .btn-primary:hover {
+    background: var(--color-action-hover);
+    color: #fff;
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: var(--color-card);
+    border: 1px solid var(--color-line-2);
+    color: var(--color-fg);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-muted);
+    color: var(--color-fg);
+  }
+  .field {
+    width: 100%;
+    min-height: 52px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    border: 1px solid var(--color-line-2);
+    background: var(--color-card);
+    color: var(--color-fg);
+    padding: 0 16px;
+    font-size: 16px; /* 16px stops iOS zooming into inputs */
+  }
+  .field::placeholder {
+    color: #6b7487;
+  }
+  .field:focus {
+    border-color: var(--color-action);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-action-soft);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    border: 1px solid var(--color-line-2);
+    background: var(--color-card);
+    color: var(--color-fg);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .chip:hover {
+    color: var(--color-fg);
+    border-color: var(--color-muted);
+  }
+  .chip[aria-current="true"] {
+    background: var(--color-brand);
+    color: #fff;
+    border-color: var(--color-brand);
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
 }

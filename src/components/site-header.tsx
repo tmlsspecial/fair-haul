@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { getSession } from "@/lib/session";
+import { Logo } from "./logo";
 
 export async function SiteHeader() {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4">
-        <Link href="/" className="font-display text-2xl font-bold text-amber no-underline">
-          Fair Haul
+    <header className="sticky top-0 z-20 border-b border-line bg-card/95 backdrop-blur">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-3.5">
+        <Link href="/" aria-label="FAIR HAUL home" className="no-underline">
+          <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] font-medium">
           <Link href="/rankings" className="text-soft no-underline hover:text-fg">
@@ -27,7 +28,7 @@ export async function SiteHeader() {
             </Link>
           )}
           <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary !min-h-11 !rounded-[10px] !px-4 !text-[15px]">
-            Upload settlement
+            {signedIn ? "Upload settlement" : "Sign up free"}
           </Link>
         </nav>
       </div>

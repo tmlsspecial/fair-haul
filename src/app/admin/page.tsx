@@ -22,7 +22,7 @@ function Reasons({ list }: { list: string[] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {list.map((r) => (
-        <li key={r} className="rounded-full bg-amber-deep px-2.5 py-1 text-xs font-semibold text-amber">
+        <li key={r} className="rounded-full bg-action-soft px-2.5 py-1 text-xs font-semibold text-action">
           {LABELS[r] ?? r}
         </li>
       ))}

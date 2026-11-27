@@ -32,7 +32,7 @@ export function CodeForm({ devCode }: { devCode?: string }) {
   return (
     <div className="flex flex-1 flex-col gap-5">
       {devCode ? (
-        <div className="rounded-xl border border-amber/50 bg-amber-deep px-4 py-3 text-sm">
+        <div className="rounded-xl border border-action/30 bg-action-soft px-4 py-3 text-sm">
           Dev mode — no text was sent. Your code is <strong className="font-display text-lg tracking-widest">{devCode}</strong>
         </div>
       ) : null}
@@ -60,7 +60,7 @@ export function CodeForm({ devCode }: { devCode?: string }) {
         </button>
       </form>
       <form action={resend}>
-        <button className="text-sm font-semibold text-amber" disabled={resending}>
+        <button className="text-sm font-semibold text-action" disabled={resending}>
           {resending ? "Sending…" : "Didn't get it? Send a new code"}
         </button>
       </form>
@@ -78,11 +78,11 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="relative flex h-[240px] items-center justify-center overflow-hidden rounded-[20px] bg-[#1A1D23] text-muted"
+        className="relative flex h-[240px] items-center justify-center overflow-hidden rounded-[20px] bg-card-2 text-muted"
         aria-label={preview ? "Retake CDL photo" : "Take a photo of the front of your CDL"}
       >
         {["left-3.5 top-3.5 border-l-4 border-t-4 rounded-tl-[10px]", "right-3.5 top-3.5 border-r-4 border-t-4 rounded-tr-[10px]", "left-3.5 bottom-3.5 border-l-4 border-b-4 rounded-bl-[10px]", "right-3.5 bottom-3.5 border-r-4 border-b-4 rounded-br-[10px]"].map((c) => (
-          <span key={c} className={`absolute h-8 w-8 border-amber ${c}`} />
+          <span key={c} className={`absolute h-8 w-8 border-action ${c}`} />
         ))}
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -125,9 +125,9 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       ) : null}
 
       <label className="flex items-start gap-3 text-[13px] leading-relaxed text-muted">
-        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-amber" required />
+        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#1d4ed8]" required />
         <span>
-          I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>. Fair Haul reads only the printed
+          I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>. FAIR HAUL reads only the printed
           text on my CDL (name, class, expiration and state). My face is never scanned or analyzed, and the photo is deleted right after the check.
         </span>
       </label>

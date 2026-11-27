@@ -25,7 +25,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             Search a carrier or DOT number
           </label>
           <input id="q" name="q" defaultValue={q} placeholder="Search a carrier or DOT number" className="field min-w-0 flex-[1_1_280px]" />
-          <button className="min-h-[52px] rounded-xl bg-fg px-6 font-bold text-ink">Search</button>
+          <button className="min-h-[52px] rounded-xl bg-brand px-6 font-bold text-white">Search</button>
         </form>
         {q ? (
           <h1 className="font-display text-2xl font-bold">
@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     {c.state ? ` · ${US_STATES[c.state] ?? c.state}` : ""}
                   </div>
                 </div>
-                <span className="text-sm font-semibold text-amber">View pay</span>
+                <span className="text-sm font-semibold text-action">View pay</span>
               </Link>
             </li>
           ))}

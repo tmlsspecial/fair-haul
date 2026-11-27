@@ -26,7 +26,8 @@ export default async function CarrierPage({ params }: Props) {
   const { carrier, agg } = p;
   const ranked = p.nationalRank != null;
   const stateName = carrier.state ? US_STATES[carrier.state] ?? carrier.state : null;
-  const uploadHref = session.driverId ? "/upload" : "/signup";
+  const signedIn = Boolean(session.driverId);
+  const uploadHref = signedIn ? "/upload" : "/signup";
 
   const stats = [
     ["Median take-home", agg ? `${formatUsd(roundMoney(agg.medianTakeHomeCents))}` : "—", "/wk", p.categoryRanks ? `#${p.categoryRanks.take_home} in take-home` : null],
@@ -57,29 +58,29 @@ export default async function CarrierPage({ params }: Props) {
 
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2.5">
-            <h1 className="font-display text-[clamp(34px,6vw,52px)] font-bold leading-[1.05]">{carrier.legalName}</h1>
+            <h1 className="font-display text-[clamp(34px,6vw,52px)] font-bold leading-[1.05] text-brand">{carrier.legalName}</h1>
             <div className="text-[15px] text-muted">
               USDOT {carrier.dot}
               {carrier.city || stateName ? ` · ${[carrier.city, stateName].filter(Boolean).join(", ")}` : ""}
               {carrier.authorityActive === true ? " · Authority active" : carrier.authorityActive === false ? " · Authority not active" : ""}
               {carrier.isDemo ? " · Demo data" : ""}
             </div>
-            {agg ? (
+            {signedIn && agg ? (
               <div className="flex items-center gap-1.5 text-sm font-semibold text-good">
                 <CheckIcon />
                 {agg.statementCount} verified statements from {agg.driverCount} drivers · last {RULES.windowWeeks} weeks
               </div>
             ) : null}
           </div>
-          {ranked ? (
+          {signedIn && ranked ? (
             <div className="flex flex-wrap gap-3">
               <div className="card flex flex-col gap-0.5 px-6 py-4">
-                <div className="font-display text-[44px] font-bold leading-none text-amber">#{p.nationalRank}</div>
+                <div className="font-display text-[44px] font-bold leading-none text-gold">#{p.nationalRank}</div>
                 <div className="text-sm text-soft">of {p.nationalTotal} nationwide · dry van</div>
               </div>
               {p.stateRank ? (
                 <div className="card flex flex-col gap-0.5 px-6 py-4">
-                  <div className="font-display text-[44px] font-bold leading-none">#{p.stateRank}</div>
+                  <div className="font-display text-[44px] font-bold leading-none text-brand">#{p.stateRank}</div>
                   <div className="text-sm text-soft">
                     of {p.stateTotal} in {stateName}
                   </div>
@@ -89,7 +90,24 @@ export default async function CarrierPage({ params }: Props) {
           ) : null}
         </div>
 
-        {!ranked ? (
+        {!signedIn ? (
+          <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-action-soft">
+              <LockIcon color="#1D4ED8" size={22} />
+            </div>
+            <h2 className="font-display text-2xl font-bold text-brand">See what {carrier.legalName} really pays</h2>
+            <p className="max-w-[480px] text-[15px] leading-normal text-muted">
+              Rank, take-home pay, and whether they pay what they promise. For verified drivers only. Sign up free with your phone and CDL in about a
+              minute.
+            </p>
+            <Link href="/signup" className="btn-primary mt-1">
+              Sign up free to unlock
+            </Link>
+            <div className="flex items-center gap-1.5 text-[13px] text-muted">
+              <CheckIcon color="#15803D" size={14} /> Your name is never shown to anyone
+            </div>
+          </div>
+        ) : !ranked ? (
           <div className="card flex flex-col gap-2 p-6">
             <h2 className="text-lg font-bold">Not ranked yet</h2>
             <p className="text-[15px] leading-normal text-muted">
@@ -131,7 +149,7 @@ export default async function CarrierPage({ params }: Props) {
                     </thead>
                     <tbody>
                       {p.bands.map((b) => (
-                        <tr key={b.payType} className="border-t border-[#2C3039]">
+                        <tr key={b.payType} className="border-t border-line">
                           <td className="py-3.5 font-semibold">{PAY_TYPES[b.payType] ?? b.payType}</td>
                           {b.shown && unlocked ? (
                             <>
@@ -153,8 +171,8 @@ export default async function CarrierPage({ params }: Props) {
                   </table>
                 </div>
                 {!unlocked ? (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-ink/70 text-center">
-                    <LockIcon color="#F5A524" size={24} />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-card/85 text-center">
+                    <LockIcon color="#1D4ED8" size={24} />
                     <div className="max-w-[340px] text-[15px] font-semibold">Upload one settlement to unlock pay ranges for every carrier.</div>
                     <Link href={uploadHref} className="btn-primary !min-h-11">
                       Unlock with an upload
@@ -168,14 +186,14 @@ export default async function CarrierPage({ params }: Props) {
               </section>
 
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-                <div className="card flex flex-col gap-3 border border-amber p-6">
+                <div className="card flex flex-col gap-3 border border-action p-6">
                   <h2 className="text-[19px] font-bold">Drive for {carrier.legalName}?</h2>
                   <p className="text-[15px] leading-normal text-muted">Upload a settlement to see your own comparison and add your voice to their rating.</p>
                   <Link href={uploadHref} className="btn-primary !min-h-12 !rounded-[10px]">
                     Upload settlement
                   </Link>
                 </div>
-                <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-panel-2 p-6">
+                <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card-2 p-6">
                   <h2 className="text-base font-bold">Carrier response</h2>
                   <p className="text-sm leading-normal text-muted">
                     {carrier.claimed

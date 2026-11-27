@@ -9,7 +9,7 @@ export const metadata = { title: "You're verified" };
 
 function Row({ label, value, good = true }: { label: string; value: string; good?: boolean }) {
   return (
-    <div className="flex items-center justify-between border-b border-[#2C3039] py-3.5 last:border-0">
+    <div className="flex items-center justify-between border-b border-line py-3.5 last:border-0">
       <div className="text-[15px]">{label}</div>
       <div className={`flex items-center gap-1.5 text-sm font-semibold ${good ? "text-good" : "text-muted"}`}>
         {good ? <CheckIcon /> : null}
@@ -29,8 +29,8 @@ export default async function DonePage() {
   return (
     <StepShell>
       <div className="flex flex-col items-center gap-4 pt-10 text-center">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#12301F]">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-ink">
+        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-good-soft">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-white">
             <CheckIcon size={40} />
           </div>
         </div>

@@ -30,7 +30,7 @@ export function UploadForm() {
             setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
           }
         }}
-        className="relative flex min-h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[20px] border-2 border-dashed border-line-2 bg-[#1A1D23] px-5 text-center"
+        className="relative flex min-h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[20px] border-2 border-dashed border-line-2 bg-card-2 px-5 text-center"
         aria-label="Choose your settlement statement"
       >
         {preview ? (
@@ -38,7 +38,7 @@ export function UploadForm() {
           <img src={preview} alt="" className="max-h-[300px] max-w-full rounded-md object-contain" />
         ) : (
           <>
-            <UploadIcon color="#F5A524" />
+            <UploadIcon color="#1D4ED8" />
             <span className="text-base font-semibold">{name ?? "Snap or choose your settlement"}</span>
             <span className="text-sm text-muted">Photo of the paper, a screenshot, or the PDF from your email</span>
           </>
@@ -168,7 +168,7 @@ export function RateForm({ id }: { id: string }) {
             {q.options.map(([value, text]) => (
               <label key={value} className="cursor-pointer">
                 <input type="radio" name={q.name} value={value} required className="peer sr-only" />
-                <span className="flex h-[52px] items-center justify-center rounded-xl border border-line-2 bg-panel text-[15px] font-semibold peer-checked:border-2 peer-checked:border-amber peer-checked:bg-amber-deep peer-checked:text-amber peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-amber">
+                <span className="flex h-[52px] items-center justify-center rounded-xl border border-line-2 bg-card text-[15px] font-semibold peer-checked:border-2 peer-checked:border-action peer-checked:bg-action-soft peer-checked:text-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
                   {text}
                 </span>
               </label>
