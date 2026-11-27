@@ -3,7 +3,11 @@ import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
 import { CheckIcon, UploadIcon } from "@/components/icons";
-import { getRankings } from "@/lib/data";
+import { PaySnapshotSection } from "@/components/pay-snapshot";
+import { StateMap } from "@/components/state-map";
+import { getPublicStats, getRankings, US_STATES } from "@/lib/data";
+import { RULES } from "@/lib/rankings";
+import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
 import { getSession } from "@/lib/session";
 import { rankingParams, rankingTitle } from "@/lib/params";
 
@@ -12,7 +16,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const signedIn = Boolean(session.driverId);
   const { state, equipment, sort } = rankingParams(await searchParams);
   // Logged-out visitors get no ranking data at all, not even hidden in the page.
-  const rankings = signedIn ? await getRankings({ state, equipment, sort }) : null;
+  const [rankings, publicStats] = await Promise.all([
+    signedIn ? getRankings({ state, equipment, sort }) : null,
+    getPublicStats({ equipment: "dry_van", includeCarriers: signedIn }),
+  ]);
   const qs = new URLSearchParams({ ...(state ? { state } : {}), ...(equipment !== "dry_van" ? { equipment } : {}), ...(sort !== "overall" ? { sort } : {}) }).toString();
 
   return (
@@ -60,6 +67,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
+        <PaySnapshotSection s={publicStats.snapshot} signedIn={signedIn} />
+
         <section id="rankings" className="scroll-mt-20">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-[72px]">
             <RankingsHeader
@@ -83,6 +92,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             ) : (
               <LockedRankings />
             )}
+          </div>
+        </section>
+
+        <section id="map" className="scroll-mt-20 border-t border-line bg-card">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 py-[72px]">
+            <div className="flex flex-col gap-2">
+              <h2 className="font-display text-[clamp(28px,4vw,40px)] font-bold leading-tight text-brand">Driver pay by state</h2>
+              <p className="text-[15px] text-muted">Tap a state to see what dry van drivers there typically take home, and who pays the most.</p>
+            </div>
+            <StateMap
+              shapes={stateShapes()}
+              viewBox={MAP_VIEWBOX}
+              stats={publicStats.states}
+              names={US_STATES}
+              signedIn={signedIn}
+              minDrivers={RULES.minDriversPublic}
+            />
           </div>
         </section>
 

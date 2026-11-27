@@ -7,6 +7,8 @@ export const RULES = {
   minDrivers: 4,
   minDriversPerPayType: 4,
   minPeersForComparison: 10,
+  /** Public numbers (homepage snapshot, map) need at least this many drivers behind them. */
+  minDriversPublic: 10,
   weights: { takeHome: 0.6, payAccuracy: 0.2, homeTime: 0.2 },
 } as const;
 
@@ -15,6 +17,7 @@ export type StatementRow = {
   carrierId: string;
   driverId: string;
   netCents: number;
+  miles?: number | null;
   payType: string | null;
   equipment: string;
   payPeriodEnd: string; // YYYY-MM-DD
@@ -245,4 +248,67 @@ export function peerComparison(
 export function windowStart(today = new Date()): string {
   const d = new Date(today.getTime() - RULES.windowWeeks * 7 * 86_400_000);
   return d.toISOString().slice(0, 10);
+}
+
+export type PaySnapshot = {
+  drivers: number;
+  statements: number;
+  carriers: number;
+  shown: boolean; // false until there are enough drivers to publish anything
+  p25Cents: number | null;
+  medianCents: number | null;
+  p75Cents: number | null;
+  centsPerMile: number | null; // median take-home per mile, in cents
+  byPayType: { payType: string; drivers: number; medianCents: number | null }[];
+};
+
+/** Public, anonymous totals. Nothing is published for fewer than RULES.minDriversPublic drivers. */
+export function paySnapshot(rows: StatementRow[]): PaySnapshot {
+  const medians = sortAsc([...driverMedians(rows).values()]);
+  const shown = medians.length >= RULES.minDriversPublic;
+  const perMile = sortAsc(rows.filter((r) => r.miles && r.miles >= 300).map((r) => r.netCents / r.miles!));
+  const types = ["cpm", "percent", "owner_op"];
+  return {
+    drivers: medians.length,
+    statements: rows.length,
+    carriers: new Set(rows.map((r) => r.carrierId)).size,
+    shown,
+    p25Cents: shown ? percentile(medians, 0.25) : null,
+    medianCents: shown ? percentile(medians, 0.5) : null,
+    p75Cents: shown ? percentile(medians, 0.75) : null,
+    centsPerMile: shown && perMile.length >= RULES.minDriversPublic ? percentile(perMile, 0.5) : null,
+    byPayType: types.map((payType) => {
+      const m = sortAsc([...driverMedians(rows.filter((r) => r.payType === payType)).values()]);
+      return { payType, drivers: m.length, medianCents: m.length >= RULES.minDriversPublic ? percentile(m, 0.5) : null };
+    }),
+  };
+}
+
+export type StateSummary = {
+  state: string;
+  drivers: number;
+  medianCents: number | null; // null when under the privacy floor
+  top: { carrierId: string; rank: number; medianTakeHomeCents: number }[];
+};
+
+/** Per-state typical pay and that state's top 3 ranked carriers. */
+export function stateSummaries(rows: (StatementRow & { carrierState: string | null })[], ratings: RatingRow[]): StateSummary[] {
+  const byState = new Map<string, StatementRow[]>();
+  for (const r of rows) {
+    if (!r.carrierState) continue;
+    const list = byState.get(r.carrierState) ?? [];
+    list.push(r);
+    byState.set(r.carrierState, list);
+  }
+  return [...byState.entries()].map(([state, list]) => {
+    const medians = sortAsc([...driverMedians(list).values()]);
+    const ids = new Set(list.map((r) => r.carrierId));
+    const ranked = rankCarriers([...aggregateCarriers(list, ratings.filter((x) => ids.has(x.carrierId))).values()]);
+    return {
+      state,
+      drivers: medians.length,
+      medianCents: medians.length >= RULES.minDriversPublic ? percentile(medians, 0.5) : null,
+      top: ranked.slice(0, 3).map((r) => ({ carrierId: r.carrierId, rank: r.rank, medianTakeHomeCents: r.medianTakeHomeCents })),
+    };
+  });
 }

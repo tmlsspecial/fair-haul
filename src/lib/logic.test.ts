@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { namesMatch, companyKey } from "./names";
 import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext } from "./checks";
-import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, type StatementRow } from "./rankings";
+import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, type StatementRow } from "./rankings";
 
 describe("namesMatch", () => {
   it("matches reordered names and missing middle names", () => {
@@ -118,5 +118,35 @@ describe("rankings", () => {
     const cmp = peerComparison(rows, { driverId: "me", equipment: "dry_van", payType: "cpm", state: "IL" });
     expect(cmp?.scope.state).toBe(null);
     expect(cmp?.n).toBe(12);
+  });
+});
+
+describe("public stats", () => {
+  it("publishes nothing under 10 drivers", () => {
+    const snap = paySnapshot(makeRows("a", 9, 2, 2000));
+    expect(snap.shown).toBe(false);
+    expect(snap.medianCents).toBeNull();
+    expect(snap.drivers).toBe(9);
+  });
+  it("publishes medians at 10+ drivers and hides small pay types", () => {
+    const rows = [...makeRows("a", 8, 2, 2000, "cpm"), ...makeRows("b", 4, 2, 2400, "percent")].map((r) => ({ ...r, miles: 2500 }));
+    const snap = paySnapshot(rows);
+    expect(snap.shown).toBe(true);
+    expect(snap.medianCents).not.toBeNull();
+    expect(snap.centsPerMile).toBeGreaterThan(70);
+    expect(snap.byPayType.find((t) => t.payType === "percent")!.medianCents).toBeNull();
+  });
+  it("summarizes each state with its own top carriers", () => {
+    const rows = [...makeRows("il1", 6, 2, 2100), ...makeRows("il2", 5, 2, 1900), ...makeRows("tx1", 4, 2, 2500)].map((r) => ({
+      ...r,
+      carrierState: r.carrierId.startsWith("il") ? "IL" : "TX",
+    }));
+    const states = stateSummaries(rows, []);
+    const il = states.find((s) => s.state === "IL")!;
+    const tx = states.find((s) => s.state === "TX")!;
+    expect(il.medianCents).not.toBeNull();
+    expect(il.top.map((t) => t.carrierId)).toEqual(["il1", "il2"]);
+    expect(tx.medianCents).toBeNull(); // only 4 drivers
+    expect(tx.top.map((t) => t.carrierId)).toEqual(["tx1"]);
   });
 });

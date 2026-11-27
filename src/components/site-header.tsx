@@ -6,7 +6,7 @@ export async function SiteHeader() {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-card/95 backdrop-blur">
+    <header className="z-20 border-b border-line bg-card/95 backdrop-blur md:sticky md:top-0">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-3.5">
         <Link href="/" aria-label="FAIR HAUL home" className="no-underline">
           <Logo />

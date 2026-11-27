@@ -2,6 +2,8 @@ import { and, eq, gte, ilike, or, inArray, desc, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import {
   aggregateCarriers,
+  paySnapshot,
+  stateSummaries,
   payTypeBands,
   peerComparison,
   rankCarriers,
@@ -45,6 +47,7 @@ async function loadRows(filter: { equipment?: string; carrierId?: string } = {})
       carrierId: schema.statements.carrierId,
       driverId: schema.statements.driverId,
       netCents: schema.statements.netCents,
+      miles: schema.statements.miles,
       payType: schema.statements.payType,
       equipment: schema.statements.equipment,
       payPeriodEnd: schema.statements.payPeriodEnd,
@@ -190,3 +193,39 @@ export async function getDriverStatements(driverId: string) {
     .where(eq(schema.statements.driverId, driverId))
     .orderBy(desc(schema.statements.payPeriodEnd));
 }
+
+/**
+ * Public homepage numbers: the national snapshot and per-state summaries.
+ * Carrier names for each state's top 3 are only included when includeCarriers is true (signed-in drivers).
+ */
+export async function getPublicStats(opts: { equipment?: string; includeCarriers: boolean }) {
+  const rows = await loadRows({ equipment: opts.equipment ?? "dry_van" });
+  const ratings = await loadRatings([...new Set(rows.map((r) => r.carrierId))]);
+  const snapshot = paySnapshot(rows);
+  const summaries = stateSummaries(rows, ratings);
+
+  const topIds = [...new Set(summaries.flatMap((s) => s.top.map((t) => t.carrierId)))];
+  const carriers =
+    opts.includeCarriers && topIds.length
+      ? await db.select({ id: schema.carriers.id, dot: schema.carriers.dot, legalName: schema.carriers.legalName }).from(schema.carriers).where(inArray(schema.carriers.id, topIds))
+      : [];
+  const byId = new Map(carriers.map((c) => [c.id, c]));
+
+  const states = Object.fromEntries(
+    summaries.map((s) => [
+      s.state,
+      {
+        drivers: s.drivers,
+        medianCents: s.medianCents,
+        topCount: s.top.length,
+        // Names, DOTs and pay only for signed-in drivers; logged-out visitors get nothing but the count.
+        top: opts.includeCarriers
+          ? s.top.map((t) => ({ rank: t.rank, name: byId.get(t.carrierId)?.legalName ?? "", dot: byId.get(t.carrierId)?.dot ?? "", medianCents: t.medianTakeHomeCents }))
+          : null,
+      },
+    ]),
+  );
+  return { snapshot, states };
+}
+
+export type PublicStateStats = Awaited<ReturnType<typeof getPublicStats>>["states"][string];
