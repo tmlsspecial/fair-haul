@@ -136,7 +136,7 @@ export function StateMap(props: {
           <h3 className="font-display text-2xl font-bold text-brand">{name}</h3>
           {s?.medianCents != null ? (
             <>
-              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
+              <div className="text-sm text-muted">Typical weekly take-home · {eqLabel}</div>
               <div className="font-display text-4xl font-bold text-good">{usd(s.medianCents)}</div>
               <div className="text-[13px] text-muted">
                 Median of {s.drivers} verified drivers, after every deduction · last 8 weeks
@@ -152,7 +152,7 @@ export function StateMap(props: {
 
         <div className="flex flex-col gap-2 border-t border-line pt-4">
           <div className="text-[15px] font-semibold text-brand">
-            Top {eqLabel.toLowerCase()} carriers in {name}
+            Top {eqLabel} carriers in {name}
           </div>
           {!s || s.topCount === 0 ? (
             <div className="text-sm text-muted">No carriers ranked here yet. Carriers need 8+ statements from 4+ drivers.</div>

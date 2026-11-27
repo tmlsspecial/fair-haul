@@ -12,6 +12,7 @@ const HINTS: Record<string, string> = {
   flatbed: "Flatbed, step deck, open deck",
   box_truck: "Straight truck / box truck",
   car_hauler: "Auto transport, open or enclosed",
+  other: "Tanker, intermodal, hotshot, dump, and more",
 };
 
 export default async function EquipmentPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {

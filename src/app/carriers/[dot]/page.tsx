@@ -78,7 +78,7 @@ export default async function CarrierPage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               <div className="card flex flex-col gap-0.5 px-6 py-4">
                 <div className="font-display text-[44px] font-bold leading-none text-brand">#{p.nationalRank}</div>
-                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · {(EQUIPMENT[p.equipment as keyof typeof EQUIPMENT] ?? "dry van").toLowerCase()}</div>
+                <div className="text-sm text-soft">of {p.nationalTotal} nationwide · {EQUIPMENT[p.equipment as keyof typeof EQUIPMENT] ?? "DRY VAN"}</div>
               </div>
               {p.stateRank ? (
                 <div className="card flex flex-col gap-0.5 px-6 py-4">

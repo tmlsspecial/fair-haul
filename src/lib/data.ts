@@ -13,7 +13,14 @@ import {
   type RatingRow,
 } from "./rankings";
 
-export const EQUIPMENT = { dry_van: "Dry van", reefer: "Reefer", flatbed: "Flatbed", box_truck: "Box truck", car_hauler: "Car hauler" } as const;
+export const EQUIPMENT = {
+  dry_van: "DRY VAN",
+  reefer: "REEFER",
+  flatbed: "FLATBED",
+  box_truck: "BOX TRUCK",
+  car_hauler: "CAR HAULER",
+  other: "OTHER",
+} as const;
 export const EQUIPMENT_KEYS = Object.keys(EQUIPMENT) as (keyof typeof EQUIPMENT)[];
 export type Equipment = keyof typeof EQUIPMENT;
 export const PAY_TYPES: Record<string, string> = {

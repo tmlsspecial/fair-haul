@@ -18,6 +18,6 @@ export function rankingParams(sp: SP) {
 }
 
 export function rankingTitle(state: string | null, equipment: string) {
-  const eq = EQUIPMENT[equipment as keyof typeof EQUIPMENT]?.toLowerCase() ?? "dry van";
+  const eq = EQUIPMENT[equipment as keyof typeof EQUIPMENT] ?? "DRY VAN";
   return state ? `Top-paying ${eq} carriers in ${US_STATES[state]}` : `Top-paying ${eq} carriers nationwide`;
 }
