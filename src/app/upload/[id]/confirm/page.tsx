@@ -54,7 +54,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
   return (
     <StepShell step="Step 1 of 2">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">Is this right?</h1>
+        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Is this right?</h1>
         <p className="text-[15px] leading-normal text-muted">We read this from your statement. Tap Yes, or fix anything we got wrong.</p>
       </div>
       <ConfirmForm

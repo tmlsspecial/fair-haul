@@ -26,7 +26,7 @@ export default async function MePage() {
   return (
     <StepShell step={driver.legalName ?? undefined}>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-brand">My pay</h1>
+        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.005em] text-brand">My pay</h1>
         <p className="text-[15px] text-muted">
           Only you can see this page. You run: <strong className="text-fg">{EQUIPMENT[driver.equipment as keyof typeof EQUIPMENT] ?? "not set"}</strong> ·{" "}
           <Link href="/signup/equipment">Change</Link>

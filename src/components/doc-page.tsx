@@ -11,7 +11,7 @@ export function DocPage({ title, children, draft = false }: { title: string; chi
         <div aria-hidden="true" className="absolute -top-40 left-1/2 -z-10 h-80 w-[640px] -translate-x-1/2 rounded-full bg-mist/40 blur-3xl" />
         <div className="mx-auto flex max-w-[760px] flex-col gap-6 px-6 pb-24 pt-16">
           <span className="eyebrow">FAIR HAUL</span>
-          <h1 className="font-display text-[clamp(36px,6vw,54px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-brand">{title}</h1>
+          <h1 className="font-display text-[clamp(44px,7vw,64px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{title}</h1>
           {draft ? (
             <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm text-fg">
               Draft. This page will be replaced by the version written by FAIR HAUL&apos;s lawyer before launch.

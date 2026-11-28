@@ -17,7 +17,7 @@ export default async function UploadPage() {
   return (
     <StepShell step={count ? `${count} uploaded` : undefined}>
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">Snap this week&apos;s settlement</h1>
+        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Snap this week&apos;s settlement</h1>
         <p className="text-[15px] leading-normal text-muted">Line up the whole page. We read it for you.</p>
       </div>
       <UploadForm />

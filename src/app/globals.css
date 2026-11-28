@@ -34,8 +34,8 @@
   --color-coral: #FF7A1A;
   --color-coral-hover: #FF9447;
   --color-bad: #b91c1c;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
@@ -67,11 +67,11 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    font-size: 16.5px;
   }
   h1, h2, h3 {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.005em;
   }
   p {
     text-wrap: pretty;
@@ -358,15 +358,15 @@
   .section-title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(30px, 4.2vw, 46px);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.005em;
     color: var(--color-brand);
   }
   .num {
     font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
   }
   /* Faint grid lines for dark sections. */
   .bg-grid-dark {

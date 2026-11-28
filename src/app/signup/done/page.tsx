@@ -32,7 +32,7 @@ export default async function DonePage() {
     <StepShell>
       <div className="flex flex-col items-center gap-4 pt-10 text-center">
         <SuccessCheck />
-        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">{review ? "Almost there" : "You're a verified driver"}</h1>
+        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">{review ? "Almost there" : "You're a verified driver"}</h1>
         <p className="max-w-[300px] text-[15px] leading-normal text-muted">
           {review
             ? "We need a quick manual check on your CDL. You can upload now, and your statements will count once it's done."

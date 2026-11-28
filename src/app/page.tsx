@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
-import { ArrowRightIcon, CheckIcon, EyeOffIcon, FileCheckIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
+import { ArrowRightIcon, CheckIcon, LockIcon, EyeOffIcon, FileCheckIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
 import { Reveal, SpotlightCard, StaggerGrid } from "@/components/motion";
 import { HeroIntro } from "@/components/gsap";
 import { SettlementDemo } from "@/components/settlement-demo";
@@ -52,7 +52,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 </span>
                 Real settlements · verified drivers
               </div>
-              <h1 className="font-display text-[clamp(44px,7.4vw,80px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
+              <h1 className="font-display text-[clamp(54px,8.8vw,98px)] font-extrabold leading-[0.92] tracking-[-0.005em]">
                 See what drivers <span className="text-gradient">really take home.</span>
               </h1>
               <p data-intro className="max-w-[540px] text-[18px] leading-relaxed text-white/70 md:text-[19px]">
@@ -76,6 +76,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   <ArrowRightIcon size={16} className="transition-transform group-hover:translate-x-0.5" />
                 </button>
               </form>
+              {!signedIn ? (
+                <p data-intro className="-mt-4 flex items-center gap-1.5 pl-1 text-[13px] text-white/55">
+                  <LockIcon size={13} color="currentColor" />
+                  <span>
+                    You must{" "}
+                    <Link href="/signup" className="font-semibold !text-white/80 underline decoration-white/30 underline-offset-2 hover:!text-white">
+                      log in
+                    </Link>{" "}
+                    to search carriers. Signing up is free.
+                  </span>
+                </p>
+              ) : null}
               <ul data-intro className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] text-white/75">
                 {["CDL-verified drivers", "Your name never shown", "Ads never change rankings"].map((t) => (
                   <li key={t} className="flex items-center gap-2">

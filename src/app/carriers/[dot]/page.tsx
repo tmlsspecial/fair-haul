@@ -63,7 +63,7 @@ export default async function CarrierPage({ params }: Props) {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2.5">
             <span className="eyebrow">Carrier profile</span>
-            <h1 className="font-display text-[clamp(36px,6vw,60px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-brand">{carrier.legalName}</h1>
+            <h1 className="font-display text-[clamp(44px,7vw,72px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{carrier.legalName}</h1>
             <div className="font-mono text-[13px] tracking-wide text-muted">
               USDOT {carrier.dot}
               {carrier.city || stateName ? ` · ${[carrier.city, stateName].filter(Boolean).join(", ")}` : ""}
