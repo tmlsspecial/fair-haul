@@ -1,4 +1,4 @@
-import { and, eq, gte, ilike, or, inArray, desc, sql } from "drizzle-orm";
+import { and, eq, gte, lte, ilike, or, inArray, desc, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import {
   aggregateCarriers,
@@ -269,3 +269,24 @@ export async function getPublicStats(opts: { equipment?: string; includeCarriers
 }
 
 export type PublicStateStats = Awaited<ReturnType<typeof getPublicStats>>["states"][string];
+
+/** First 1,000 verified (non-demo) drivers are Founding Drivers. Returns their number, or null. */
+export const FOUNDING_LIMIT = 1000;
+export async function foundingNumber(driver: { id: string; status: string; verifiedAt: Date | null; isDemo: boolean } | null) {
+  if (!driver || driver.isDemo || driver.status !== "verified" || !driver.verifiedAt) return null;
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.drivers)
+    .where(and(eq(schema.drivers.status, "verified"), eq(schema.drivers.isDemo, false), lte(schema.drivers.verifiedAt, driver.verifiedAt)));
+  const n = row?.n ?? 0;
+  return n > 0 && n <= FOUNDING_LIMIT ? n : null;
+}
+
+/** How many real verified drivers so far (for the founding-spots counter). */
+export async function verifiedDriverCount() {
+  const [row] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.drivers)
+    .where(and(eq(schema.drivers.status, "verified"), eq(schema.drivers.isDemo, false)));
+  return row?.n ?? 0;
+}

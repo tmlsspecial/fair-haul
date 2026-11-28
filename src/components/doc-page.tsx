@@ -7,8 +7,6 @@ export function DocPage({ title, children, draft = false }: { title: string; chi
     <>
       <SiteHeader />
       <main className="relative isolate overflow-hidden">
-        <div aria-hidden="true" className="bg-dots absolute inset-x-0 top-0 -z-10 h-[360px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div aria-hidden="true" className="absolute -top-40 left-1/2 -z-10 h-80 w-[640px] -translate-x-1/2 rounded-full bg-mist/40 blur-3xl" />
         <div className="mx-auto flex max-w-[760px] flex-col gap-6 px-6 pb-24 pt-16">
           <span className="eyebrow">FAIR HAUL</span>
           <h1 className="font-display text-[clamp(44px,7vw,64px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{title}</h1>

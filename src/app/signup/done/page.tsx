@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { CheckIcon } from "@/components/icons";
 import { getSession } from "@/lib/session";
-import { EQUIPMENT, getDriver } from "@/lib/data";
+import { EQUIPMENT, getDriver, foundingNumber } from "@/lib/data";
+import { FoundingBadge } from "@/components/founding-badge";
 
 export const metadata = { title: "You're verified" };
 
@@ -27,16 +28,18 @@ export default async function DonePage() {
   if (driver.status === "pending_cdl") redirect("/signup/cdl");
   if (!driver.equipment) redirect("/signup/equipment");
   const review = driver.status === "flagged";
+  const founding = await foundingNumber(driver);
 
   return (
     <StepShell>
       <div className="flex flex-col items-center gap-4 pt-10 text-center">
         <SuccessCheck />
+        {founding ? <FoundingBadge n={founding} /> : null}
         <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">{review ? "Almost there" : "You're a verified driver"}</h1>
         <p className="max-w-[300px] text-[15px] leading-normal text-muted">
           {review
             ? "We need a quick manual check on your CDL. You can upload now, and your statements will count once it's done."
-            : "You only do this once. From now on, every upload takes about 30 seconds."}
+            : founding ? "You're one of the first drivers on FAIR HAUL, and that number is yours for good. Every upload from here takes about 30 seconds." : "You only do this once. Every upload from here takes about 30 seconds."}
         </p>
       </div>
       <div className="card flex flex-col px-[18px] py-1.5">

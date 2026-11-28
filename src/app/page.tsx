@@ -9,7 +9,7 @@ import { SettlementDemo } from "@/components/settlement-demo";
 import { HighwayScroll } from "@/components/truck";
 import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
-import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
+import { driverHasVerifiedStatement, verifiedDriverCount, FOUNDING_LIMIT, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
 import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
 import { getSession } from "@/lib/session";
@@ -24,6 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const myEquipment = (driver?.equipment as Equipment | null) ?? "dry_van";
   const { state, equipment, sort } = rankingParams({ ...sp, equipment: sp.equipment ?? myEquipment });
   // Logged-out visitors get no ranking data at all, not even hidden in the page.
+  const foundingLeft = Math.max(FOUNDING_LIMIT - (await verifiedDriverCount()), 0);
   const [rankings, allStats] = await Promise.all([
     signedIn ? getRankings({ state, equipment, sort }) : null,
     Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded, includeStatePay: signedIn }))),
@@ -39,10 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <SiteHeader overlay />
       <main>
         {/* HERO */}
-        <section className="grain relative isolate overflow-hidden bg-night text-white">
-          <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
-          <div aria-hidden="true" className="absolute -left-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-coral/20 blur-[120px]" />
-          <div aria-hidden="true" className="absolute -right-40 top-20 -z-10 h-[480px] w-[480px] rounded-full bg-mist/20 blur-[120px]" />
+        <section className="night-light relative isolate overflow-hidden text-white">
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-6 pb-24 pt-[120px] md:pt-[150px] lg:grid-cols-[1.15fr_0.85fr]">
             <HeroIntro className="flex min-w-0 flex-col gap-7">
               <div data-intro className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 backdrop-blur">
@@ -50,13 +48,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-coral" />
                 </span>
-                Real settlements · verified drivers
+                {foundingLeft > 0 ? `${foundingLeft.toLocaleString()} Founding Driver spots left` : "Real pay from real settlements"}
               </div>
-              <h1 className="font-display text-[clamp(54px,8.8vw,98px)] font-extrabold leading-[0.92] tracking-[-0.005em]">
-                See what drivers <span className="text-gradient">really take home.</span>
+              <h1 className="font-display text-[clamp(52px,6.6vw,88px)] font-extrabold leading-[0.95] tracking-[-0.005em]">
+                <span className="sm:whitespace-nowrap">Recruiters promise.</span> <span className="text-gradient sm:whitespace-nowrap">Settlements prove.</span>
               </h1>
               <p data-intro className="max-w-[540px] text-[18px] leading-relaxed text-white/70 md:text-[19px]">
-                Not the job ad. Not the recruiter&apos;s promise. Real pay from real settlement statements, after every deduction.
+                See what drivers at every carrier actually take home after deductions, straight from their settlement statements. Upload yours and find out where you stand in 30 seconds.
               </p>
               <form data-intro role="search" action="/search" className="glass flex max-w-[600px] flex-wrap items-center gap-2 rounded-[20px] p-2">
                 <label htmlFor="q" className="sr-only">
@@ -89,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 </p>
               ) : null}
               <ul data-intro className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] text-white/75">
-                {["CDL-verified drivers", "Your name never shown", "Ads never change rankings"].map((t) => (
+                {["Verified CDL drivers only", "Your name is never shown", "Carriers can't pay to rank"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mist/15">
                       <CheckIcon color="#9FB4CC" size={12} />
@@ -101,17 +99,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             </HeroIntro>
 
             <Reveal delay={0.12} className="relative">
-              <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[36px] bg-gradient-to-br from-coral/25 via-transparent to-mist/20 blur-2xl" />
               <div className="glass relative flex flex-col gap-5 rounded-[28px] p-6 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <div className="font-display text-[22px] font-bold tracking-tight">How does your pay stack up?</div>
+                  <div className="font-display text-[24px] font-bold tracking-tight">Are you getting paid fair?</div>
                 </div>
                 <SettlementDemo />
                 <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group w-full">
                   <UploadIcon size={18} color="#08101C" />
-                  {signedIn ? "Upload your settlement" : "Sign up free, then upload"}
+                  {signedIn ? "Check my pay" : "Check my pay, free"}
                 </Link>
-                <div className="-mt-1 text-center text-[13px] leading-normal text-white/55">PDF, photo or screenshot · takes 30 seconds</div>
+                <div className="-mt-1 text-center text-[13px] leading-normal text-white/55">Snap a photo of your settlement · 30 seconds</div>
               </div>
             </Reveal>
           </div>
@@ -166,8 +163,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-24">
             <Reveal className="flex flex-col gap-3">
               <span className="eyebrow">Pay map</span>
-              <h2 className="section-title">Driver pay by state</h2>
-              <p className="max-w-[620px] text-[16px] leading-relaxed text-muted">Pick your equipment, then tap a state to see what drivers there typically take home and who pays the most.</p>
+              <h2 className="section-title">What drivers take home, state by state</h2>
+              <p className="max-w-[620px] text-[16px] leading-relaxed text-muted">Pick what you pull, then tap a state to see typical weekly take-home and the three carriers paying the most there.</p>
             </Reveal>
             <StateMap
               shapes={stateShapes()}
@@ -184,21 +181,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </section>
 
         {/* HOW IT WORKS */}
-        <section id="how" className="grain relative isolate scroll-mt-20 overflow-hidden bg-night text-white">
-          <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-          <div aria-hidden="true" className="absolute left-1/2 top-0 -z-10 h-72 w-[700px] -translate-x-1/2 rounded-full bg-coral/15 blur-[110px]" />
+        <section id="how" className="night-light relative isolate scroll-mt-20 overflow-hidden text-white">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 py-24">
             <Reveal className="flex flex-col gap-3">
               <span className="eyebrow !text-coral">How it works</span>
-              <h2 className="section-title !text-white">Real data, verified three ways</h2>
+              <h2 className="section-title !text-white">Why drivers trust these numbers</h2>
             </Reveal>
             <HighwayScroll />
             <StaggerGrid className="grid auto-rows-[minmax(190px,auto)] gap-4 md:grid-cols-3">
               {[
-                { icon: <ShieldCheckIcon size={20} />, title: "Verified driver", body: "Phone code and a CDL photo, once. One account per driver, and the photo is deleted after the check.", span: "md:col-span-2" },
-                { icon: <FileCheckIcon size={20} />, title: "Verified statement", body: "The name must match the CDL, the math must add up, and duplicates are thrown out.", span: "" },
-                { icon: <ScaleIcon size={20} />, title: "Fair ranking", body: "Every driver counts once. Carriers need 8+ statements from 4+ drivers before they're ranked.", span: "" },
-                { icon: <EyeOffIcon size={20} />, title: "Your name stays private", body: "Carriers never see who uploaded. We keep the numbers, not your files: settlements and CDL photos aren't stored.", span: "md:col-span-2" },
+                { icon: <ShieldCheckIcon size={20} />, title: "Verified driver", body: "Every account is a real driver: a phone code and a CDL photo, checked once. The photo is deleted right after.", span: "md:col-span-2" },
+                { icon: <FileCheckIcon size={20} />, title: "Verified statement", body: "The name on the statement has to match the CDL and the math has to add up. Duplicates get thrown out.", span: "" },
+                { icon: <ScaleIcon size={20} />, title: "Fair ranking", body: "One driver, one vote. A carrier needs 8 statements from 4 different drivers before it can be ranked.", span: "" },
+                { icon: <EyeOffIcon size={20} />, title: "Your carrier never finds out", body: "Nobody sees who uploaded. We keep the numbers and delete the files, so your settlement and CDL photo are never stored.", span: "md:col-span-2" },
               ].map((c, i) => (
                 <SpotlightCard key={c.title} dark className={`justify-between gap-6 p-7 ${c.span}`}>
                   <div className="flex items-center justify-between">
@@ -220,13 +215,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="mx-auto max-w-[1200px] px-6 py-24">
             <Reveal>
               <div className="relative isolate flex flex-wrap items-center justify-between gap-8 overflow-hidden rounded-[32px] border border-line bg-card p-8 shadow-[0_30px_60px_-36px_rgb(35_39_46/0.4)] sm:p-12">
-                <div aria-hidden="true" className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-coral/20 blur-3xl" />
-                <div aria-hidden="true" className="absolute -bottom-24 right-40 -z-10 h-64 w-64 rounded-full bg-mist/40 blur-3xl" />
                 <div className="flex flex-[1_1_480px] flex-col gap-3">
                   <span className="eyebrow">For carriers</span>
                   <h2 className="section-title">Ranked well? Hire with it.</h2>
                   <p className="max-w-[560px] text-[17px] leading-relaxed text-muted">
-                    Put your rank in front of verified CDL-A drivers who are comparing pay right now. Pay per application, not per click.
+                    Put your rank in front of verified drivers who are comparing pay right now. You pay per application, never per click.
                   </p>
                 </div>
                 <Link href="/for-carriers" className="btn-dark group">

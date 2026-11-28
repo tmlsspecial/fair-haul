@@ -1,8 +1,9 @@
+import { FoundingBadge } from "@/components/founding-badge";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { getSession } from "@/lib/session";
-import { EQUIPMENT, getDriver, getDriverStatements } from "@/lib/data";
+import { EQUIPMENT, getDriver, getDriverStatements, foundingNumber } from "@/lib/data";
 import { formatUsd } from "@/lib/stats";
 import { logout } from "../signup/actions";
 
@@ -20,13 +21,17 @@ export default async function MePage() {
   const driver = await getDriver(session.driverId);
   if (!driver) redirect("/signup");
   const rows = await getDriverStatements(driver.id);
+  const founding = await foundingNumber(driver);
   const counted = rows.filter((r) => r.st.status === "verified" && r.st.netCents != null);
   const total = counted.reduce((s, r) => s + (r.st.netCents ?? 0), 0) / 100;
 
   return (
     <StepShell step={driver.legalName ?? undefined}>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.005em] text-brand">My pay</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="font-display text-[38px] font-extrabold tracking-[-0.005em] text-brand">My pay</h1>
+          {founding ? <FoundingBadge n={founding} size="sm" /> : null}
+        </div>
         <p className="text-[15px] text-muted">
           Only you can see this page. You run: <strong className="text-fg">{EQUIPMENT[driver.equipment as keyof typeof EQUIPMENT] ?? "not set"}</strong> ·{" "}
           <Link href="/signup/equipment">Change</Link>

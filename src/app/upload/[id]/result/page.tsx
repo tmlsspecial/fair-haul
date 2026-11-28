@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RankBadge } from "@/components/rank-badge";
 import { CountUp } from "@/components/gsap";
+import { InviteDrivers } from "@/components/invite-drivers";
 import { notFound, redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { RangeBar } from "@/components/range-bar";
@@ -43,8 +44,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </div>
       ) : null}
 
-      <div className="grain relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-night p-6 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
-        <div aria-hidden="true" className="absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-coral/35 blur-3xl" />
+      <div className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-night p-6 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
         <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">You took home this week</div>
         <div className="num text-[54px] font-extrabold leading-none"><CountUp value={formatUsd(net)} /></div>
         {cpm ? <div className="text-sm text-white/65">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
@@ -69,8 +69,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
           </>
         ) : (
           <p className="text-sm leading-relaxed text-muted">
-            We need at least {RULES.minPeersForComparison} drivers like you before we can compare fairly. Upload again next week and invite a
-            driver buddy. Every statement makes this better.
+            You&apos;re early. Your comparison unlocks once {RULES.minPeersForComparison} drivers who haul like you have reported. Every upload gets
+            you there faster, and so does sending this to a driver you know.
           </p>
         )}
       </section>
@@ -107,6 +107,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
           )}
         </section>
       ) : null}
+
+      {carrier ? <InviteDrivers carrier={carrier.legalName} have={Math.max(profile?.agg?.driverCount ?? 1, 1)} need={RULES.minDrivers} /> : null}
 
       <div className="flex-1" />
       <div className="flex flex-col gap-2.5">

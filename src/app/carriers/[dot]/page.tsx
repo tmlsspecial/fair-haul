@@ -79,8 +79,7 @@ export default async function CarrierPage({ params }: Props) {
           </div>
           {signedIn && ranked ? (
             <div className="flex flex-wrap gap-3">
-              <div className="grain relative isolate flex flex-col gap-1 overflow-hidden rounded-[22px] bg-night px-6 py-5 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
-                <div aria-hidden="true" className="absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full bg-coral/35 blur-2xl" />
+              <div className="relative isolate flex flex-col gap-1 overflow-hidden rounded-[22px] bg-night px-6 py-5 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
                 <div className="num text-[48px] font-extrabold leading-none">#{p.nationalRank}</div>
                 <div className="text-sm text-white/70">of {p.nationalTotal} nationwide · {equipmentText(p.equipment)}</div>
               </div>
@@ -198,8 +197,7 @@ export default async function CarrierPage({ params }: Props) {
               </section>
 
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-                <div className="grain relative isolate flex flex-col gap-3 overflow-hidden rounded-[22px] bg-night p-7 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
-                  <div aria-hidden="true" className="absolute -bottom-16 -right-12 -z-10 h-44 w-44 rounded-full bg-coral/30 blur-3xl" />
+                <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-[22px] bg-night p-7 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
                   <h2 className="font-display text-[22px] font-bold tracking-tight">Drive for {carrier.legalName}?</h2>
                   <p className="text-[15px] leading-normal text-white/65">Upload a settlement to see your own comparison and add your voice to their rating.</p>
                   <Link href={uploadHref} className="btn-primary !min-h-12">

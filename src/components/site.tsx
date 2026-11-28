@@ -8,8 +8,7 @@ export function SiteFooter() {
     ["Legal", [["Privacy", "/privacy"], ["Terms", "/terms"]]],
   ];
   return (
-    <footer className="grain relative overflow-hidden bg-ink text-white/70">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[720px] -translate-x-1/2 rounded-full bg-coral/10 blur-3xl" />
+    <footer className="relative overflow-hidden border-t border-white/5 bg-ink text-white/70">
       <div className="relative mx-auto flex max-w-[1200px] flex-col gap-12 px-6 pb-10 pt-16">
         <div className="flex flex-wrap justify-between gap-10">
           <div className="flex max-w-[340px] flex-col gap-4">
@@ -45,8 +44,6 @@ export function SiteFooter() {
 export function StepShell({ step, children }: { step?: string; children: React.ReactNode }) {
   return (
     <div className="relative min-h-dvh overflow-hidden bg-page">
-      <div aria-hidden="true" className="bg-dots pointer-events-none absolute inset-x-0 top-0 h-[420px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[520px] -translate-x-1/2 rounded-full bg-mist/40 blur-3xl" />
       <div className="relative mx-auto flex min-h-dvh max-w-[460px] flex-col gap-5 px-5 pb-10 pt-6">
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="FAIR HAUL home" className="no-underline">

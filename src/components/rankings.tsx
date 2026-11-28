@@ -183,8 +183,8 @@ export function LockedRankings({ rows = 5 }: { rows?: number }) {
           <div className="flex h-12 w-12 animate-pulse-ring items-center justify-center rounded-full bg-action-soft">
             <LockIcon color="#B5490A" size={22} />
           </div>
-          <h3 className="font-display text-[22px] font-bold text-brand">See who really pays the most</h3>
-          <p className="text-[15px] leading-normal text-muted">Rankings are for verified drivers only. Sign up free with your phone and CDL. It takes about a minute.</p>
+          <h3 className="font-display text-[26px] font-bold leading-tight text-brand">Who really pays the most?</h3>
+          <p className="text-[15px] leading-normal text-muted">Drivers already know. The rankings are for verified drivers, so sign up with your phone and CDL. Free, and about a minute.</p>
           <Link href="/signup" className="btn-primary w-full">
             Sign up free to unlock
           </Link>

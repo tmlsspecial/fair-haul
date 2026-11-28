@@ -81,7 +81,6 @@ export function StateMap(props: {
       </div>
     <div className="flex flex-wrap gap-6">
       <div className="card relative isolate min-w-0 flex-[999_1_560px] overflow-hidden p-4 sm:p-6">
-        <div aria-hidden="true" className="bg-dots absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <svg ref={svgRef} viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
           {shapes.map((shape) => {
             const st = stats[shape.code];

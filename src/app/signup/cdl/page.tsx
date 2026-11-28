@@ -18,7 +18,7 @@ export default async function CdlPage() {
       <Progress total={3} done={2} />
       <div className="flex flex-col gap-1.5">
         <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Snap the front of your CDL</h1>
-        <p className="text-[15px] leading-normal text-muted">This proves you&apos;re a real driver, so nobody can fake reviews.</p>
+        <p className="text-[15px] leading-normal text-muted">This proves you&apos;re a real driver, so carriers and recruiters can&apos;t post fake pay.</p>
       </div>
       <CdlForm devMode={devMode && !hasAi} />
       <Note>We check it, then delete the photo. We never keep your license number. Only your name, to match your settlements.</Note>

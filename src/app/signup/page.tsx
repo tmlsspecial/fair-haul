@@ -16,8 +16,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     <StepShell step="Verify · 1 of 3">
       <Progress total={3} done={1} />
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">See what drivers really take home</h1>
-        <p className="text-[15px] leading-normal text-muted">Sign up or log in with your phone. One account per driver keeps the rankings honest.</p>
+        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Find out if you&apos;re paid fair</h1>
+        <p className="text-[15px] leading-normal text-muted">Sign up or log in with your phone number. One account per driver keeps the numbers honest.</p>
       </div>
       {unlock === "carrier" ? (
         <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-[14px] leading-normal text-fg">

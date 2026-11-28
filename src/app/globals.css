@@ -345,8 +345,14 @@
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+  /* Dark sections: solid deep navy with one soft light from above. */
+  .night-light {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% -8%, rgb(159 180 204 / 0.13), transparent 62%),
+      var(--color-night);
+  }
   .text-gradient {
-    background: linear-gradient(100deg, #FFB27A 0%, var(--color-coral) 45%, #c9d9e8 100%);
+    background: linear-gradient(100deg, #FFA25C 0%, #FF7A1A 55%, #FF9447 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

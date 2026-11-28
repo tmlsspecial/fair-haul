@@ -24,7 +24,7 @@ export async function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         <div className="mx-auto max-w-[1200px] px-3 pt-3 sm:px-6">
           <div className="flex h-[58px] items-center justify-between gap-3 rounded-[20px] border border-white/10 bg-night/90 pl-4 pr-2 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.7)] backdrop-blur-xl backdrop-saturate-150 sm:pl-5">
             <Link href="/" aria-label="FAIR HAUL home" className="no-underline">
-              <Logo onDark size="sm" />
+              <Logo onDark />
             </Link>
 
             <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

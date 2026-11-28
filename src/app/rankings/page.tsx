@@ -22,7 +22,6 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
     <>
       <SiteHeader />
       <main className="relative isolate">
-        <div aria-hidden="true" className="bg-dots absolute inset-x-0 top-0 -z-10 h-[360px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pb-24 pt-14">
         <RankingsHeader
           title={rankingTitle(state, equipment)}

@@ -23,12 +23,12 @@ export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?
 }
 
 export function Logo({ size = "md", onDark = false }: { size?: "sm" | "md"; onDark?: boolean }) {
-  const mark = size === "sm" ? 26 : 30;
+  const mark = size === "sm" ? 28 : 34;
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark size={mark} onDark={onDark} />
       <span
-        className={`font-display font-extrabold leading-none tracking-[0.03em] ${size === "sm" ? "text-[17px]" : "text-[20px]"} ${
+        className={`font-display font-extrabold leading-none tracking-[0.045em] ${size === "sm" ? "text-[21px]" : "text-[25px]"} ${
           onDark ? "text-white" : "text-brand"
         }`}
       >

@@ -27,8 +27,7 @@ function Spark() {
 
 function DarkStat({ label, value, unit, foot, children }: { label: string; value: string; unit?: string; foot: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="grain relative isolate flex min-h-[200px] flex-col gap-1.5 overflow-hidden rounded-[22px] bg-night p-7 text-white shadow-[0_30px_60px_-30px_rgb(14_16_20/0.7)]">
-      <div aria-hidden="true" className="absolute -right-16 -top-20 -z-10 h-56 w-56 rounded-full bg-coral/25 blur-3xl" />
+    <div className="relative isolate flex min-h-[200px] flex-col gap-1.5 overflow-hidden rounded-[22px] bg-night p-7 text-white shadow-[0_30px_60px_-30px_rgb(14_16_20/0.7)]">
       <Spark />
       <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">{label}</div>
       <div className="num text-[56px] font-bold leading-none">
@@ -49,7 +48,7 @@ export function PaySnapshotSection({ s, signedIn, equipmentLabel = "DRY VAN" }: 
         <Reveal className="flex flex-col gap-3">
           <span className="eyebrow">{s.shown ? "From real settlements" : "Driver pay today"}</span>
           <h2 className="section-title max-w-[760px]">
-            {s.shown ? `What ${equipmentLabel === "OTHER" ? "" : equipmentLabel.toLowerCase() + " "}drivers are really taking home` : "What the industry says drivers make"}
+            {s.shown ? `What ${equipmentLabel === "OTHER" ? "" : equipmentLabel.toLowerCase() + " "}drivers are really taking home` : "What the industry says you make"}
           </h2>
         </Reveal>
 
@@ -130,12 +129,12 @@ export function PaySnapshotSection({ s, signedIn, equipmentLabel = "DRY VAN" }: 
             </Reveal>
             <div className="flex flex-wrap items-center justify-between gap-5 rounded-[22px] border border-line bg-gradient-to-r from-card via-card to-action-soft p-7">
               <p className="max-w-[680px] text-[15px] leading-relaxed text-soft">
-                <strong className="text-brand">Those are gross numbers reported by employers.</strong> FAIR HAUL will show what actually lands in your
-                pocket, from drivers&apos; own settlements, as soon as {RULES.minDriversPublic} verified drivers have uploaded
-                {s.drivers ? ` (${s.drivers} so far)` : ""}.
+                <strong className="text-brand">Those are averages carriers report, before taxes and deductions.</strong> FAIR HAUL shows what actually
+                lands in your pocket. Real numbers go live here once {RULES.minDriversPublic} verified drivers upload
+                {s.drivers ? ` (${s.drivers} so far)` : ""}. Be one of them.
               </p>
               <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group">
-                {signedIn ? "Upload my settlement" : "Be one of the first"}
+                {signedIn ? "Upload my settlement" : "Be a Founding Driver"}
                 <ArrowRightIcon size={16} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
