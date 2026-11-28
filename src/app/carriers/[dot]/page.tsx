@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { CheckIcon, LockIcon } from "@/components/icons";
@@ -27,6 +27,8 @@ export default async function CarrierPage({ params }: Props) {
   const ranked = p.nationalRank != null;
   const stateName = carrier.state ? US_STATES[carrier.state] ?? carrier.state : null;
   const signedIn = Boolean(session.driverId);
+  // Logged-out visitors go straight to sign-up instead of a locked page.
+  if (!signedIn) redirect("/signup?unlock=carrier");
   const uploadHref = signedIn ? "/upload" : "/signup";
 
   const stats = [

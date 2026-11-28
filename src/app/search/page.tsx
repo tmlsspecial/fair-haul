@@ -3,10 +3,14 @@ import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { searchCarriers, US_STATES } from "@/lib/data";
 import { findCarrierByDot } from "@/lib/fmcsa";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
 
 export const metadata = { title: "Search carriers" };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  // Carrier lookups are for signed-up drivers only, same as the rankings.
+  if (!(await getSession()).driverId) redirect("/signup?unlock=carrier");
   const q = ((await searchParams).q ?? "").slice(0, 100);
   let results = await searchCarriers(q);
   // A DOT we haven't seen yet: try FMCSA so drivers can still find their carrier.
