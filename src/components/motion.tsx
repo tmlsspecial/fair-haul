@@ -58,7 +58,7 @@ const SPOT = 320;
 export function SpotlightCard({
   children,
   className = "",
-  color = "#F27C73",
+  color = "#FF7A1A",
   dark = false,
 }: {
   children: ReactNode;

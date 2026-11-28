@@ -42,9 +42,9 @@ Rankings come only from real settlement statements by verified drivers, never fr
 
 ## Brand Commitments
 
-- Name always written in caps: **FAIR HAUL**. Logo: FH monogram, where the F and H share one stem and a coral crossbar joins them (white letters on a graphite tile). Chosen by the owner.
+- Name always written in caps: **FAIR HAUL**. Logo: FH monogram, where the F and H share one stem and an orange crossbar joins them (white letters on a midnight-navy tile, orange crossbar). Chosen by the owner.
 - Must feel extremely trustworthy.
-- Colors chosen by the owner: graphite, mist blue and coral pink.
+- Colors chosen by the owner ("Safety orange", Nov 27, 2026): midnight navy, steel blue and safety orange. Replaced the earlier graphite, mist blue and coral.
 - Normal sentence case in headings and body copy; caps only for the name and equipment labels.
 - The owner's own company is never promoted or advertised on the site (it can still be reviewed if its drivers upload), and ownership is disclosed.
 
@@ -64,5 +64,5 @@ Rankings come only from real settlement statements by verified drivers, never fr
 ## Accessibility & Inclusion
 
 - Large tap targets (44px or more) and 16px+ inputs for phone use in the cab.
-- Text contrast at 4.5:1 or better; white text on coral fails, so coral buttons use dark text.
+- Text contrast at 4.5:1 or better; white text on orange fails, so orange buttons use navy text.
 - Respect reduced-motion settings.

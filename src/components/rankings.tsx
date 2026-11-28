@@ -128,7 +128,7 @@ export function RankingsTable({ rows, showState = true, limit, showPay = true }:
               </span>
             ) : (
               <Link href="/upload" className="inline-flex items-center gap-1.5 rounded-full border border-action/25 bg-action-soft px-3 py-1 text-[13px] font-semibold text-action no-underline">
-                <LockIcon size={13} color="#B8443E" /> Upload to see
+                <LockIcon size={13} color="#B5490A" /> Upload to see
               </Link>
             )}
           </td>
@@ -181,7 +181,7 @@ export function LockedRankings({ rows = 5 }: { rows?: number }) {
       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-page/0 via-page/40 to-page/0 p-4">
         <div className="card flex max-w-[440px] flex-col items-center gap-3.5 px-8 py-7 text-center !shadow-[0_30px_60px_-24px_rgb(35_39_46/0.45)]">
           <div className="flex h-12 w-12 animate-pulse-ring items-center justify-center rounded-full bg-action-soft">
-            <LockIcon color="#B8443E" size={22} />
+            <LockIcon color="#B5490A" size={22} />
           </div>
           <h3 className="font-display text-[22px] font-bold text-brand">See who really pays the most</h3>
           <p className="text-[15px] leading-normal text-muted">Rankings are for verified drivers only. Sign up free with your phone and CDL. It takes about a minute.</p>

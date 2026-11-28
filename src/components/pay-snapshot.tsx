@@ -15,12 +15,12 @@ function Spark() {
     <svg aria-hidden="true" viewBox="0 0 300 80" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full opacity-70">
       <defs>
         <linearGradient id="spark-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#F27C73" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#F27C73" stopOpacity="0" />
+          <stop offset="0" stopColor="#FF7A1A" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#FF7A1A" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d="M0 64 C40 60 60 52 90 54 S150 40 180 36 240 30 300 12 L300 80 L0 80Z" fill="url(#spark-fill)" />
-      <path d="M0 64 C40 60 60 52 90 54 S150 40 180 36 240 30 300 12" fill="none" stroke="#F27C73" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <path d="M0 64 C40 60 60 52 90 54 S150 40 180 36 240 30 300 12" fill="none" stroke="#FF7A1A" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

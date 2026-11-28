@@ -30,7 +30,7 @@ export function SettlementDemo() {
         const counter = { v: 0 };
         const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4, defaults: { ease: "power3.out" } });
 
-        tl.set(q("[data-row]"), { backgroundColor: "rgba(169,191,212,0)" })
+        tl.set(q("[data-row]"), { backgroundColor: "rgba(159,180,204,0)" })
           .set(q("[data-tick]"), { opacity: 0, scale: 0.6 })
           .set(q("[data-result]"), { opacity: 0.35 })
           .set(q("[data-you]"), { left: "8%" })
@@ -48,8 +48,8 @@ export function SettlementDemo() {
         // Each row lights up as the scan passes it.
         q("[data-row]").forEach((row: Element, i: number) => {
           const at = 0.95 + i * 0.28;
-          tl.to(row, { backgroundColor: "rgba(169,191,212,0.28)", duration: 0.15 }, at)
-            .to(row, { backgroundColor: "rgba(169,191,212,0)", duration: 0.5 }, at + 0.2)
+          tl.to(row, { backgroundColor: "rgba(159,180,204,0.28)", duration: 0.15 }, at)
+            .to(row, { backgroundColor: "rgba(159,180,204,0)", duration: 0.5 }, at + 0.2)
             .to(row.querySelector("[data-tick]"), { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, at + 0.05);
         });
 

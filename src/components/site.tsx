@@ -64,7 +64,7 @@ export function Note({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-line bg-card/70 px-4 py-3.5 text-[13px] leading-relaxed text-muted backdrop-blur">
       <span className="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card-2">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B7A99" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4B6787" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="5" y="11" width="14" height="9" rx="2" />
           <path d="M8 11V8a4 4 0 0 1 8 0v3" />
         </svg>
@@ -79,7 +79,7 @@ export function Progress({ total, done }: { total: number; done: number }) {
     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
       {Array.from({ length: total }, (_, i) => (
         <div key={i} className="h-1.5 overflow-hidden rounded-full bg-line">
-          <div className={`h-full w-full origin-left rounded-full bg-gradient-to-r from-coral to-[#f6a39b] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${i < done ? "scale-x-100" : "scale-x-0"}`} />
+          <div className={`h-full w-full origin-left rounded-full bg-gradient-to-r from-coral to-[#FF9D55] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${i < done ? "scale-x-100" : "scale-x-0"}`} />
         </div>
       ))}
     </div>

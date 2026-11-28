@@ -127,7 +127,7 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       ) : null}
 
       <label className="flex items-start gap-3 text-[13px] leading-relaxed text-muted">
-        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#b8443e]" required />
+        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#B5490A]" required />
         <span>
           I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>. FAIR HAUL reads only the printed
           text on my CDL (name, class, expiration and state). My face is never scanned or analyzed, and the photo is deleted right after the check.

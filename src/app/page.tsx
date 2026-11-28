@@ -63,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   Search a carrier or DOT number
                 </label>
                 <div className="relative min-w-0 flex-[1_1_260px]">
-                  <SearchIcon size={18} color="#8A93A3" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
+                  <SearchIcon size={18} color="#8593A6" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     id="q"
                     name="q"
@@ -80,7 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 {["CDL-verified drivers", "Your name never shown", "Ads never change rankings"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mist/15">
-                      <CheckIcon color="#A9BFD4" size={12} />
+                      <CheckIcon color="#9FB4CC" size={12} />
                     </span>
                     {t}
                   </li>
@@ -96,7 +96,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 </div>
                 <SettlementDemo />
                 <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group w-full">
-                  <UploadIcon size={18} color="#0E1014" />
+                  <UploadIcon size={18} color="#08101C" />
                   {signedIn ? "Upload your settlement" : "Sign up free, then upload"}
                 </Link>
                 <div className="-mt-1 text-center text-[13px] leading-normal text-white/55">PDF, photo or screenshot · takes 30 seconds</div>

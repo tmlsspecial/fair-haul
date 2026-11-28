@@ -1,38 +1,38 @@
 @import "tailwindcss";
 
 /*
-  FAIR HAUL palette: graphite, mist blue, coral pink.
-  - Graphite / ink: brand, headings, dark hero and footer.
-  - Mist blue: soft surfaces, data, glows.
+  FAIR HAUL palette ("Safety orange"): midnight navy, steel blue, safety orange.
+  - Midnight navy / ink: brand, headings, dark hero and footer.
+  - Steel blue (the "mist" tokens): soft surfaces, data, glows.
   - Coral pink: the one action color (buttons use graphite text: white on coral fails contrast).
-    Deep coral (#B8443E) is used for links and small text so it stays readable on white.
+    Deep coral (#B5490A) is used for links and small text so it stays readable on white.
   - Green stays only for "verified" and pay figures.
 */
 @theme {
-  --color-ink: #0e1014;
-  --color-night: #15181d;
-  --color-page: #f5f7fa;
+  --color-ink: #08101C;
+  --color-night: #0D1726;
+  --color-page: #f4f6f9;
   --color-card: #ffffff;
-  --color-card-2: #eef2f7;
+  --color-card-2: #ebf0f6;
   --color-line: #e2e8ef;
   --color-line-2: #c9d3de;
-  --color-muted: #586170;
-  --color-soft: #343a44;
-  --color-fg: #1b1f25;
-  --color-brand: #23272e;
-  --color-brand-2: #313640;
-  --color-action: #b8443e;
-  --color-action-hover: #9c3732;
-  --color-action-soft: #fdeeec;
+  --color-muted: #556175;
+  --color-soft: #2f3a4b;
+  --color-fg: #0F1B2D;
+  --color-brand: #14233A;
+  --color-brand-2: #1D3050;
+  --color-action: #B5490A;
+  --color-action-hover: #9A3E08;
+  --color-action-soft: #FFF1E6;
   --color-good: #15803d;
   --color-good-soft: #e7f5ec;
-  --color-gold: #b8443e;
-  --color-gold-bright: #f27c73;
-  --color-mist: #a9bfd4;
-  --color-mist-2: #cddbe8;
-  --color-mist-deep: #5b7a99;
-  --color-coral: #f27c73;
-  --color-coral-hover: #f58e86;
+  --color-gold: #B5490A;
+  --color-gold-bright: #FF7A1A;
+  --color-mist: #9FB4CC;
+  --color-mist-2: #CDD9E7;
+  --color-mist-deep: #4B6787;
+  --color-coral: #FF7A1A;
+  --color-coral-hover: #FF9447;
   --color-bad: #b91c1c;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -53,8 +53,8 @@
     50% { transform: translateY(-8px); }
   }
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgb(242 124 115 / 0.55); }
-    80%, 100% { box-shadow: 0 0 0 10px rgb(242 124 115 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(255 122 26 / 0.55); }
+    80%, 100% { box-shadow: 0 0 0 10px rgb(255 122 26 / 0); }
   }
 }
 
@@ -84,7 +84,7 @@
     color: var(--color-action-hover);
   }
   ::selection {
-    background: #f9cfca;
+    background: #FFD9BD;
     color: var(--color-fg);
   }
   :focus-visible {
@@ -121,14 +121,14 @@
     animation-range: 0 120px;
   }
   @keyframes header-lift {
-    from { box-shadow: 0 0 0 rgb(14 16 20 / 0); }
-    to { box-shadow: 0 10px 30px -18px rgb(14 16 20 / 0.35); }
+    from { box-shadow: 0 0 0 rgb(8 16 28 / 0); }
+    to { box-shadow: 0 10px 30px -18px rgb(8 16 28 / 0.35); }
   }
 }
 
 /* Truck loader: dashes roll under a bobbing truck; wheels spin. Constant motion = linear. */
 .road-dashes {
-  background: repeating-linear-gradient(90deg, rgb(14 16 20 / 0.35) 0 14px, transparent 14px 26px);
+  background: repeating-linear-gradient(90deg, rgb(8 16 28 / 0.35) 0 14px, transparent 14px 26px);
   background-size: 26px 2px;
   animation: road-roll 450ms linear infinite;
 }
@@ -167,7 +167,7 @@
     min-height: 52px;
     padding: 0 22px;
     border-radius: 14px;
-    background: linear-gradient(180deg, #f68a81 0%, var(--color-coral) 100%);
+    background: linear-gradient(180deg, #FF9447 0%, var(--color-coral) 100%);
     color: var(--color-ink);
     font-weight: 700;
     font-size: 16px;
@@ -177,8 +177,8 @@
     cursor: pointer;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 1px 2px rgb(14 16 20 / 0.18),
-      0 8px 24px -8px rgb(242 124 115 / 0.65);
+      0 1px 2px rgb(8 16 28 / 0.18),
+      0 8px 24px -8px rgb(255 122 26 / 0.65);
     transition: transform 160ms var(--ease-out-strong), box-shadow 200ms ease, filter 200ms ease;
   }
   .btn-primary:hover {
@@ -189,8 +189,8 @@
       filter: brightness(1.04);
       box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.35),
-        0 2px 4px rgb(14 16 20 / 0.18),
-        0 14px 32px -10px rgb(242 124 115 / 0.8);
+        0 2px 4px rgb(8 16 28 / 0.18),
+        0 14px 32px -10px rgb(255 122 26 / 0.8);
     }
   }
   .btn-primary:active,
@@ -217,7 +217,7 @@
     font-weight: 700;
     font-size: 16px;
     text-decoration: none;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 8px 20px -10px rgb(14 16 20 / 0.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 8px 20px -10px rgb(8 16 28 / 0.6);
     transition: transform 160ms var(--ease-out-strong), background-color 200ms ease;
   }
   .btn-dark:hover {
@@ -239,7 +239,7 @@
     font-size: 15px;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgb(14 16 20 / 0.05);
+    box-shadow: 0 1px 2px rgb(8 16 28 / 0.05);
     transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out-strong);
   }
   .btn-secondary:hover {
@@ -257,7 +257,7 @@
     color: var(--color-fg);
     padding: 0 16px;
     font-size: 16px; /* 16px stops iOS zooming into inputs */
-    box-shadow: inset 0 1px 2px rgb(14 16 20 / 0.04);
+    box-shadow: inset 0 1px 2px rgb(8 16 28 / 0.04);
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
   .field::placeholder {
@@ -266,7 +266,7 @@
   .field:focus {
     border-color: var(--color-coral);
     outline: none;
-    box-shadow: 0 0 0 4px rgb(242 124 115 / 0.22);
+    box-shadow: 0 0 0 4px rgb(255 122 26 / 0.22);
   }
   .chip {
     display: inline-flex;
@@ -292,7 +292,7 @@
     background: var(--color-brand);
     color: #fff;
     border-color: var(--color-brand);
-    box-shadow: 0 6px 16px -8px rgb(14 16 20 / 0.7);
+    box-shadow: 0 6px 16px -8px rgb(8 16 28 / 0.7);
   }
   .select-pill {
     min-height: 44px;
@@ -304,7 +304,7 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--color-fg);
-    box-shadow: 0 1px 2px rgb(14 16 20 / 0.05);
+    box-shadow: 0 1px 2px rgb(8 16 28 / 0.05);
     transition: border-color 150ms ease;
   }
   .select-pill:hover {
@@ -313,13 +313,13 @@
   .select-pill:focus {
     outline: none;
     border-color: var(--color-coral);
-    box-shadow: 0 0 0 4px rgb(242 124 115 / 0.22);
+    box-shadow: 0 0 0 4px rgb(255 122 26 / 0.22);
   }
   .card {
     background: var(--color-card);
     border: 1px solid var(--color-line);
     border-radius: 20px;
-    box-shadow: 0 1px 2px rgb(14 16 20 / 0.04), 0 12px 32px -18px rgb(35 39 46 / 0.18);
+    box-shadow: 0 1px 2px rgb(8 16 28 / 0.04), 0 12px 32px -18px rgb(20 35 58 / 0.18);
   }
   .card-hover {
     transition: box-shadow 250ms ease, border-color 250ms ease;
@@ -327,7 +327,7 @@
   @media (hover: hover) and (pointer: fine) {
     .card-hover:hover {
       border-color: var(--color-line-2);
-      box-shadow: 0 2px 4px rgb(14 16 20 / 0.05), 0 20px 40px -20px rgb(35 39 46 / 0.3);
+      box-shadow: 0 2px 4px rgb(8 16 28 / 0.05), 0 20px 40px -20px rgb(20 35 58 / 0.3);
     }
   }
   .glass {
@@ -376,7 +376,7 @@
     background-size: 56px 56px;
   }
   .bg-dots {
-    background-image: radial-gradient(rgb(35 39 46 / 0.09) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(20 35 58 / 0.09) 1px, transparent 1px);
     background-size: 22px 22px;
   }
   /* Film grain, drawn with an inline SVG noise filter. */
@@ -390,7 +390,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   .text-gradient {
-    background: linear-gradient(100deg, #ffb3ab 0%, var(--color-coral) 45%, #c9d9e8 100%);
+    background: linear-gradient(100deg, #FFB27A 0%, var(--color-coral) 45%, #c9d9e8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

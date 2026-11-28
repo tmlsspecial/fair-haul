@@ -94,7 +94,7 @@ export function StateMap(props: {
                 key={shape.code}
                 d={shape.d}
                 fill={colorFor(shape.code)}
-                stroke={isSel ? "#F27C73" : "#FFFFFF"}
+                stroke={isSel ? "#FF7A1A" : "#FFFFFF"}
                 strokeWidth={isSel ? 2.5 : 0.8}
                 className="cursor-pointer outline-none transition-[fill,filter] duration-300 hover:brightness-[0.92] focus-visible:brightness-90"
                 role="button"
@@ -117,7 +117,7 @@ export function StateMap(props: {
           {shapes
             .filter((x) => x.code === selected)
             .map((x) => (
-              <path key="sel" d={x.d} fill="none" stroke="#F27C73" strokeWidth={3} pointerEvents="none" style={{ filter: "drop-shadow(0 4px 10px rgb(242 124 115 / 0.55))" }} />
+              <path key="sel" d={x.d} fill="none" stroke="#FF7A1A" strokeWidth={3} pointerEvents="none" style={{ filter: "drop-shadow(0 4px 10px rgb(255 122 26 / 0.55))" }} />
             ))}
         </svg>
 
@@ -173,7 +173,7 @@ export function StateMap(props: {
                   $8,888
                 </div>
                 <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
-                  <LockIcon size={15} color="#B8443E" /> Sign up free to see pay
+                  <LockIcon size={15} color="#B5490A" /> Sign up free to see pay
                 </Link>
               </div>
               <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last 8 weeks</div>

@@ -1,8 +1,8 @@
 /** Medal styling for the top three, adapted from the 21st.dev leaderboard table. */
 const MEDAL: Record<number, string> = {
-  1: "bg-gradient-to-b from-[#ffb1a9] to-coral text-ink ring-coral/40 shadow-[0_6px_16px_-6px_rgb(242_124_115/0.8)]",
-  2: "bg-gradient-to-b from-[#e3ecf5] to-mist text-brand ring-mist-deep/30",
-  3: "bg-gradient-to-b from-[#4a505b] to-brand text-white ring-brand/30",
+  1: "bg-gradient-to-b from-[#FFAE70] to-coral text-ink ring-coral/40 shadow-[0_6px_16px_-6px_rgb(242_124_115/0.8)]",
+  2: "bg-gradient-to-b from-[#DCE6F1] to-mist text-brand ring-mist-deep/30",
+  3: "bg-gradient-to-b from-[#2C4468] to-brand text-white ring-brand/30",
 };
 
 export function RankBadge({ rank, size = "md" }: { rank: number; size?: "sm" | "md" }) {

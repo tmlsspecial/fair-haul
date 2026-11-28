@@ -8,8 +8,8 @@ export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={onDark ? "#3F4550" : "#3A3F48"} />
-          <stop offset="1" stopColor={onDark ? "#23272E" : "#1B1F25"} />
+          <stop offset="0" stopColor={onDark ? "#2A4066" : "#24385A"} />
+          <stop offset="1" stopColor={onDark ? "#14233A" : "#0F1B2D"} />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="8" fill={`url(#${id})`} />
@@ -17,7 +17,7 @@ export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?
       <path d="M8 8h4.2v16H8z" fill="#FFFFFF" />
       <path d="M8 8h9.5v3.6H8z" fill="#FFFFFF" />
       <path d="M19.8 8H24v16h-4.2z" fill="#FFFFFF" />
-      <path d="M12.2 14.4h7.6v3.6h-7.6z" fill="#F27C73" />
+      <path d="M12.2 14.4h7.6v3.6h-7.6z" fill="#FF7A1A" />
     </svg>
   );
 }

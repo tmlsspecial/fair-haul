@@ -40,7 +40,7 @@ export function UploadForm() {
           <img src={preview} alt="" className="max-h-[300px] max-w-full rounded-md object-contain" />
         ) : (
           <>
-            <UploadIcon color="#B8443E" />
+            <UploadIcon color="#B5490A" />
             <span className="text-base font-semibold">{name ?? "Snap or choose your settlement"}</span>
             <span className="text-sm text-muted">Photo of the paper, a screenshot, or the PDF from your email</span>
           </>

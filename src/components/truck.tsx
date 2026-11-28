@@ -5,9 +5,9 @@ import { gsap, useGSAP } from "./gsap";
 
 /** Side-view semi (day cab + 53' dry van), drawn simply so it reads at small sizes. */
 export function TruckSvg({ className, trailerText = true, dark = false }: { className?: string; trailerText?: boolean; dark?: boolean }) {
-  const body = dark ? "#FFFFFF" : "#23272E";
-  const trailer = dark ? "#2F343D" : "#FFFFFF";
-  const stroke = dark ? "#FFFFFF" : "#23272E";
+  const body = dark ? "#FFFFFF" : "#14233A";
+  const trailer = dark ? "#1D3050" : "#FFFFFF";
+  const stroke = dark ? "#FFFFFF" : "#14233A";
   return (
     <svg viewBox="0 0 212 62" className={className} aria-hidden="true">
       {/* trailer */}
@@ -15,7 +15,7 @@ export function TruckSvg({ className, trailerText = true, dark = false }: { clas
       {trailerText ? (
         <g transform="translate(22 15)">
           <path d="M0 0h4.2v16H0z M0 0h9.5v3.6H0z M11.8 0H16v16h-4.2z" fill={body} transform="scale(1.05)" />
-          <path d="M4.2 6.4h7.6v3.6H4.2z" fill="#F27C73" transform="scale(1.05)" />
+          <path d="M4.2 6.4h7.6v3.6H4.2z" fill="#FF7A1A" transform="scale(1.05)" />
           <text x="24" y="13.5" fontFamily="var(--font-display)" fontWeight="800" fontSize="13" letterSpacing="1" fill={body}>
             FAIR HAUL
           </text>
@@ -25,18 +25,18 @@ export function TruckSvg({ className, trailerText = true, dark = false }: { clas
       {/* cab: conventional hood, sleeper-less day cab, exhaust stack */}
       <rect x="160" y="1" width="3.2" height="16" rx="1.2" fill={stroke} />
       <path d="M146 48V14c0-2.2 1.8-4 4-4h20c1.6 0 3 .9 3.7 2.4L180 26h18c3.4 0 6.4 2.2 7.4 5.4L208 40v8z" fill={body} />
-      <path d="M164 14h5.2c.8 0 1.5.5 1.8 1.2l4.4 9.8H164z" fill="#A9BFD4" />
-      <rect x="196" y="31" width="9" height="2" rx="1" fill={dark ? "#15181D" : "#FFFFFF"} opacity="0.5" />
+      <path d="M164 14h5.2c.8 0 1.5.5 1.8 1.2l4.4 9.8H164z" fill="#9FB4CC" />
+      <rect x="196" y="31" width="9" height="2" rx="1" fill={dark ? "#0D1726" : "#FFFFFF"} opacity="0.5" />
       <rect x="140" y="40" width="8" height="5" fill={stroke} />
       {/* marker / tail lights */}
-      <rect x="205" y="36" width="3" height="3" rx="1" fill="#F27C73" />
-      <rect x="0" y="40" width="3" height="4" rx="1" fill="#F27C73" />
+      <rect x="205" y="36" width="3" height="3" rx="1" fill="#FF7A1A" />
+      <rect x="0" y="40" width="3" height="4" rx="1" fill="#FF7A1A" />
       {/* wheels */}
       {[30, 48, 112, 130, 160, 194].map((cx) => (
         <g key={cx} data-wheel data-cx={cx}>
           <circle cx={cx} cy="53" r="8" fill={stroke} />
-          <circle cx={cx} cy="53" r="3.2" fill={dark ? "#15181D" : "#FFFFFF"} />
-          <path d={`M${cx} 46.5v3`} stroke={dark ? "#15181D" : "#FFFFFF"} strokeWidth="1.6" />
+          <circle cx={cx} cy="53" r="3.2" fill={dark ? "#0D1726" : "#FFFFFF"} />
+          <path d={`M${cx} 46.5v3`} stroke={dark ? "#0D1726" : "#FFFFFF"} strokeWidth="1.6" />
         </g>
       ))}
     </svg>
