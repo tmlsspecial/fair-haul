@@ -23,7 +23,6 @@ if (!devMode) {
   if (!process.env.ANTHROPIC_API_KEY) warnings.push("ANTHROPIC_API_KEY is not set. CDL checks and statement reading will fail.");
   if (!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID))
     warnings.push("TWILIO_* variables are not set. Phone codes can't be sent, so drivers can't sign up.");
-  if (!process.env.FMCSA_WEBKEY) warnings.push("FMCSA_WEBKEY is not set. New carriers can't be looked up by USDOT number.");
 } else if (prod) {
   warnings.push("FAIRHAUL_DEV_MODE=1 on a live server. Phone codes are shown on screen and AI results are fake. Turn this off before real drivers use the site.");
 }
@@ -87,11 +86,20 @@ if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.e
   }
 }
 
+try {
+  // The carrier check uses the public DOT open-data portal (no key). Look up a real, long-standing carrier.
+  const res = await fetch("https://data.transportation.gov/resource/az4n-8mr2.json?dot_number=2800&$select=legal_name&$limit=1", { signal: timeout() });
+  if (res.ok) console.log("✅ FMCSA open-data lookup works.");
+  else console.warn(`⚠️  FMCSA open-data check returned HTTP ${res.status}. Carrier lookups may fail until it recovers.`);
+} catch (e) {
+  console.warn("⚠️  Couldn't reach data.transportation.gov:", e.message);
+}
+
 if (process.env.FMCSA_WEBKEY) {
   try {
-    // Look up a real, long-standing carrier just to confirm the key is accepted.
+    // Optional QCMobile key: confirm it is accepted.
     const res = await fetch(`https://mobile.fmcsa.dot.gov/qc/services/carriers/2800?webKey=${encodeURIComponent(process.env.FMCSA_WEBKEY)}`, { signal: timeout() });
-    if (res.ok) console.log("✅ FMCSA lookup key works.");
+    if (res.ok) console.log("✅ FMCSA QCMobile key works (optional).");
     else if (res.status === 401 || res.status === 403) console.error("❌ FMCSA rejected the WebKey. Check FMCSA_WEBKEY.");
     else console.warn(`⚠️  FMCSA check returned HTTP ${res.status}.`);
   } catch (e) {

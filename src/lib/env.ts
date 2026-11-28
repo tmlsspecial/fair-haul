@@ -9,7 +9,10 @@ export const hasTwilio = Boolean(
   process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID,
 );
 export const hasAi = Boolean(process.env.ANTHROPIC_API_KEY);
-export const hasFmcsa = Boolean(process.env.FMCSA_WEBKEY);
+/** The FMCSA carrier check reads the public DOT open-data portal, which needs no key, so it is always on. */
+export const hasFmcsa = true;
+/** Optional QCMobile key: only adds the "allowed to operate" flag. The portal that issues it is often down. */
+export const hasFmcsaWebkey = Boolean(process.env.FMCSA_WEBKEY);
 
 export function requireConfigured(name: string, ok: boolean) {
   if (!ok && !devMode) {
