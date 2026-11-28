@@ -9,7 +9,7 @@ import { MobileMenu } from "./mobile-menu";
  * and keeps the brand present without a wordmark competing with the nav.
  * Left = where to look (rankings, map, how it works). Right = what to do (log in, compare my pay).
  */
-export async function SiteHeader(_props: { overlay?: boolean } = {}) {
+export async function SiteHeader() {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
   const left = [

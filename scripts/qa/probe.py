@@ -58,11 +58,18 @@ async def main():
         ctx = await b.new_context(reduced_motion="reduce", **PHONE)
         p = await ctx.new_page()
         await p.goto(BASE + "/", wait_until="networkidle")
+        # The height that counts is the area a finger can hit: the element's box plus any enlarged hit area
+        # (the `.tap` class adds one with an ::after that reaches past the text).
         small = await p.evaluate("""() => [...document.querySelectorAll('a, button, summary, select, input, [role=button]')]
-          .map(e => ({ e, r: e.getBoundingClientRect() }))
-          .filter(x => x.r.width > 0 && x.r.height > 0 && x.r.height < 40 && x.e.tagName !== 'path')
-          .map(x => `${Math.round(x.r.height)}px  <${x.e.tagName.toLowerCase()}> ${(x.e.innerText || x.e.getAttribute('aria-label') || '').trim().slice(0, 34)}`)""")
-        print(f"home: {len(small)} tap targets under 40px tall, e.g.:")
+          .map(e => {
+            const r = e.getBoundingClientRect();
+            const a = getComputedStyle(e, '::after');
+            const grown = a.content !== 'none' && a.position === 'absolute' ? -(parseFloat(a.top) || 0) - (parseFloat(a.bottom) || 0) : 0;
+            return { e, r, h: r.height + Math.max(0, grown) };
+          })
+          .filter(x => x.r.width > 0 && x.r.height > 0 && x.h < 40 && x.e.tagName !== 'path')
+          .map(x => `${Math.round(x.h)}px  <${x.e.tagName.toLowerCase()}> ${(x.e.innerText || x.e.getAttribute('aria-label') || '').trim().slice(0, 34)}`)""")
+        print(f"home: {len(small)} tap targets with a hit area under 40px tall{', e.g.:' if small else ''}")
         for s in small[:14]:
             print("   ", s)
         await ctx.close()

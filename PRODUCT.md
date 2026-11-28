@@ -47,6 +47,7 @@ Rankings come only from real settlement statements by verified drivers, never fr
 - Must feel extremely trustworthy. Professional, clean, not "AI-built".
 - Look chosen by the owner (Nov 27, 2026): **"Mix 2 · Paper at night"**. Three colors: asphalt black `#0b0d0c`, off-white `#f3f5f2`, highway-sign green `#0b6e3e`. Every other shade is a mix of those three; red is only for real errors. Type: Hanken Grotesk for everything, DM Mono for settlement-style figures and small data labels.
 - Motifs: the settlement statement as a sheet of paper on the asphalt; highway signs (green field, off-white inset border) for primary buttons, the rankings board, mile markers and picked answers.
+- Three details are deliberate and design detectors flag them anyway; leave them as they are: the green NET PAY plate sitting on the settlement paper ("card inside card"), the EXIT tab on top of the rankings sign ("side tab"), and the camera-frame corner marks on the CDL photo step ("border on rounded").
 - Earlier looks are saved on the branches `saved/v1-safety-orange` (midnight navy, steel blue, safety orange), `saved/v2-cool` and `saved/v2-looks`.
 - Normal sentence case in headings and body copy; caps only for the name and equipment labels.
 - The owner's own company is never promoted or advertised on the site (it can still be reviewed if its drivers upload), and ownership is disclosed.

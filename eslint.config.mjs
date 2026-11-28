@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Third-party agent skills and their helper scripts: not this app's code.
+      ".claude/**",
     ],
   },
 ];

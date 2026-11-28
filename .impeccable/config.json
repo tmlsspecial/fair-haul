@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-11-28T06:17:39.510Z",
+        "reason": "Agent: .sign-tab is the EXIT tab of the rankings highway sign (owner-approved Mix 2 comp), an inset border on three sides that joins the sign below; not a one-sided accent bar"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/app/signup/forms.tsx"
+        ],
+        "createdAt": "2026-11-28T06:17:39.519Z",
+        "reason": "Agent: camera viewfinder corner marks on the CDL photo frame, four L-shaped brackets; not an accent border on a card"
+      }
+    ]
+  }
+}

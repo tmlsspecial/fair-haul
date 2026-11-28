@@ -20,3 +20,17 @@ python3 scripts/qa/sheet.py grid /tmp/sheet.png 390 900 4 /tmp/fhshots/seeded/ph
 `walk.py` covers: logged-out pages, sign-up (with its error and loading states), upload, confirm, rating, result,
 the signed-in pages, a refused duplicate statement, an account held for review, and the owner review queue.
 `peek.py` signs a fresh driver in and screenshots just the paths you name.
+
+## Design detector (optional)
+
+`detect.py` runs the Impeccable skill's design detector on every rendered screen, signed-in ones included. It catches
+what screenshots and axe don't: lines of text that run too long, headings with no air above them, cards inside cards.
+
+```bash
+python3 scripts/qa/detect.py http://localhost:3100 /tmp/fhshots/detect .env.local both
+```
+
+It needs the Impeccable helper program, which is downloaded (and checksum-verified) the first time
+`.claude/skills/impeccable/scripts/impeccable` runs on a machine. Two findings on the home page are intended and stay:
+the NET PAY plate on the settlement paper ("nested-cards") and the EXIT tab on the rankings sign ("side-tab").
+The reasons are recorded in `PRODUCT.md` and `.impeccable/config.json`.

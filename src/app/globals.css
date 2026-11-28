@@ -512,12 +512,26 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-/* The dashed lane line that runs down behind the mile markers. */
+/*
+  The dashed lane line that runs down behind the mile markers.
+  It is its own layer (not a background on the list), so the step text sits on plain asphalt.
+*/
 .mile-line {
-  background: repeating-linear-gradient(180deg, color-mix(in oklab, var(--ink) 32%, transparent) 0 18px, transparent 18px 36px) 27px 0 / 3px 100% no-repeat;
+  position: relative;
+  isolation: isolate;
 }
+.mile-line::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 27px;
+  width: 3px;
+  background: repeating-linear-gradient(180deg, color-mix(in oklab, var(--ink) 32%, transparent) 0 18px, transparent 18px 36px);
+}
+/* The net pay plate lands on the paper after it has settled. Same deceleration as the paper. */
 .plate-in {
-  animation: plate-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.12) 950ms both;
+  animation: plate-in 520ms var(--ease-out-quint) 950ms both;
 }
 @keyframes plate-in {
   from { opacity: 0; transform: scale(1.06); }
