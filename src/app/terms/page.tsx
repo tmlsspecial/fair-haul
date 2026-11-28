@@ -83,7 +83,7 @@ export default function Terms() {
       <ul className="list-disc space-y-2 pl-6">
         <li>
           Rankings are calculated from verified statements and driver ratings over a rolling four-week window. A carrier appears in rankings only once it
-          has at least eight verified statements from at least two different drivers. Each driver counts once per carrier.
+          has at least four verified statements from at least two different drivers. Each driver counts once per carrier.
         </li>
         <li>Published pay figures are medians and ranges rounded to the nearest five dollars, never any one driver&apos;s pay.</li>
         <li>

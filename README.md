@@ -8,7 +8,7 @@ What truck drivers really take home: verified settlement statements, ranked carr
 - **Settlement upload**: photo, screenshot or PDF. AI reads carrier, USDOT, pay week, pay type, miles and pay. Driver confirms or fixes it, then answers three tap questions.
 - **Automatic checks**: name on statement must match the CDL, gross − deductions = net, miles × rate = mileage pay, duplicate files and duplicate weeks blocked, FMCSA authority check, edited numbers and signs of document editing sent to review, burst holds for sudden waves of uploads from new accounts, many signups from one network flagged.
 - **Payoff screen**: the driver's take-home against drivers like them (same state, equipment and pay type, widening to nationwide when there isn't enough data).
-- **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 4 weeks. A carrier needs 8+ statements from 2+ drivers. Each driver counts once. States without enough data are greyed out.
+- **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 4 weeks. A carrier needs 4+ statements from 2+ drivers. Each driver counts once. States without enough data are greyed out.
 - **Carrier pages**: national and state rank, category ranks, pay ranges by driver type (hidden under 4 drivers, and locked until the visitor uploads a statement).
 - **Review queue** at `/admin` for the owner.
 

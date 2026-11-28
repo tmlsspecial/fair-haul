@@ -3,7 +3,7 @@ import { median, percentile, sortAsc } from "./stats";
 /** Ranking rules. Change them here and every page follows. */
 export const RULES = {
   windowWeeks: 4,
-  minStatements: 8,
+  minStatements: 4,
   minDrivers: 2,
   minDriversPerPayType: 4,
   minPeersForComparison: 10,

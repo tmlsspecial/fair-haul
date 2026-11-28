@@ -100,11 +100,11 @@ function makeRows(carrierId: string, drivers: number, weeks: number, netDollars:
 }
 
 describe("rankings", () => {
-  it("requires 8 statements from 2 drivers", () => {
-    const aggs = aggregateCarriers([...makeRows("two", 2, 4, 2000), ...makeRows("solo", 1, 12, 2600), ...makeRows("thin", 3, 2, 2500)], []);
-    expect(aggs.get("two")!.eligible).toBe(true); // 2 drivers, 8 statements
+  it("requires 4 statements from 2 drivers", () => {
+    const aggs = aggregateCarriers([...makeRows("two", 2, 2, 2000), ...makeRows("solo", 1, 12, 2600), ...makeRows("thin", 3, 1, 2500)], []);
+    expect(aggs.get("two")!.eligible).toBe(true); // 2 drivers, 4 statements
     expect(aggs.get("solo")!.eligible).toBe(false); // one driver is never enough, however many weeks
-    expect(aggs.get("thin")!.eligible).toBe(false); // 3 drivers, but only 6 statements
+    expect(aggs.get("thin")!.eligible).toBe(false); // 3 drivers, but only 3 statements
     expect(rankCarriers([...aggs.values()]).map((r) => r.carrierId)).toEqual(["two"]);
   });
   it("counts only the last 4 weeks", () => {

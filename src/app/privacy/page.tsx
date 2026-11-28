@@ -110,7 +110,7 @@ export default function Privacy() {
         </li>
         <li>
           <strong className="text-fg">The public, in aggregate only.</strong> Carrier pages and rankings show medians and ranges rounded to the nearest
-          five dollars, counts of statements and drivers, and rating percentages. A carrier is ranked only after it has at least eight verified statements
+          five dollars, counts of statements and drivers, and rating percentages. A carrier is ranked only after it has at least four verified statements
           from at least two different drivers, and a pay figure for a driver type is shown only when at least four drivers contributed to it. We never
           publish a single driver&apos;s pay, name, phone number or pay period. When only a few drivers at a carrier have reported, someone who already
           knows what each of them earns may be able to work out who contributed.
