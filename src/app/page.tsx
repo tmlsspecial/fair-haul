@@ -34,7 +34,7 @@ export default async function Home() {
   const faq = [
     {
       q: "Will my carrier find out I uploaded?",
-      a: <>Your name, your phone number and which statements are yours are never shown to anyone. Carriers see only rounded figures for their drivers together, and nothing until at least {RULES.minDrivers} drivers have uploaded.</>,
+      a: <>No. Your name, your phone number and which statements are yours are never shown to anyone. Carriers see only rounded figures for their drivers together, and nothing until at least {RULES.minDrivers} drivers have uploaded.</>,
     },
     {
       q: "Why do you need a photo of my CDL?",
