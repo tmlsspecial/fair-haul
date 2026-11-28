@@ -23,7 +23,7 @@ export async function SiteHeader(_props: { overlay?: boolean } = {}) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-inv/80 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto grid h-[68px] max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
+      <div className="mx-auto grid h-[76px] max-w-[1280px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
         <div className="flex items-center">
           <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
             {left.map((l) => (
@@ -50,14 +50,14 @@ export async function SiteHeader(_props: { overlay?: boolean } = {}) {
         </div>
 
         <Link href="/" aria-label="FAIR HAUL home" className="flex items-center justify-center rounded-xl no-underline">
-          <LogoMark size={38} />
+          <LogoMark size={42} />
         </Link>
 
         <div className="flex items-center justify-end gap-1.5">
           <Link href={account.href} className={`${link} hidden md:inline-flex`}>
             {account.label}
           </Link>
-          <Link href={cta.href} className="btn-primary !min-h-[42px] !rounded-xl !px-4 !text-[15px]">
+          <Link href={cta.href} className="btn-primary !min-h-[46px] !rounded-[10px] !px-[18px] !text-[15px]">
             <span className="sm:hidden">{signedIn ? "Upload" : "Compare pay"}</span>
             <span className="hidden sm:inline">{cta.label}</span>
           </Link>

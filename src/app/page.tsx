@@ -1,38 +1,34 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
-import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
-import { ArrowRightIcon, SearchIcon } from "@/components/icons";
+import { ExitSign } from "@/components/rankings";
+import { ArrowRightIcon, LockIcon, SearchIcon } from "@/components/icons";
 import { Reveal } from "@/components/motion";
 import { HeroIntro } from "@/components/gsap";
-import { SettlementDemo } from "@/components/settlement-demo";
-import { JobAdVsSettlements, HowItWorks, PrivacyReceipt, FinalCta } from "@/components/home-sections";
+import { SettlementPaper } from "@/components/settlement-paper";
+import { HowItWorks, PrivacySection, FoundingSection } from "@/components/home-sections";
 import { Faq } from "@/components/faq";
-import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
-import { driverHasVerifiedStatement, verifiedDriverCount, FOUNDING_LIMIT, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
+import { driverHasVerifiedStatement, verifiedDriverCount, FOUNDING_LIMIT, EQUIPMENT, EQUIPMENT_KEYS, equipmentText, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
 import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
 import { getSession } from "@/lib/session";
-import { rankingParams, rankingTitle } from "@/lib/params";
 
-export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Home() {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
-  const sp = await searchParams;
   const [driver, hasUploaded] = await Promise.all([getDriver(session.driverId), driverHasVerifiedStatement(session.driverId)]);
   // Signed-in drivers see their own equipment by default.
   const myEquipment = (driver?.equipment as Equipment | null) ?? "dry_van";
-  const { state, equipment, sort } = rankingParams({ ...sp, equipment: sp.equipment ?? myEquipment });
-  // Logged-out visitors get no ranking data at all, not even hidden in the page.
   const foundingLeft = Math.max(FOUNDING_LIMIT - (await verifiedDriverCount()), 0);
+  // Logged-out visitors get no ranking data at all, not even hidden in the page.
   const [rankings, allStats] = await Promise.all([
-    signedIn ? getRankings({ state, equipment, sort }) : null,
+    signedIn ? getRankings({ state: null, equipment: myEquipment, sort: "take_home" }) : null,
     Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded, includeStatePay: signedIn }))),
   ]);
   const statsByEquipment = Object.fromEntries(EQUIPMENT_KEYS.map((e, i) => [e, allStats[i].states]));
-  const snapshot = allStats[EQUIPMENT_KEYS.indexOf(myEquipment)].snapshot;
-  const qs = new URLSearchParams({ ...(state ? { state } : {}), ...(equipment !== myEquipment ? { equipment } : {}), ...(sort !== "overall" ? { sort } : {}) }).toString();
+  const runText = equipmentText(myEquipment);
+  const runLabel = runText.charAt(0).toUpperCase() + runText.slice(1);
 
   const faq = [
     {
@@ -65,85 +61,99 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <>
       <SiteHeader />
       <main>
-        {/* HERO — one promise, one action, and the product doing its job next to it. */}
-        <section className="bg-page">
-          <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-6 pb-24 pt-14 md:pt-20 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <HeroIntro className="flex flex-col items-start gap-7">
-              <p data-intro className="flex items-center gap-2 text-[15px] font-medium text-muted">
-                <span className="h-2 w-2 rounded-full bg-coral" aria-hidden="true" />
-                {foundingLeft > 0 ? `${foundingLeft.toLocaleString()} Founding Driver spots left` : "Real pay from real settlements"}
-              </p>
+        {/* HERO — the promise every driver has heard, crossed out, and the settlement that settles it. */}
+        <section>
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-24 gap-y-16 px-6 pb-24 pt-12 md:pb-28 md:pt-24">
+            <HeroIntro className="flex min-w-0 max-w-[620px] flex-[1_1_460px] flex-col items-start gap-7">
               <h1 className="hero-title">
-                Know the <span className="accent-word whitespace-nowrap">real pay</span> before you sign on.
+                <span className="mb-[0.2em] block text-[0.62em] text-muted">
+                  <span className="strike">“Up to 80¢ a mile.”</span>
+                </span>
+                <span className="block">Then the first settlement came.</span>
               </h1>
-              <p data-intro className="max-w-[520px] text-[19px] leading-relaxed text-muted">
-                Carriers ranked by what verified drivers actually take home, straight from their settlement statements.
+              <p data-intro className="max-w-[520px] text-[clamp(18px,1.5vw,21px)] leading-relaxed text-muted">
+                FAIR HAUL ranks carriers by what drivers actually took home, read straight off their settlement statements. Add one of yours and see where your pay stands.
               </p>
-              <div data-intro className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group !min-h-14 !px-7 !text-[17px]">
+              <div data-intro className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group !min-h-[62px] !px-7 !text-[19px]">
                   {signedIn ? "Upload my settlement" : "Compare my pay"}
-                  <ArrowRightIcon size={17} className="transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRightIcon size={19} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
-                <Link href="#privacy" className="text-[16px] font-semibold !text-fg underline decoration-line-2 underline-offset-4 hover:decoration-fg">
-                  What happens to my data
+                <Link href="#how" className="text-[16px] font-bold !text-fg underline decoration-line-2 underline-offset-[5px] hover:decoration-fg">
+                  See how we read it
                 </Link>
               </div>
-              <p data-intro className="text-[14px] text-muted">Takes 30 seconds. Your name is never shown.</p>
+              <p data-intro className="font-mono text-[13px] text-muted">
+                About 30 seconds. Your name never shows.
+              </p>
             </HeroIntro>
-            <Reveal delay={0.15} className="mx-auto w-full max-w-[420px]">
-              <SettlementDemo />
-            </Reveal>
+            <SettlementPaper />
           </div>
         </section>
 
-        <JobAdVsSettlements />
+        <div className="lane" aria-hidden="true" />
 
-        <PaySnapshotSection s={snapshot} signedIn={signedIn} equipmentLabel={EQUIPMENT[myEquipment]} />
+        <HowItWorks />
 
-        {/* RANKINGS */}
-        <section id="rankings" className="scroll-mt-20 border-y border-line bg-card">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-6 py-24">
-            <Reveal>
-              <RankingsHeader
-                title={rankingTitle(state, equipment)}
-                state={state}
-                equipment={equipment}
-                sort={sort}
-                statesWithData={rankings?.statesWithData ?? new Set()}
-                basePath="/"
-                locked={!signedIn}
-              />
+        {/* RANKINGS — an exit sign with the top three. Names and pay unlock for verified drivers. */}
+        <section id="rankings" className="scroll-mt-20 border-t border-line">
+          <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-10 px-6 py-24 md:py-28">
+            <Reveal className="flex max-w-[720px] flex-col items-center gap-4 text-center">
+              <h2 className="section-title">Ranked by what drivers took home.</h2>
+              <p className="text-[18px] leading-relaxed text-muted">Every number on the board comes off a verified settlement from the last 8 weeks.</p>
             </Reveal>
-            <form role="search" action="/search" className="flex max-w-[560px] flex-wrap items-center gap-2">
-              <label htmlFor="q" className="sr-only">
-                Look up a carrier by name or USDOT number
-              </label>
-              <div className="relative min-w-0 flex-[1_1_260px]">
-                <SearchIcon size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-                <input id="q" name="q" placeholder="Look up a carrier or USDOT number" className="field !pl-11" />
+            <ExitSign rows={rankings?.rows ?? null} locked={!signedIn} showPay={hasUploaded} equipmentLabel={runLabel} />
+            <div className="flex w-full max-w-[820px] flex-wrap gap-6">
+              <div className="flex min-w-0 flex-[1_1_340px] flex-col items-start gap-3.5 rounded-[14px] border border-line-2 p-6">
+                {!signedIn ? (
+                  <>
+                    <span className="flex items-center gap-3 text-[17px] font-bold">
+                      <LockIcon size={18} /> Names unlock once you verify.
+                    </span>
+                    <Link href="/signup" className="btn-primary !min-h-[50px] !text-[16px]">
+                      Unlock the rankings
+                    </Link>
+                  </>
+                ) : !hasUploaded ? (
+                  <>
+                    <span className="flex items-center gap-3 text-[17px] font-bold">
+                      <LockIcon size={18} /> Pay unlocks after your first upload.
+                    </span>
+                    <Link href="/upload" className="btn-primary !min-h-[50px] !text-[16px]">
+                      Upload my settlement
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[17px] font-bold">
+                      {rankings?.totalRanked ? `${rankings.totalRanked} ${runText} carriers ranked so far.` : "The full rankings, by state and run type."}
+                    </span>
+                    <Link href="/rankings" className="btn-secondary group">
+                      See all rankings
+                      <ArrowRightIcon size={15} className="transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </>
+                )}
               </div>
-              <button className="btn-dark">Look up pay</button>
-              {!signedIn ? <p className="basis-full pl-1 text-[14px] text-muted">You need to log in to look up a carrier.</p> : null}
-            </form>
-            {rankings ? (
-              <>
-                <RankingsTable rows={rankings.rows} limit={5} showState={!state} showPay={hasUploaded} />
-                {rankings.totalRanked > 5 ? (
-                  <Link href={`/rankings${qs ? "?" + qs : ""}`} className="btn-secondary group self-start">
-                    See all {rankings.totalRanked} ranked carriers
-                    <ArrowRightIcon size={15} className="transition-transform group-hover:translate-x-0.5" />
-                  </Link>
-                ) : null}
-              </>
-            ) : (
-              <LockedRankings />
-            )}
+              <form role="search" action="/search" className="flex min-w-0 flex-[1_1_340px] flex-col gap-2.5 rounded-[14px] border border-line-2 p-6">
+                <label htmlFor="q" className="text-[17px] font-bold">
+                  Look up a carrier
+                </label>
+                <div className="flex gap-2.5">
+                  <input id="q" name="q" placeholder="Carrier name or USDOT number" className="field !min-h-[50px] min-w-0 flex-1" />
+                  <button aria-label="Look up pay" className="flex h-[50px] w-[50px] flex-none items-center justify-center rounded-[var(--radius)] border border-line-2 text-fg transition-colors hover:border-muted">
+                    <SearchIcon size={18} />
+                  </button>
+                </div>
+                {!signedIn ? <p className="font-mono text-[12.5px] text-muted">You need to log in to look up a carrier.</p> : null}
+              </form>
+            </div>
           </div>
         </section>
 
         {/* MAP */}
-        <section id="map" className="scroll-mt-20 bg-page">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-6 py-24">
+        <section id="map" className="scroll-mt-20 border-t border-line">
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-6 py-24 md:py-28">
             <Reveal className="flex max-w-[700px] flex-col gap-3">
               <h2 className="section-title">What drivers take home, state by state</h2>
               <p className="text-[17px] leading-relaxed text-muted">Pick what you pull, then tap a state for typical weekly take-home and the three carriers paying the most there.</p>
@@ -162,13 +172,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
-        <HowItWorks />
-
-        <PrivacyReceipt />
+        <PrivacySection />
 
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-20 bg-card">
-          <div className="mx-auto grid max-w-[1120px] gap-10 px-6 py-24 lg:grid-cols-[0.8fr_1.2fr]">
+        <section id="faq" className="scroll-mt-20 border-t border-line">
+          <div className="mx-auto grid max-w-[1120px] gap-10 px-6 py-24 md:py-28 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal className="flex flex-col gap-3">
               <h2 className="section-title">What drivers ask before they upload</h2>
             </Reveal>
@@ -176,7 +184,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
         </section>
 
-        <FinalCta foundingLeft={foundingLeft} signedIn={signedIn} />
+        <FoundingSection foundingLeft={foundingLeft} signedIn={signedIn} />
       </main>
       <SiteFooter />
     </>

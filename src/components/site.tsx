@@ -8,21 +8,21 @@ export function SiteFooter() {
     ["Legal", [["Privacy", "/privacy"], ["Terms", "/terms"]]],
   ];
   return (
-    <footer className="relative overflow-hidden border-t border-inv/5 bg-fg text-inv/70">
+    <footer className="relative border-t border-line bg-page text-muted">
       <div className="relative mx-auto flex max-w-[1200px] flex-col gap-12 px-6 pb-10 pt-16">
         <div className="flex flex-wrap justify-between gap-10">
           <div className="flex max-w-[340px] flex-col gap-4">
-            <Logo onDark />
-            <p className="text-[14px] leading-relaxed text-inv/60">
+            <Logo />
+            <p className="text-[14px] leading-relaxed text-muted">
               Real take-home pay from verified truck driver settlements. Every driver counts once, and ads never change rank.
             </p>
           </div>
           <div className="flex flex-wrap gap-x-16 gap-y-8">
             {cols.map(([title, links]) => (
               <div key={title} className="flex flex-col gap-3">
-                <div className="text-[11px] uppercase tracking-[0.16em] text-inv/40">{title}</div>
+                <div className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-muted">{title}</div>
                 {links.map(([label, href]) => (
-                  <Link key={href} href={href} className="text-[14px] text-inv/75 no-underline hover:text-inv">
+                  <Link key={href} href={href} className="text-[14px] !text-soft no-underline hover:!text-fg">
                     {label}
                   </Link>
                 ))}
@@ -30,8 +30,8 @@ export function SiteFooter() {
             ))}
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-transparent via-inv/15 to-transparent" />
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-inv/45">
+        <div className="h-px bg-line" />
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[12.5px] text-muted">
           <span>© {new Date().getFullYear()} FAIR HAUL</span>
           <span>Rankings come only from verified driver statements. Ads never change rank.</span>
         </div>

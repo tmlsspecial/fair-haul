@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { RankingRow } from "@/lib/data";
 import { EQUIPMENT, US_STATES } from "@/lib/data";
 import { formatUsd, roundMoney } from "@/lib/stats";
+import { RULES } from "@/lib/rankings";
 import { RankingFilters } from "./ranking-filters";
 import { LockIcon, CheckIcon } from "./icons";
 import { RankBadge } from "./rank-badge";
@@ -143,6 +144,79 @@ export function RankingsTable({ rows, showState = true, limit, showPay = true }:
         </tr>
       ))}
     </Table>
+  );
+}
+
+function UpRight() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17L17 7" />
+      <path d="M9 7h8v8" />
+    </svg>
+  );
+}
+
+/**
+ * Home page rankings as an overhead exit sign: the top three carriers by median weekly take-home.
+ * Logged out, every name and number is a redacted bar (no ranking data is sent to the browser).
+ * Signed in, the real top three show; pay stays hidden until the driver's first upload.
+ */
+export function ExitSign({ rows, locked, showPay, equipmentLabel }: { rows: RankingRow[] | null; locked: boolean; showPay: boolean; equipmentLabel: string }) {
+  const list = rows?.slice(0, 3) ?? [];
+  const masked = ["min(260px,50%)", "min(200px,42%)", "min(290px,54%)"];
+  const row = "flex items-center justify-between gap-5 border-b border-on-accent/35 py-[22px] last:border-0 last:pb-1.5";
+  return (
+    <div className="relative w-full max-w-[820px] pt-11">
+      <span aria-hidden="true" className="sign-tab absolute left-[clamp(20px,4vw,44px)] top-0 flex h-[50px] items-center px-[18px] text-[17px] font-black tracking-[0.06em]">
+        EXIT 1
+      </span>
+      <div className="sign px-[clamp(22px,3.4vw,48px)] py-[clamp(26px,3vw,40px)]">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b-2 border-on-accent/50 pb-5">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="text-[clamp(20px,2vw,26px)] font-black tracking-[0.04em]">HIGHEST TAKE-HOME</h3>
+            <span className="text-[16px] font-semibold">{equipmentLabel} · median weekly net</span>
+          </div>
+          {locked ? (
+            <span className="flex items-center gap-1.5 rounded-[6px] border-[1.5px] border-on-accent px-2.5 pb-1 pt-1.5 font-mono text-[12px] tracking-[0.08em]">
+              <LockIcon size={13} /> LOCKED
+            </span>
+          ) : null}
+        </div>
+        {locked ? (
+          masked.map((w, i) => (
+            <div key={i} className={row} aria-hidden="true">
+              <span className="block h-5 rounded-[4px] bg-on-accent/40" style={{ width: w }} />
+              <span className="flex items-center gap-3.5">
+                <span className="block h-[26px] w-[clamp(84px,11vw,118px)] rounded-[4px] bg-on-accent/40" />
+                <span className="text-[15px] font-bold">/wk</span>
+                <UpRight />
+              </span>
+            </div>
+          ))
+        ) : list.length ? (
+          list.map((r) => (
+            <Link key={r.carrierId} href={`/carriers/${r.carrier.dot}`} className={`${row} !text-on-accent no-underline hover:underline`}>
+              <span className="min-w-0 truncate text-[clamp(18px,1.8vw,22px)] font-extrabold">{r.carrier.legalName}</span>
+              {showPay ? (
+                <span className="flex items-center gap-3.5 whitespace-nowrap text-[clamp(22px,2.4vw,30px)] font-black">
+                  {formatUsd(roundMoney(r.medianTakeHomeCents))}
+                  <span className="text-[15px] font-bold">/wk</span>
+                  <UpRight />
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-[14px] font-bold">
+                  <LockIcon size={14} /> Upload to see pay
+                </span>
+              )}
+            </Link>
+          ))
+        ) : (
+          <p className="pt-6 text-[17px] font-semibold leading-relaxed">
+            No carriers are ranked here yet. A carrier needs {RULES.minStatements} statements from {RULES.minDrivers} different drivers.
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 

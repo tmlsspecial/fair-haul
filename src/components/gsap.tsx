@@ -31,8 +31,11 @@ export function HeroIntro({ children, className }: { children: ReactNode; classN
           });
           gsap.set(h1, { autoAlpha: 1 });
           const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-          tl.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.06 })
-            .fromTo(ref.current!.querySelectorAll("[data-intro]"), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09 }, "-=0.8");
+          tl.from(split.words, { yPercent: 110, duration: 1.1, stagger: 0.06 });
+          // The job-ad promise gets crossed out once it has landed, before the settlement line finishes.
+          const strike = h1.querySelector<HTMLElement>(".strike");
+          if (strike) tl.fromTo(strike, { "--strike": 0 }, { "--strike": 1, duration: 0.55, ease: "power2.inOut" }, 0.55);
+          tl.fromTo(ref.current!.querySelectorAll("[data-intro]"), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09 }, 0.5);
         });
         return () => split?.revert();
       });

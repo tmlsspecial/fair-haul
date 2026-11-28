@@ -1,91 +1,42 @@
 @import "tailwindcss";
 
 /*
-  FAIR HAUL — three-color system.
-  Every look defines exactly three colors: --bg (background), --ink (text and dark surfaces), --accent (action).
+  FAIR HAUL — "Paper at night" (Mix 2).
+  Three colors: --bg (asphalt black), --ink (off-white, text and paper), --accent (highway-sign green).
   Every other shade on the site is a mix of those three (color-mix), so no fourth color sneaks in.
   The only exception is red, used for real errors.
-  Looks are switched with <html data-look="…">.
+  Green is used as a fill (signs, mile markers, buttons) with off-white on top, never as small text on black.
+  Earlier looks are saved on the saved/v1-safety-orange, saved/v2-cool and saved/v2-looks branches.
 */
 
-:root,
-[data-look="road"] {
-  --bg: #f6f8fb;
-  --ink: #0f1b2d;
-  --accent: #ff6b1a;
-  --on-accent: #0f1b2d;
-  --card: #ffffff;
-  --action: color-mix(in oklab, var(--accent) 68%, var(--ink));
-  --display-accent: color-mix(in oklab, var(--accent) 86%, var(--ink));
-  --shadow: rgb(15 27 45 / 0.14);
-  --look-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --look-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display-weight: 800;
-  --display-track: -0.005em;
-  --display-scale: 1;
-  --radius: 16px;
-}
-
-[data-look="night"] {
-  --bg: #0a111d;
-  --ink: #edf1f6;
-  --accent: #ff7a1a;
-  --on-accent: #0a111d;
-  --card: color-mix(in oklab, var(--ink) 5%, var(--bg));
-  --action: var(--accent);
-  --display-accent: var(--accent);
-  --shadow: rgb(0 0 0 / 0.5);
-  --look-display: "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --look-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display-weight: 750;
-  --display-track: -0.035em;
-  --display-scale: 0.8;
-  --radius: 14px;
-}
-
-[data-look="editorial"] {
-  --bg: #ffffff;
-  --ink: #111318;
-  --accent: #2b5bff;
-  --on-accent: #ffffff;
-  --card: #ffffff;
-  --action: var(--accent);
-  --display-accent: var(--accent);
-  --shadow: rgb(17 19 24 / 0.1);
-  --look-display: "Instrument Serif", ui-serif, Georgia, serif;
-  --look-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --display-weight: 400;
-  --display-track: -0.015em;
-  --display-scale: 0.92;
-  --radius: 10px;
-}
-
-[data-look="interstate"] {
-  --bg: #f2f6f3;
-  --ink: #0b3b2e;
-  --accent: #f6c445;
-  --on-accent: #0b3b2e;
-  --card: #ffffff;
+:root {
+  --bg: #0b0d0c;
+  --ink: #f3f5f2;
+  --accent: #0b6e3e;
+  --on-accent: #f3f5f2;
+  --card: color-mix(in oklab, var(--ink) 4%, var(--bg));
   --action: var(--ink);
-  --display-accent: var(--ink);
-  --shadow: rgb(11 59 46 / 0.14);
-  --look-display: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
-  --look-sans: "Overpass Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display-accent: color-mix(in oklab, var(--accent) 55%, var(--ink));
+  --shadow: rgb(0 0 0 / 0.55);
+  --look-display: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --look-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --look-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --display-weight: 800;
   --display-track: -0.03em;
-  --display-scale: 0.7;
+  --display-scale: 0.92;
   --radius: 12px;
+  color-scheme: dark;
 }
 
 @theme {
   /* Everything below is derived from --bg, --ink and --accent. */
   --color-page: var(--bg);
   --color-card: var(--card);
-  --color-card-2: color-mix(in oklab, var(--ink) 5%, var(--bg));
-  --color-line: color-mix(in oklab, var(--ink) 11%, var(--bg));
-  --color-line-2: color-mix(in oklab, var(--ink) 20%, var(--bg));
-  --color-muted: color-mix(in oklab, var(--ink) 66%, var(--bg));
-  --color-soft: color-mix(in oklab, var(--ink) 84%, var(--bg));
+  --color-card-2: color-mix(in oklab, var(--ink) 8%, var(--bg));
+  --color-line: color-mix(in oklab, var(--ink) 13%, var(--bg));
+  --color-line-2: color-mix(in oklab, var(--ink) 24%, var(--bg));
+  --color-muted: color-mix(in oklab, var(--ink) 68%, var(--bg));
+  --color-soft: color-mix(in oklab, var(--ink) 86%, var(--bg));
   --color-fg: var(--ink);
   --color-brand: var(--ink);
   --color-brand-2: color-mix(in oklab, var(--ink) 86%, var(--bg));
@@ -94,28 +45,28 @@
   --color-night: var(--ink);
   --color-on-accent: var(--on-accent);
   --color-action: var(--action);
-  --color-action-hover: color-mix(in oklab, var(--action) 80%, var(--ink));
-  --color-action-soft: color-mix(in oklab, var(--accent) 12%, var(--bg));
-  --color-good: var(--action);
-  --color-good-soft: color-mix(in oklab, var(--accent) 12%, var(--bg));
-  --color-gold: var(--action);
+  --color-action-hover: var(--ink);
+  --color-action-soft: color-mix(in oklab, var(--accent) 22%, var(--bg));
+  --color-good: var(--ink);
+  --color-good-soft: color-mix(in oklab, var(--accent) 30%, var(--bg));
+  --color-gold: var(--ink);
   --color-gold-bright: var(--accent);
   --color-mist: color-mix(in oklab, var(--ink) 30%, var(--bg));
   --color-mist-2: color-mix(in oklab, var(--ink) 14%, var(--bg));
   --color-mist-deep: color-mix(in oklab, var(--ink) 70%, var(--bg));
   --color-coral: var(--accent);
-  --color-coral-hover: color-mix(in oklab, var(--accent) 85%, var(--bg));
-  --color-bad: #c0352b;
+  --color-coral-hover: color-mix(in oklab, var(--accent) 88%, var(--ink));
+  --color-bad: #ff6b5e;
   --font-sans: var(--look-sans);
   --font-display: var(--look-display);
-  --font-mono: var(--look-sans);
+  --font-mono: var(--look-mono);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
 
   @keyframes pulse-ring {
-    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 70%, transparent); }
     80%, 100% { box-shadow: 0 0 0 10px transparent; }
   }
 }
@@ -139,17 +90,18 @@
   }
   a {
     color: var(--color-action);
-    transition: color 150ms ease;
+    text-underline-offset: 4px;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
   }
   a:hover {
     color: var(--color-action-hover);
   }
   ::selection {
-    background: color-mix(in oklab, var(--accent) 35%, var(--bg));
-    color: var(--color-fg);
+    background: var(--accent);
+    color: var(--on-accent);
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -180,30 +132,33 @@
 }
 
 @layer components {
+  /* Primary action = a highway sign: green field, off-white inset border, off-white letters. */
   .btn-primary {
+    --sign: var(--accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     min-height: 52px;
     padding: 0 22px;
     border-radius: var(--radius);
-    background: var(--accent);
+    background: var(--sign);
     color: var(--on-accent);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 16px;
     text-decoration: none;
     border: none;
     cursor: pointer;
-    box-shadow: 0 1px 2px var(--shadow), 0 8px 22px -12px color-mix(in oklab, var(--accent) 70%, transparent);
-    transition: transform 160ms var(--ease-out-strong), filter 200ms ease;
+    box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px var(--on-accent);
+    transition: transform 160ms var(--ease-out-strong), background-color 160ms ease;
   }
   .btn-primary:hover {
     color: var(--on-accent);
   }
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover {
-      filter: brightness(1.05);
+      --sign: color-mix(in oklab, var(--accent) 88%, var(--ink));
+      transform: translateY(-1px);
     }
   }
   .btn-primary:active,
@@ -227,7 +182,7 @@
     border-radius: var(--radius);
     background: var(--ink);
     color: var(--bg);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 16px;
     text-decoration: none;
     transition: transform 160ms var(--ease-out-strong), background-color 200ms ease;
@@ -244,10 +199,10 @@
     min-height: 50px;
     padding: 0 20px;
     border-radius: var(--radius);
-    background: var(--card);
+    background: transparent;
     border: 1px solid var(--color-line-2);
     color: var(--color-fg);
-    font-weight: 600;
+    font-weight: 700;
     font-size: 15px;
     text-decoration: none;
     cursor: pointer;
@@ -263,7 +218,7 @@
     box-sizing: border-box;
     border-radius: var(--radius);
     border: 1px solid var(--color-line-2);
-    background: var(--card);
+    background: var(--bg);
     color: var(--color-fg);
     padding: 0 16px;
     font-size: 16px; /* 16px stops iOS zooming into inputs */
@@ -273,9 +228,9 @@
     color: var(--color-muted);
   }
   .field:focus {
-    border-color: var(--accent);
+    border-color: var(--ink);
     outline: none;
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 45%, transparent);
   }
   .chip {
     display: inline-flex;
@@ -297,9 +252,9 @@
     border-color: var(--color-muted);
   }
   .chip[aria-current="true"] {
-    background: var(--ink);
-    color: var(--bg);
-    border-color: var(--ink);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
   .select-pill {
     min-height: 44px;
@@ -322,14 +277,14 @@
   }
   .select-pill:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 45%, transparent);
   }
   .card {
     background: var(--card);
     border: 1px solid var(--color-line);
     border-radius: calc(var(--radius) + 4px);
-    box-shadow: 0 1px 2px var(--shadow), 0 16px 40px -28px var(--shadow);
+    box-shadow: 0 1px 2px var(--shadow), 0 24px 48px -32px var(--shadow);
   }
   .card-hover {
     transition: box-shadow 250ms ease, border-color 250ms ease;
@@ -339,18 +294,20 @@
       border-color: var(--color-line-2);
     }
   }
-  /* Quiet kicker above a heading. Plain text, no rules or monospace. */
+  /* Small label above a heading or a number. Monospace, like a field on a settlement. */
   .eyebrow {
     display: inline-block;
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--color-action);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
   }
   .section-title {
     font-family: var(--font-display);
     font-weight: var(--display-weight);
-    font-size: calc(clamp(36px, 5vw, 56px) * var(--display-scale));
+    font-size: calc(clamp(36px, 4vw, 56px) * var(--display-scale));
     line-height: 1.02;
     letter-spacing: var(--display-track);
     color: var(--color-fg);
@@ -359,25 +316,14 @@
   .hero-title {
     font-family: var(--font-display);
     font-weight: var(--display-weight);
-    font-size: calc(clamp(50px, 7.4vw, 96px) * var(--display-scale));
-    line-height: 0.95;
+    font-size: clamp(44px, 4.7vw, 68px);
+    line-height: 1.02;
     letter-spacing: var(--display-track);
     color: var(--color-fg);
     font-synthesis: none;
   }
-  /* The one highlighted phrase in a headline. Each look decides how it shows. */
   .accent-word {
     color: var(--display-accent);
-  }
-  [data-look="interstate"] .accent-word {
-    color: var(--ink);
-    background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    padding: 0 0.06em;
-  }
-  [data-look="editorial"] .accent-word {
-    font-style: italic;
   }
   .num {
     font-family: var(--font-display);
@@ -385,13 +331,9 @@
     font-variant-numeric: tabular-nums;
     font-synthesis: none;
   }
-  [data-look="editorial"] .num {
-    font-family: var(--font-sans);
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-  /* The one inverted band per page: ink background, background-colored text. */
-  .band {
+  /* An inverted panel: a sheet of paper on the asphalt. */
+  .band,
+  .paper {
     background: var(--ink);
     color: var(--bg);
   }
@@ -402,13 +344,88 @@
     background: var(--ink);
     color: var(--bg);
   }
-  .hero-cool {
-    background: var(--bg);
-  }
   .text-gradient,
   .text-gradient-light {
     color: var(--display-accent);
   }
+
+  /* Highway signs: green field, off-white inset border. Used for the rankings sign, plates and mile markers. */
+  .sign {
+    --sign: var(--accent);
+    background: var(--sign);
+    color: var(--on-accent);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 4px var(--sign), inset 0 0 0 7px var(--on-accent);
+  }
+  .sign-sm {
+    --sign: var(--accent);
+    background: var(--sign);
+    color: var(--on-accent);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px var(--on-accent);
+  }
+  .sign-tab {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 10px 10px 0 0;
+    box-shadow:
+      inset 0 3px 0 var(--accent), inset 3px 0 0 var(--accent), inset -3px 0 0 var(--accent),
+      inset 0 5px 0 var(--on-accent), inset 5px 0 0 var(--on-accent), inset -5px 0 0 var(--on-accent);
+  }
+
+  /* The struck-through job-ad promise. The line is a real element over the text so it can draw across. */
+  .strike {
+    position: relative;
+    display: inline-block;
+  }
+  .strike::after {
+    content: "";
+    position: absolute;
+    left: -0.04em;
+    right: -0.04em;
+    top: 54%;
+    height: 0.09em;
+    background: var(--ink);
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(var(--strike, 1));
+  }
+}
+
+/* Lane strip between sections: dashes run left like the road under the truck. Constant motion = linear. */
+.lane {
+  height: 72px;
+  background-color: color-mix(in oklab, var(--ink) 5%, var(--bg));
+  background-image: repeating-linear-gradient(90deg, color-mix(in oklab, var(--ink) 55%, transparent) 0 60px, transparent 60px 130px);
+  background-size: 130px 6px;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+  border-block: 3px solid color-mix(in oklab, var(--ink) 30%, transparent);
+  animation: lane-run 900ms linear infinite;
+}
+@keyframes lane-run {
+  to { background-position: -130px 50%; }
+}
+
+/* Settlement paper: slides up and settles at a slight angle; the net pay plate lands after it. */
+.paper-in {
+  animation: paper-in 800ms var(--ease-out-quint) 150ms both;
+}
+@keyframes paper-in {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* The dashed lane line that runs down behind the mile markers. */
+.mile-line {
+  background: repeating-linear-gradient(180deg, color-mix(in oklab, var(--ink) 32%, transparent) 0 18px, transparent 18px 36px) 27px 0 / 3px 100% no-repeat;
+}
+.plate-in {
+  animation: plate-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.12) 950ms both;
+}
+@keyframes plate-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: none; }
 }
 
 /* Truck loader: dashes roll under a bobbing truck; wheels spin. Constant motion = linear. */
@@ -439,5 +456,5 @@
   to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .road-dashes, .truck-bob, .truck-spin [data-wheel] { animation: none; }
+  .road-dashes, .truck-bob, .truck-spin [data-wheel], .lane, .paper-in, .plate-in { animation: none; }
 }
