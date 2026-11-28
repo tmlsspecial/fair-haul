@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Segmented } from "./segmented";
 
 type Opt = { value: string; label: string };
 
@@ -54,24 +55,7 @@ export function RankingFilters(props: {
           ))}
         </select>
       </div>
-      <div role="group" aria-label="Sort by" className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-card-2/70 p-1">
-        {props.sorts.map((s) => {
-          const on = s.value === props.sort;
-          return (
-            <button
-              key={s.value}
-              type="button"
-              aria-current={on}
-              onClick={() => go({ sort: s.value })}
-              className={`min-h-9 rounded-full px-4 text-[13px] font-semibold transition-all duration-200 ${
-                on ? "bg-card text-fg shadow-[0_1px_3px_rgb(14_16_20/0.12)]" : "text-muted hover:text-fg"
-              }`}
-            >
-              {s.label}
-            </button>
-          );
-        })}
-      </div>
+      <Segmented label="Sort by" options={props.sorts} value={props.sort} onChange={(v) => go({ sort: v })} />
     </div>
   );
 }

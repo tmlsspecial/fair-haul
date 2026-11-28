@@ -79,7 +79,7 @@ export function Progress({ total, done }: { total: number; done: number }) {
     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
       {Array.from({ length: total }, (_, i) => (
         <div key={i} className="h-1.5 overflow-hidden rounded-full bg-line">
-          <div className={`h-full rounded-full bg-gradient-to-r from-coral to-[#f6a39b] transition-all duration-500 ${i < done ? "w-full" : "w-0"}`} />
+          <div className={`h-full w-full origin-left rounded-full bg-gradient-to-r from-coral to-[#f6a39b] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${i < done ? "scale-x-100" : "scale-x-0"}`} />
         </div>
       ))}
     </div>

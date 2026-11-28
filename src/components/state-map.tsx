@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import Link from "next/link";
 import type { StateShape } from "@/lib/us-map";
 import { LockIcon } from "./icons";
 import { RankBadge } from "./rank-badge";
+import { Segmented } from "./segmented";
 
 type StateStats = {
   drivers: number;
@@ -40,6 +43,32 @@ export function StateMap(props: {
     return lv == null ? NO_DATA : RAMP[lv];
   };
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const reduce = useReducedMotion();
+  // First time the map scrolls into view, states fill in west to east (explanation, once).
+  useGSAP(
+    () => {
+      const svg = svgRef.current;
+      if (!svg) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const paths = gsap.utils.toArray<SVGPathElement>(svg.querySelectorAll("path[role=button]"));
+        const xs = paths.map((p) => p.getBBox().x);
+        const max = Math.max(...xs) || 1;
+        gsap.from(paths, {
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          delay: (i) => (xs[i] / max) * 0.7,
+          scrollTrigger: { trigger: svg, start: "top 80%", once: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: svgRef },
+  );
+  void ScrollTrigger;
+
   const busiest = Object.entries(stats).sort((a, b) => b[1].drivers - a[1].drivers)[0]?.[0] ?? "IL";
   const [selected, setSelected] = useState<string>(busiest);
   const s = stats[selected];
@@ -47,31 +76,13 @@ export function StateMap(props: {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="group" aria-label="Equipment">
-        <div className="inline-flex gap-1 rounded-full border border-line bg-card-2/70 p-1">
-          {props.equipmentOptions.map((o) => {
-            const on = o.value === equipment;
-            return (
-              <button
-                key={o.value}
-                type="button"
-                aria-current={on}
-                aria-pressed={on}
-                onClick={() => setEquipment(o.value)}
-                className={`min-h-9 whitespace-nowrap rounded-full px-4 text-[12px] font-semibold tracking-[0.04em] transition-all duration-200 ${
-                  on ? "bg-brand text-white shadow-[0_6px_14px_-6px_rgb(14_16_20/0.7)]" : "text-muted hover:text-fg"
-                }`}
-              >
-                {o.label}
-              </button>
-            );
-          })}
-        </div>
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+        <Segmented label="Equipment" dark size="sm" options={props.equipmentOptions} value={equipment} onChange={setEquipment} />
       </div>
     <div className="flex flex-wrap gap-6">
       <div className="card relative isolate min-w-0 flex-[999_1_560px] overflow-hidden p-4 sm:p-6">
         <div aria-hidden="true" className="bg-dots absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-        <svg viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
+        <svg ref={svgRef} viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
           {shapes.map((shape) => {
             const st = stats[shape.code];
             const label = `${shape.name}: ${
@@ -143,6 +154,15 @@ export function StateMap(props: {
           </select>
         </div>
 
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={selected + equipment}
+          className="flex flex-col gap-5"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, transition: { duration: 0.1 } }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        >
         <div className="flex flex-col gap-1">
           <h3 className="font-display text-[28px] font-bold tracking-tight text-brand">{name}</h3>
           {s?.published && s.medianCents == null ? (
@@ -222,6 +242,8 @@ export function StateMap(props: {
             </div>
           )}
         </div>
+        </motion.div>
+        </AnimatePresence>
       </aside>
     </div>
     </div>

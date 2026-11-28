@@ -1,3 +1,4 @@
+import { SuccessCheck } from "@/components/gsap";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
@@ -30,11 +31,7 @@ export default async function DonePage() {
   return (
     <StepShell>
       <div className="flex flex-col items-center gap-4 pt-10 text-center">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-good-soft">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-white">
-            <CheckIcon size={40} />
-          </div>
-        </div>
+        <SuccessCheck />
         <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">{review ? "Almost there" : "You're a verified driver"}</h1>
         <p className="max-w-[300px] text-[15px] leading-normal text-muted">
           {review

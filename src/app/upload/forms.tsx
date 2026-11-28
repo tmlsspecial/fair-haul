@@ -185,7 +185,7 @@ export function RateForm({ id }: { id: string }) {
             {q.options.map(([value, text]) => (
               <label key={value} className="cursor-pointer">
                 <input type="radio" name={q.name} value={value} required className="peer sr-only" />
-                <span className="flex h-[52px] items-center justify-center rounded-2xl border border-line-2 bg-card text-[15px] font-semibold shadow-[0_1px_2px_rgb(14_16_20/0.04)] transition-all duration-200 hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:text-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+                <span className="flex h-[52px] items-center justify-center rounded-2xl border border-line-2 bg-card text-[15px] font-semibold shadow-[0_1px_2px_rgb(14_16_20/0.04)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:text-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
                   {text}
                 </span>
               </label>

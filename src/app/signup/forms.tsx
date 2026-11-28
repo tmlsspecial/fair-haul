@@ -151,7 +151,7 @@ export function EquipmentForm({ options, current, next }: { options: { value: st
         {options.map((o) => (
           <label key={o.value} className="cursor-pointer">
             <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="peer sr-only" />
-            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_rgb(14_16_20/0.04)] transition-all duration-200 hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:shadow-[0_8px_20px_-12px_rgb(242_124_115/0.9)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_rgb(14_16_20/0.04)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:shadow-[0_8px_20px_-12px_rgb(242_124_115/0.9)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
               <span className="flex flex-col">
                 <span className="text-base font-semibold">{o.label}</span>
                 <span className="text-[13px] text-muted">{o.hint}</span>

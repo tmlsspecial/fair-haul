@@ -5,6 +5,7 @@ import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rank
 import { ArrowRightIcon, CheckIcon, EyeOffIcon, FileCheckIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
 import { Reveal, SpotlightCard, StaggerGrid } from "@/components/motion";
 import { HeroIntro } from "@/components/gsap";
+import { SettlementDemo } from "@/components/settlement-demo";
 import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
 import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
@@ -92,30 +93,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 <div className="flex items-center justify-between">
                   <div className="font-display text-[22px] font-bold tracking-tight">How does your pay stack up?</div>
                 </div>
-                <Link
-                  href={signedIn ? "/upload" : "/signup"}
-                  className="group flex flex-col items-center gap-3 rounded-[20px] border border-dashed border-white/25 bg-white/[0.04] px-5 py-10 text-center text-white no-underline transition-colors hover:border-coral/70 hover:bg-white/[0.07] hover:text-white"
-                >
-                  <span className="flex h-16 w-16 animate-float items-center justify-center rounded-2xl bg-gradient-to-b from-[#ffa69e] to-coral text-ink shadow-[0_16px_36px_-12px_rgb(242_124_115/0.8)]">
-                    <UploadIcon size={30} color="#0E1014" />
-                  </span>
-                  <span className="mt-1 text-[17px] font-semibold">{signedIn ? "Upload your settlement" : "Sign up free, then upload"}</span>
-                  <span className="text-[14px] text-white/60">PDF, photo or screenshot · 30 seconds</span>
-                  <span className="btn-primary mt-2 !min-h-12 !rounded-full !px-6 !text-[15px]">{signedIn ? "Upload now" : "Get started"}</span>
+                <SettlementDemo />
+                <Link href={signedIn ? "/upload" : "/signup"} className="btn-primary group w-full">
+                  <UploadIcon size={18} color="#0E1014" />
+                  {signedIn ? "Upload your settlement" : "Sign up free, then upload"}
                 </Link>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {[
-                    ["01", "Verify CDL"],
-                    ["02", "Upload stub"],
-                    ["03", "Compare pay"],
-                  ].map(([n, t]) => (
-                    <div key={n} className="rounded-2xl border border-white/10 bg-white/[0.03] px-2 py-3">
-                      <div className="font-mono text-[11px] text-coral">{n}</div>
-                      <div className="mt-0.5 text-[13px] font-medium text-white/80">{t}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="text-[13px] leading-normal text-white/55">Upload one statement to unlock full pay comparisons for every carrier.</div>
+                <div className="-mt-1 text-center text-[13px] leading-normal text-white/55">PDF, photo or screenshot · takes 30 seconds</div>
               </div>
             </Reveal>
           </div>

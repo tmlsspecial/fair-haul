@@ -90,3 +90,38 @@ export function CountUp({ value, className }: { value: string; className?: strin
     </span>
   );
 }
+
+export { gsap, ScrollTrigger, useGSAP };
+
+/**
+ * Success badge: ring and disc settle in, then the check draws itself.
+ * Purpose: delight, on a once-per-driver moment. Reduced motion shows it finished.
+ */
+export function SuccessCheck() {
+  const ref = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const path = ref.current!.querySelector("path") as SVGPathElement;
+        const len = path.getTotalLength();
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from("[data-ring]", { scale: 0.9, opacity: 0, duration: 0.5 })
+          .from("[data-disc]", { scale: 0.85, opacity: 0, duration: 0.4, ease: "back.out(2)" }, "-=0.35")
+          .fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, "-=0.1");
+      });
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
+  return (
+    <div ref={ref} className="flex h-28 w-28 items-center justify-center rounded-full bg-good-soft" data-ring>
+      <div data-disc className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-white shadow-[0_12px_28px_-10px_rgb(21_128_61/0.7)]">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 12l5 5 9-10" />
+        </svg>
+      </div>
+    </div>
+  );
+}

@@ -42,7 +42,7 @@ Rankings come only from real settlement statements by verified drivers, never fr
 
 ## Brand Commitments
 
-- Name always written in caps: **FAIR HAUL**. The shield logo has a coral check.
+- Name always written in caps: **FAIR HAUL**. Logo: "the fair sign", an equals sign whose two bars lean forward like lane stripes (white bar over a coral bar on a graphite tile).
 - Must feel extremely trustworthy.
 - Colors chosen by the owner: graphite, mist blue and coral pink.
 - Normal sentence case in headings and body copy; caps only for the name and equipment labels.
