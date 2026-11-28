@@ -4,6 +4,7 @@ import { RULES } from "@/lib/rankings";
 import { INDUSTRY_PAY } from "@/lib/industry";
 import { Reveal } from "./motion";
 import { ArrowRightIcon } from "./icons";
+import { CountUp } from "./gsap";
 
 const TYPE_LABEL: Record<string, string> = { cpm: "Paid by the mile", percent: "Paid a percentage", owner_op: "Owner-operators" };
 const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleString("en-US");
@@ -31,7 +32,7 @@ function DarkStat({ label, value, unit, foot, children }: { label: string; value
       <Spark />
       <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">{label}</div>
       <div className="num text-[56px] font-bold leading-none">
-        {value}
+        <CountUp value={value} />
         {unit ? <span className="ml-1 text-xl font-medium text-white/60">{unit}</span> : null}
       </div>
       <div className="relative text-[13px] text-white/70">{foot}</div>
@@ -72,7 +73,7 @@ export function PaySnapshotSection({ s, signedIn, equipmentLabel = "DRY VAN" }: 
                 <div className="card card-hover flex flex-col justify-between gap-4 p-7">
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Take-home per mile</div>
                   <div className="num text-[56px] font-bold leading-none text-brand">
-                    {s.centsPerMile.toFixed(0)}
+                    <CountUp value={s.centsPerMile.toFixed(0)} />
                     <span className="text-3xl text-coral">¢</span>
                   </div>
                   <div className="text-[13px] text-muted">what lands in the driver&apos;s pocket</div>

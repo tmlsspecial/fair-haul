@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { LockedRankings, RankingsHeader, RankingsTable } from "@/components/rankings";
 import { ArrowRightIcon, CheckIcon, EyeOffIcon, FileCheckIcon, ScaleIcon, SearchIcon, ShieldCheckIcon, UploadIcon } from "@/components/icons";
 import { Reveal, SpotlightCard, StaggerGrid } from "@/components/motion";
+import { HeroIntro } from "@/components/gsap";
 import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
 import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
@@ -41,8 +42,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div aria-hidden="true" className="absolute -left-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-coral/20 blur-[120px]" />
           <div aria-hidden="true" className="absolute -right-40 top-20 -z-10 h-[480px] w-[480px] rounded-full bg-mist/20 blur-[120px]" />
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-6 pb-24 pt-16 md:pt-24 lg:grid-cols-[1.15fr_0.85fr]">
-            <Reveal className="flex min-w-0 flex-col gap-7">
-              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 backdrop-blur">
+            <HeroIntro className="flex min-w-0 flex-col gap-7">
+              <div data-intro className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 backdrop-blur">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-coral" />
@@ -52,10 +53,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <h1 className="font-display text-[clamp(44px,7.4vw,80px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
                 See what drivers <span className="text-gradient">really take home.</span>
               </h1>
-              <p className="max-w-[540px] text-[18px] leading-relaxed text-white/70 md:text-[19px]">
+              <p data-intro className="max-w-[540px] text-[18px] leading-relaxed text-white/70 md:text-[19px]">
                 Not the job ad. Not the recruiter&apos;s promise. Real pay from real settlement statements, after every deduction.
               </p>
-              <form role="search" action="/search" className="glass flex max-w-[600px] flex-wrap items-center gap-2 rounded-[20px] p-2">
+              <form data-intro role="search" action="/search" className="glass flex max-w-[600px] flex-wrap items-center gap-2 rounded-[20px] p-2">
                 <label htmlFor="q" className="sr-only">
                   Search a carrier or DOT number
                 </label>
@@ -73,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   <ArrowRightIcon size={16} className="transition-transform group-hover:translate-x-0.5" />
                 </button>
               </form>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] text-white/75">
+              <ul data-intro className="flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] text-white/75">
                 {["CDL-verified drivers", "Your name never shown", "Ads never change rankings"].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <span className="flex h-5 w-5 items-center justify-center rounded-full bg-mist/15">
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </HeroIntro>
 
             <Reveal delay={0.12} className="relative">
               <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[36px] bg-gradient-to-br from-coral/25 via-transparent to-mist/20 blur-2xl" />

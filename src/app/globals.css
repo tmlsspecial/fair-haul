@@ -103,6 +103,14 @@
   }
 }
 
+/* Hide the hero until GSAP animates it in. Only when scripts run and motion is welcome. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-intro h1,
+  .hero-intro [data-intro] {
+    visibility: hidden;
+  }
+}
+
 @layer components {
   .btn-primary {
     position: relative;
