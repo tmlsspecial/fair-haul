@@ -1,7 +1,6 @@
 /**
- * FAIR HAUL logo — "the fair sign": an equals sign (equal, fair pay) whose two bars
- * lean forward like lane stripes on a highway (the haul). White bar over coral bar
- * on a graphite tile. Works down to a 16px favicon.
+ * FAIR HAUL logo — FH monogram: the F and the H share one stem, and the coral
+ * crossbar is where they meet. White letters on a graphite tile. Works down to a 16px favicon.
  */
 export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?: boolean }) {
   const id = `fh-tile-${size}-${onDark ? "d" : "l"}`;
@@ -15,8 +14,10 @@ export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?
       </defs>
       <rect width="32" height="32" rx="8" fill={`url(#${id})`} />
       {onDark ? <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#FFFFFF" strokeOpacity="0.14" /> : null}
-      <path d="M10.6 9h15.2l-2.3 5H8.3z" fill="#FFFFFF" />
-      <path d="M8.2 17.5h15.2l-2.3 5H5.9z" fill="#F27C73" />
+      <path d="M8 8h4.2v16H8z" fill="#FFFFFF" />
+      <path d="M8 8h9.5v3.6H8z" fill="#FFFFFF" />
+      <path d="M19.8 8H24v16h-4.2z" fill="#FFFFFF" />
+      <path d="M12.2 14.4h7.6v3.6h-7.6z" fill="#F27C73" />
     </svg>
   );
 }

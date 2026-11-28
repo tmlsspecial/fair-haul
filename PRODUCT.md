@@ -42,7 +42,7 @@ Rankings come only from real settlement statements by verified drivers, never fr
 
 ## Brand Commitments
 
-- Name always written in caps: **FAIR HAUL**. Logo: "the fair sign", an equals sign whose two bars lean forward like lane stripes (white bar over a coral bar on a graphite tile).
+- Name always written in caps: **FAIR HAUL**. Logo: FH monogram, where the F and H share one stem and a coral crossbar joins them (white letters on a graphite tile). Chosen by the owner.
 - Must feel extremely trustworthy.
 - Colors chosen by the owner: graphite, mist blue and coral pink.
 - Normal sentence case in headings and body copy; caps only for the name and equipment labels.
