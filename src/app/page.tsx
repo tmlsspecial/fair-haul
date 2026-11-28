@@ -36,14 +36,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay />
       <main>
         {/* HERO */}
         <section className="grain relative isolate overflow-hidden bg-night text-white">
           <div aria-hidden="true" className="bg-grid-dark absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
           <div aria-hidden="true" className="absolute -left-40 -top-40 -z-10 h-[520px] w-[520px] rounded-full bg-coral/20 blur-[120px]" />
           <div aria-hidden="true" className="absolute -right-40 top-20 -z-10 h-[480px] w-[480px] rounded-full bg-mist/20 blur-[120px]" />
-          <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-6 pb-24 pt-16 md:pt-24 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-6 pb-24 pt-[120px] md:pt-[150px] lg:grid-cols-[1.15fr_0.85fr]">
             <HeroIntro className="flex min-w-0 flex-col gap-7">
               <div data-intro className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/80 backdrop-blur">
                 <span className="relative flex h-2 w-2">

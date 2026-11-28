@@ -113,50 +113,6 @@
   }
 }
 
-/* Header picks up a shadow as the page scrolls (state indication), pure CSS where supported. */
-@supports (animation-timeline: scroll()) {
-  .header-scroll {
-    animation: header-lift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 120px;
-  }
-  @keyframes header-lift {
-    from { box-shadow: 0 0 0 rgb(8 16 28 / 0); }
-    to { box-shadow: 0 10px 30px -18px rgb(8 16 28 / 0.35); }
-  }
-}
-
-/* Truck loader: dashes roll under a bobbing truck; wheels spin. Constant motion = linear. */
-.road-dashes {
-  background: repeating-linear-gradient(90deg, rgb(8 16 28 / 0.35) 0 14px, transparent 14px 26px);
-  background-size: 26px 2px;
-  animation: road-roll 450ms linear infinite;
-}
-.road-dashes-static {
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 14px, transparent 14px 28px);
-}
-.truck-bob {
-  animation: truck-bob 600ms ease-in-out infinite alternate;
-}
-.truck-spin [data-wheel] {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wheel-spin 450ms linear infinite;
-}
-@keyframes road-roll {
-  to { background-position: -26px 0; }
-}
-@keyframes truck-bob {
-  from { transform: translate(-50%, 0); }
-  to { transform: translate(-50%, -1.5px); }
-}
-@keyframes wheel-spin {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .road-dashes, .truck-bob, .truck-spin [data-wheel] { animation: none; }
-}
-
 @layer components {
   .btn-primary {
     position: relative;
