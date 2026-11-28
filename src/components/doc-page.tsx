@@ -1,7 +1,7 @@
 import { SiteFooter } from "./site";
 import { SiteHeader } from "./site-header";
 
-/** Simple text page. Legal pages are placeholders until a lawyer writes the final versions. */
+/** Simple text page used for Privacy, Terms and Carrier disputes. */
 export function DocPage({ title, children, draft = false }: { title: string; children: React.ReactNode; draft?: boolean }) {
   return (
     <>
@@ -12,7 +12,7 @@ export function DocPage({ title, children, draft = false }: { title: string; chi
           <h1 className="font-display text-[clamp(44px,7vw,64px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{title}</h1>
           {draft ? (
             <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm text-fg">
-              Draft. This page will be replaced by the version written by FAIR HAUL&apos;s lawyer before launch.
+              Draft. This page is not final.
             </div>
           ) : null}
           <article className="card flex flex-col gap-5 p-7 text-[16px] leading-relaxed text-soft sm:p-10 [&_h2]:font-display [&_h2]:text-[22px] [&_h2]:font-bold [&_h2]:text-brand">

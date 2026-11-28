@@ -49,6 +49,6 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
 
 ## Before launch (not code)
 
-Lawyer review of Terms, Privacy and the CDL consent text (Illinois BIPA), data retention policy, carrier dispute process, trademark clearance for "Fair Haul", and a separate LLC.
+Form the LLC and set its exact name, contact emails and domain in `src/lib/legal.ts` (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
 
 Deploys: Railway builds every push to `main` automatically.
