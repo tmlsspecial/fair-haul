@@ -49,3 +49,52 @@ try {
 } finally {
   await pool.end();
 }
+
+// Connection checks for the outside services. They never print a key, only whether it works.
+// A failure here is a warning, not a crash, so the site still comes up.
+const timeout = () => AbortSignal.timeout(8000);
+
+if (process.env.ANTHROPIC_API_KEY) {
+  const model = process.env.AI_MODEL || "claude-sonnet-5-5";
+  try {
+    const headers = { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" };
+    const res = await fetch(`https://api.anthropic.com/v1/models/${encodeURIComponent(model)}`, { headers, signal: timeout() });
+    if (res.ok) console.log(`✅ Anthropic API key works. Model "${model}" is available.`);
+    else if (res.status === 401 || res.status === 403) console.error("❌ Anthropic rejected the API key. Create a new key (starts with sk-ant-api03-) and update ANTHROPIC_API_KEY.");
+    else if (res.status === 404) {
+      const list = await fetch("https://api.anthropic.com/v1/models?limit=20", { headers, signal: timeout() }).then((r) => (r.ok ? r.json() : null));
+      const ids = list?.data?.map((m) => m.id).join(", ") ?? "unknown";
+      console.error(`❌ Anthropic API key works, but model "${model}" wasn't found. Set AI_MODEL to one of: ${ids}`);
+    } else console.warn(`⚠️  Anthropic check returned HTTP ${res.status}.`);
+  } catch (e) {
+    console.warn("⚠️  Couldn't reach Anthropic to check the key:", e.message);
+  }
+}
+
+if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VERIFY_SERVICE_SID) {
+  try {
+    const auth = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString("base64");
+    const res = await fetch(`https://verify.twilio.com/v2/Services/${process.env.TWILIO_VERIFY_SERVICE_SID}`, {
+      headers: { Authorization: `Basic ${auth}` },
+      signal: timeout(),
+    });
+    if (res.ok) console.log("✅ Twilio Verify is connected.");
+    else if (res.status === 401) console.error("❌ Twilio rejected the Account SID / Auth Token.");
+    else if (res.status === 404) console.error("❌ Twilio login works, but the Verify Service SID wasn't found. Check TWILIO_VERIFY_SERVICE_SID (starts with VA).");
+    else console.warn(`⚠️  Twilio check returned HTTP ${res.status}.`);
+  } catch (e) {
+    console.warn("⚠️  Couldn't reach Twilio to check the keys:", e.message);
+  }
+}
+
+if (process.env.FMCSA_WEBKEY) {
+  try {
+    // Look up a real, long-standing carrier just to confirm the key is accepted.
+    const res = await fetch(`https://mobile.fmcsa.dot.gov/qc/services/carriers/2800?webKey=${encodeURIComponent(process.env.FMCSA_WEBKEY)}`, { signal: timeout() });
+    if (res.ok) console.log("✅ FMCSA lookup key works.");
+    else if (res.status === 401 || res.status === 403) console.error("❌ FMCSA rejected the WebKey. Check FMCSA_WEBKEY.");
+    else console.warn(`⚠️  FMCSA check returned HTTP ${res.status}.`);
+  } catch (e) {
+    console.warn("⚠️  Couldn't reach FMCSA to check the key:", e.message);
+  }
+}
