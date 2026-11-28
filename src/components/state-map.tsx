@@ -18,7 +18,7 @@ type StateStats = {
   top: { rank: number; name: string; dot: string; medianCents: number | null }[] | null;
 };
 
-const RAMP = [18, 32, 48, 64, 82].map((p) => `color-mix(in oklab, var(--ink) ${p}%, var(--bg))`); // light → deep = lower → higher pay // mist blue, light → deep = lower → higher pay
+const RAMP = [18, 32, 48, 64, 82].map((p) => `color-mix(in oklab, var(--ink) ${p}%, var(--bg))`); // dark → light = lower → higher pay
 const NO_DATA = "color-mix(in oklab, var(--ink) 7%, var(--bg))";
 const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleString("en-US");
 
@@ -76,8 +76,9 @@ export function StateMap(props: {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+      <div className="fade-right -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
         <Segmented label="Equipment" dark size="sm" options={props.equipmentOptions} value={equipment} onChange={setEquipment} />
+        <span aria-hidden="true" className="w-6 flex-none md:hidden" />
       </div>
     <div className="flex flex-wrap gap-6">
       <div className="card relative isolate min-w-0 flex-[999_1_560px] overflow-hidden p-4 sm:p-6">
@@ -138,7 +139,7 @@ export function StateMap(props: {
 
       <aside className="card flex min-w-0 flex-[1_1_300px] flex-col gap-5 self-start p-6 !shadow-[0_24px_50px_-28px_var(--shadow)]" aria-live="polite">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="map-state" className="text-[11px] uppercase tracking-[0.14em] text-muted">
+          <label htmlFor="map-state" className="text-[12px] font-medium uppercase tracking-[0.1em] text-muted">
             State
           </label>
           <select id="map-state" className="select-pill w-full !rounded-2xl" value={selected} onChange={(e) => setSelected(e.target.value)}>
@@ -162,7 +163,7 @@ export function StateMap(props: {
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         >
         <div className="flex flex-col gap-1">
-          <h3 className="font-display text-[28px] font-bold tracking-tight text-brand">{name}</h3>
+          <h3 className="font-display text-[28px] font-bold text-fg">{name}</h3>
           {s?.published && s.medianCents == null ? (
             <>
               <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
@@ -170,7 +171,7 @@ export function StateMap(props: {
                 <div aria-hidden="true" className="num select-none text-[44px] font-bold text-good blur-[8px]">
                   $8,888
                 </div>
-                <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
+                <Link href="/signup" className="tap inline-flex items-center gap-1.5 text-[15px] font-semibold underline decoration-line-2 underline-offset-4">
                   <LockIcon size={15} /> Sign up to see pay
                 </Link>
               </div>

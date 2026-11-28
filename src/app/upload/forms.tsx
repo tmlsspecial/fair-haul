@@ -3,6 +3,7 @@
 import { TruckLoader } from "@/components/truck";
 
 import { useActionState, useRef, useState } from "react";
+import Link from "next/link";
 import { uploadStatement, confirmStatement, rateStatement, type FormState } from "./actions";
 import { ErrorBox } from "@/components/site";
 import { UploadIcon } from "@/components/icons";
@@ -33,7 +34,7 @@ export function UploadForm() {
           }
         }}
         className="relative flex min-h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[20px] border-2 border-dashed border-line-2 bg-card-2 px-5 text-center"
-        aria-label="Choose your settlement statement"
+        aria-label={preview ? "Choose a different settlement photo" : undefined}
       >
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -131,9 +132,15 @@ export function ConfirmForm(p: ConfirmProps) {
         p.children
       )}
 
-      {p.needsDot || fixing ? (
+      {(p.needsDot || fixing) && !state.refused ? (
         <Field
-          label={p.needsDot ? "Your carrier's USDOT number (we couldn't read it)" : `Carrier USDOT number (leave blank to keep ${p.carrierLabel ?? "it"})`}
+          label={
+            p.needsDot
+              ? p.dotOnStatement
+                ? "Your carrier's USDOT number (we read this one, check it against your paperwork)"
+                : "Your carrier's USDOT number (we couldn't read it)"
+              : `Carrier USDOT number (leave blank to keep ${p.carrierLabel ?? "it"})`
+          }
           name="dot"
           inputMode="numeric"
           required={p.needsDot}
@@ -143,14 +150,21 @@ export function ConfirmForm(p: ConfirmProps) {
 
       <ErrorBox message={state.error} />
       <div className="flex-1" />
-      <div className="flex flex-col gap-2.5">
-        <button className="btn-primary w-full" disabled={pending}>
-          {pending ? "Checking…" : fixing ? "Save and continue" : "Yes, that's right"}
-        </button>
-        <button type="button" className="btn-secondary w-full" onClick={() => setFixing((f) => !f)}>
-          {fixing ? "Never mind, it was right" : "Fix something"}
-        </button>
-      </div>
+      {state.refused ? (
+        // The statement was turned down and nothing was saved, so the only way forward is another upload.
+        <Link href="/upload" className="btn-primary w-full">
+          Upload a different statement
+        </Link>
+      ) : (
+        <div className="flex flex-col gap-2.5">
+          <button className="btn-primary w-full" disabled={pending}>
+            {pending ? "Checking…" : fixing ? "Save and continue" : "Yes, that's right"}
+          </button>
+          <button type="button" className="btn-secondary w-full" onClick={() => setFixing((f) => !f)}>
+            {fixing ? "Never mind, it was right" : "Fix something"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -186,10 +200,8 @@ export function RateForm({ id }: { id: string }) {
           <div className="grid grid-cols-3 gap-2">
             {q.options.map(([value, text]) => (
               <label key={value} className="cursor-pointer">
-                <input type="radio" name={q.name} value={value} required className="peer sr-only" />
-                <span className="flex h-[52px] items-center justify-center rounded-2xl border border-line-2 bg-card text-[15px] font-semibold shadow-[0_1px_2px_var(--shadow)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:text-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
-                  {text}
-                </span>
+                <input type="radio" name={q.name} value={value} required className="sr-only" />
+                <span className="option justify-center text-[15px]">{text}</span>
               </label>
             ))}
           </div>

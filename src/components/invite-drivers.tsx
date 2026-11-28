@@ -9,9 +9,8 @@ import { useState } from "react";
 export function InviteDrivers({ carrier, have, need }: { carrier: string; have: number; need: number }) {
   const [copied, setCopied] = useState(false);
   const left = Math.max(need - have, 0);
-  const url = typeof window === "undefined" ? "https://fairhaul.com" : window.location.origin;
-  const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and anonymous. Takes 30 seconds: ${url}`;
   const share = async () => {
+    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and anonymous. Takes 30 seconds: ${window.location.origin}`;
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -31,12 +30,12 @@ export function InviteDrivers({ carrier, have, need }: { carrier: string; have: 
   return (
     <section className="flex flex-col gap-3 rounded-[22px] border border-coral/30 bg-action-soft p-5">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-[22px] font-bold leading-tight text-brand">
+        <h2 className="font-display text-[22px] font-bold leading-tight text-fg">
           {left > 0 ? `Get ${carrier} ranked` : `Help keep ${carrier}'s rank honest`}
         </h2>
-        <p className="text-[14px] leading-normal text-soft">
+        <p className="text-[15px] leading-normal text-soft">
           {left > 0
-            ? `Carriers need ${need} drivers before they show up in the rankings. ${have} so far. Send this to ${left === 1 ? "one driver" : `${left} drivers`} you know there.`
+            ? `A carrier needs ${need} drivers before it shows up in the rankings. ${have <= 1 ? "You're the first." : `${have} so far.`} Send this to ${left === 1 ? "one more driver" : `${left} drivers`} you know there.`
             : "The more drivers report, the harder the numbers are to argue with. Send this to drivers you know."}
         </p>
       </div>

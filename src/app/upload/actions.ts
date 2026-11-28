@@ -11,7 +11,8 @@ import { runStatementChecks } from "@/lib/checks";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
 
-export type FormState = { error?: string | null };
+/** refused = the statement was turned down and deleted, so the form can't be sent again. */
+export type FormState = { error?: string | null; refused?: boolean };
 
 const MAX_BYTES = 12 * 1024 * 1024;
 
@@ -186,7 +187,7 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
   );
   if (result.rejectReason) {
     await db.delete(schema.statements).where(eq(schema.statements.id, st.id));
-    return { error: result.rejectReason };
+    return { error: result.rejectReason, refused: true };
   }
 
   const flags = [...result.flags];

@@ -30,6 +30,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
   if (!row) notFound();
   if (row.st.status !== "pending_confirm") redirect(`/upload/${id}/rate`);
   const { st, carrier } = row;
+  const dotOnStatement = (st.extracted as { dotOnStatement?: string | null } | null)?.dotOnStatement ?? null;
 
   const lines: [string, React.ReactNode][] = [
     [
@@ -37,11 +38,16 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
       <div key="c" className="flex flex-col items-end gap-0.5">
         <div className="text-[15px] font-semibold">{carrier?.legalName ?? st.carrierNameOnStatement ?? "Not found"}</div>
         {carrier ? (
-          <div className="flex items-center gap-1 text-xs text-good">
-            <CheckIcon size={14} /> USDOT {carrier.dot} found
-          </div>
+          carrier.fmcsaCheckedAt || carrier.isDemo ? (
+            <div className="flex items-center gap-1 text-[13px] text-good">
+              <CheckIcon size={14} /> USDOT {carrier.dot} found
+            </div>
+          ) : (
+            // Saved from a statement while the FMCSA lookup was down: on file, but not confirmed yet.
+            <div className="text-[13px] text-muted">USDOT {carrier.dot}</div>
+          )
         ) : (
-          <div className="text-xs text-muted">Enter the USDOT number below</div>
+          <div className="text-[13px] text-muted">{dotOnStatement ? "Check the USDOT number below" : "Enter the USDOT number below"}</div>
         )}
       </div>,
     ],
@@ -54,13 +60,13 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
   return (
     <StepShell step="Step 1 of 2">
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Is this right?</h1>
+        <h1 className="step-title">Is this right?</h1>
         <p className="text-[15px] leading-normal text-muted">We read this from your statement. Tap Yes, or fix anything we got wrong.</p>
       </div>
       <ConfirmForm
         id={st.id}
         needsDot={!carrier}
-        dotOnStatement={(st.extracted as { dotOnStatement?: string | null } | null)?.dotOnStatement ?? null}
+        dotOnStatement={dotOnStatement}
         carrierLabel={carrier?.legalName ?? null}
         payPeriodEnd={st.payPeriodEnd}
         payType={st.payType}
@@ -86,7 +92,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
       <Note>Your name and statement are never shown to anyone. Carriers only see anonymous totals once enough drivers report.</Note>
       <form action={discardStatement}>
         <input type="hidden" name="id" value={st.id} />
-        <button className="w-full text-sm text-muted underline">Wrong file? Start over</button>
+        <button className="min-h-11 w-full text-[15px] text-muted underline underline-offset-4">Wrong file? Start over</button>
       </form>
     </StepShell>
   );

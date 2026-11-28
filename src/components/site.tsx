@@ -19,14 +19,15 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-wrap gap-x-16 gap-y-8">
             {cols.map(([title, links]) => (
-              <div key={title} className="flex flex-col gap-3">
-                <div className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-muted">{title}</div>
+              <nav key={title} aria-label={title} className="flex flex-col">
+                <div className="mb-1 font-mono text-[12px] uppercase tracking-[0.12em] text-muted md:mb-1.5">{title}</div>
+                {/* 44px rows on a phone so each link is easy to hit; tighter on desktop. */}
                 {links.map(([label, href]) => (
-                  <Link key={href} href={href} className="text-[14px] !text-soft no-underline hover:!text-fg">
+                  <Link key={href} href={href} className="flex min-h-11 items-center text-[15px] !text-soft no-underline hover:!text-fg md:min-h-0 md:py-1.5 md:text-[14px]">
                     {label}
                   </Link>
                 ))}
-              </div>
+              </nav>
             ))}
           </div>
         </div>
@@ -45,13 +46,15 @@ export function StepShell({ step, children }: { step?: string; children: React.R
   return (
     <div className="relative min-h-dvh overflow-hidden bg-page">
       <div className="relative mx-auto flex min-h-dvh max-w-[460px] flex-col gap-5 px-5 pb-10 pt-6">
-        <div className="flex items-center justify-between">
+        <header className="flex items-center justify-between gap-3">
           <Link href="/" aria-label="FAIR HAUL home" className="no-underline">
             <Logo size="sm" />
           </Link>
-          {step ? <div className="rounded-full border border-line bg-card px-3 py-1 text-[11px] uppercase tracking-[0.12em] text-muted">{step}</div> : null}
-        </div>
-        {children}
+          {step ? (
+            <div className="min-w-0 truncate rounded-full border border-line bg-card px-3 py-1 text-[12px] uppercase tracking-[0.1em] text-muted">{step}</div>
+          ) : null}
+        </header>
+        <main className="flex flex-1 flex-col gap-5">{children}</main>
       </div>
     </div>
   );
@@ -59,7 +62,7 @@ export function StepShell({ step, children }: { step?: string; children: React.R
 
 export function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-line bg-card/70 px-4 py-3.5 text-[13px] leading-relaxed text-muted backdrop-blur">
+    <div className="flex items-start gap-3 rounded-2xl border border-line bg-card px-4 py-3.5 text-[13.5px] leading-relaxed text-muted">
       <span className="mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card-2">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="5" y="11" width="14" height="9" rx="2" />

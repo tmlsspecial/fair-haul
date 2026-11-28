@@ -27,7 +27,7 @@ export function ShareSite({ className = "" }: { className?: string }) {
     }
   };
   return (
-    <button type="button" onClick={share} className={`text-[17px] font-bold text-fg underline decoration-line-2 underline-offset-[5px] transition-colors hover:decoration-fg ${className}`}>
+    <button type="button" onClick={share} className={`tap text-[17px] font-bold text-fg underline decoration-line-2 underline-offset-[5px] transition-colors hover:decoration-fg ${className}`}>
       {copied ? "Copied. Paste it in a text" : "Invite a driver"}
     </button>
   );

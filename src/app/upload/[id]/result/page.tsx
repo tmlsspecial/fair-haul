@@ -8,7 +8,7 @@ import { RangeBar } from "@/components/range-bar";
 import { getSession } from "@/lib/session";
 import { equipmentText, PAY_TYPES, US_STATES, getCarrierProfile, getComparisonForStatement } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
-import { formatUsd } from "@/lib/stats";
+import { formatUsd, plural } from "@/lib/stats";
 
 export const metadata = { title: "How your pay compares" };
 
@@ -26,6 +26,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const cpm = st.miles ? net / st.miles : null;
   const profile = carrier ? await getCarrierProfile(carrier.dot, st.equipment) : null;
   const inReview = st.status === "flagged";
+  const counted = profile?.agg?.statementCount ?? 0;
 
   const scopeLabel = cmp
     ? [
@@ -38,6 +39,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
 
   return (
     <StepShell>
+      <h1 className="sr-only">How your pay compares</h1>
       {inReview ? (
         <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm">
           This statement gets a quick manual check before it counts in the rankings. Your comparison below is ready now.
@@ -45,30 +47,30 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       ) : null}
 
       <div className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-fg p-6 text-inv shadow-[0_24px_48px_-24px_var(--shadow)]">
-        <div className="text-[11px] uppercase tracking-[0.14em] text-inv/55">You took home this week</div>
+        <div className="text-[12.5px] font-medium uppercase tracking-[0.1em] text-inv/70">You took home this week</div>
         <div className="num text-[54px] font-extrabold leading-none"><CountUp value={formatUsd(net)} /></div>
-        {cpm ? <div className="text-sm text-inv/65">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
+        {cpm ? <div className="text-[15px] text-inv/70">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
       </div>
 
       <section className="card flex flex-col gap-3 p-5">
         <div className="flex flex-col gap-0.5">
-          <h2 className="font-display text-[17px] font-bold text-brand">Drivers like you</h2>
-          <div className="text-[13px] text-muted">{cmp ? scopeLabel : "Not enough drivers yet"}</div>
+          <h2 className="font-display text-[19px] font-bold text-fg">Drivers like you</h2>
+          <div className="text-[14px] text-muted">{cmp ? scopeLabel : "Not enough drivers yet"}</div>
         </div>
         {cmp ? (
           <>
             <RangeBar low={cmp.p10 / 100} high={cmp.p90 / 100} median={cmp.p50 / 100} you={net} />
-            <p className="text-sm leading-relaxed">
+            <p className="text-[15px] leading-relaxed">
               You&apos;re{" "}
               <span className="font-bold text-action">
                 {formatUsd(Math.abs(diff))} {diff >= 0 ? "above" : "below"}
               </span>{" "}
               the middle driver. Top 25% clear <span className="font-bold">{formatUsd(cmp.p75 / 100)}+</span>.
             </p>
-            <div className="text-xs text-muted">From {cmp.n} verified drivers, last {RULES.windowWeeks} weeks</div>
+            <div className="text-[13px] text-muted">From {plural(cmp.n, "verified driver")}, last {RULES.windowWeeks} weeks</div>
           </>
         ) : (
-          <p className="text-sm leading-relaxed text-muted">
+          <p className="text-[15px] leading-relaxed text-muted">
             You&apos;re early. Your comparison unlocks once {RULES.minPeersForComparison} drivers who haul like you have reported. Every upload gets
             you there faster, and so does sending this to a driver you know.
           </p>
@@ -77,15 +79,19 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
 
       {carrier ? (
         <section className="card flex flex-col gap-3 p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <Link href={`/carriers/${carrier.dot}`} className="text-[15px] font-semibold text-fg">
+          <h2 className="min-w-0">
+            <Link href={`/carriers/${carrier.dot}`} className="font-display text-[19px] font-bold leading-tight text-fg underline decoration-line-2 underline-offset-4 hover:decoration-fg">
               {carrier.legalName}
             </Link>
-            {profile?.nationalRank ? <RankBadge rank={profile.nationalRank} /> : null}
-          </div>
+          </h2>
           {profile?.nationalRank && profile.categoryRanks ? (
             <>
-              <div className="text-[13px] text-muted">of {profile.nationalTotal} ranked carriers nationwide</div>
+              <div className="flex items-center gap-2.5 text-[14px] text-muted">
+                <RankBadge rank={profile.nationalRank} size="sm" />
+                <span>
+                  of {profile.nationalTotal} ranked {equipmentText(profile.equipment)} carriers nationwide
+                </span>
+              </div>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   [profile.categoryRanks.pay_accuracy, "Pay accuracy"],
@@ -93,16 +99,20 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
                   [profile.categoryRanks.take_home, "Take-home"],
                 ].map(([rank, label]) => (
                   <div key={label} className="flex flex-col gap-0.5 rounded-2xl bg-card-2 p-3">
-                    <div className="num text-xl font-bold text-brand">#{rank}</div>
-                    <div className="text-xs text-muted">{label}</div>
+                    <div className="num text-xl font-bold text-fg">#{rank}</div>
+                    <div className="text-[13px] text-muted">{label}</div>
                   </div>
                 ))}
               </div>
             </>
           ) : (
-            <div className="text-[13px] leading-relaxed text-muted">
-              Not ranked yet. Carriers need {RULES.minStatements}+ statements from {RULES.minDrivers}+ drivers. So far:{" "}
-              {profile?.agg?.statementCount ?? 0} statements from {profile?.agg?.driverCount ?? 0} drivers.
+            <div className="text-[14px] leading-relaxed text-muted">
+              Not ranked yet. A carrier needs {RULES.minStatements} statements from {RULES.minDrivers} different drivers.{" "}
+              {counted > 0
+                ? `So far: ${plural(counted, "statement")} from ${plural(profile?.agg?.driverCount ?? 0, "driver")}.`
+                : inReview
+                  ? "Yours counts as soon as it's been checked."
+                  : `None from the last ${RULES.windowWeeks} weeks yet.`}
             </div>
           )}
         </section>

@@ -4,13 +4,28 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "./gsap";
 
 /** Side-view semi (day cab + 53' dry van), drawn in the current look's colors so it fits any palette. */
-export function TruckSvg({ className, trailerText = true, dark = false }: { className?: string; trailerText?: boolean; dark?: boolean }) {
+export function TruckSvg({
+  className,
+  trailerText = true,
+  dark = false,
+  onSign = false,
+}: {
+  className?: string;
+  trailerText?: boolean;
+  dark?: boolean;
+  onSign?: boolean;
+}) {
   // dark = drawn on an ink-colored surface, so the truck takes the background color.
-  const body = dark ? "var(--bg)" : "var(--ink)";
-  const trailer = dark ? "color-mix(in oklab, var(--bg) 14%, var(--ink))" : "var(--card)";
-  const hub = dark ? "var(--ink)" : "var(--bg)";
-  const glass = "color-mix(in oklab, var(--ink) 30%, var(--bg))";
-  const accent = "var(--accent)";
+  // onSign = drawn on a green sign (a button): off-white outline truck, nothing dark on the green.
+  const body = onSign ? "var(--on-accent)" : dark ? "var(--bg)" : "var(--ink)";
+  const trailer = onSign
+    ? "color-mix(in oklab, var(--on-accent) 16%, var(--accent))"
+    : dark
+      ? "color-mix(in oklab, var(--bg) 14%, var(--ink))"
+      : "var(--card)";
+  const hub = onSign ? "var(--accent)" : dark ? "var(--ink)" : "var(--bg)";
+  const glass = onSign ? "color-mix(in oklab, var(--accent) 70%, var(--on-accent))" : "color-mix(in oklab, var(--ink) 30%, var(--bg))";
+  const accent = onSign ? "var(--on-accent)" : "var(--accent)";
   return (
     <svg viewBox="0 0 212 62" className={className} aria-hidden="true">
       {/* trailer */}
@@ -50,15 +65,17 @@ export function TruckSvg({ className, trailerText = true, dark = false }: { clas
  * Purpose: feedback during a multi-second wait. Pure CSS; under reduced motion the truck parks.
  */
 export function TruckLoader({ label }: { label: string }) {
+  // Sits inside a green sign button. The truck is 104px wide (30px tall), so the road needs 40px
+  // of height to show all of it; at 34px the top of the trailer was cut off.
   return (
-    <span className="flex w-full flex-col items-center gap-1.5" role="status" aria-live="polite">
-      <span className="truck-road relative block h-[34px] w-full max-w-[260px] overflow-hidden">
-        <span className="truck-bob absolute bottom-[7px] left-1/2 block w-[110px] -translate-x-1/2">
-          <TruckSvg className="truck-spin h-auto w-full" trailerText={false} />
+    <span className="truck-loader flex w-full flex-col items-center gap-1" role="status" aria-live="polite">
+      <span className="relative block h-10 w-full max-w-[260px] overflow-hidden">
+        <span className="truck-bob absolute bottom-[6px] left-1/2 block w-[104px] -translate-x-1/2">
+          <TruckSvg className="truck-spin h-auto w-full" trailerText={false} onSign />
         </span>
         <span className="road-dashes absolute inset-x-0 bottom-[2px] block h-[2px]" />
       </span>
-      <span className="text-[14px] font-semibold">{label}</span>
+      <span className="text-[15px] font-bold leading-tight">{label}</span>
     </span>
   );
 }

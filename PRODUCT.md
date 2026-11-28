@@ -34,17 +34,20 @@ Rankings come only from real settlement statements by verified drivers, never fr
 
 - Stack in place: Next.js 15, Tailwind v4, Drizzle and Postgres, deployed on Railway from the `main` branch.
 - Equipment types: DRY VAN, REEFER, FLATBED, BOX TRUCK, AUTO TRANSPORT, OTHER (labels in caps; never "car hauler").
-- Logged-out visitors see no carrier names or pay, not even hidden in the page. State pay on the map is blurred until sign-up.
-- Industry pay figures (ATA, BLS, ATRI, with sources) are shown until 10 verified drivers have uploaded.
+- Logged-out visitors see no carrier names or pay, not even hidden in the page. State pay on the map is blurred until sign-up. When no carrier is ranked yet, the locked views say so instead of showing redacted rows.
+- Industry pay figures (ATA, BLS, ATRI, with sources) were to be shown until 10 verified drivers have uploaded. The current home page (Mix 2) does not show that section; the component is still in `src/components/pay-snapshot.tsx`. Open question for the owner.
 - Money is rounded to $5; medians and ranges only; pay-type groups under 4 drivers stay hidden.
 - Privacy: the CDL photo, CDL number and settlement file are never stored, only the extracted numbers and a file hash.
-- Not built yet: carrier logins and profiles, hiring ads, the phone app, bank-match verification, and final legal pages (they're drafts pending a lawyer).
+- Not built yet: carrier logins and profiles, hiring ads, the phone app, bank-match verification.
+- Legal pages (Privacy, Terms, Carrier disputes) are written in-house and not lawyer-reviewed (owner's decision). The company name, contact emails and site address in `src/lib/legal.ts` are placeholders until the LLC and the domain exist.
 
 ## Brand Commitments
 
-- Name always written in caps: **FAIR HAUL**. Logo: FH monogram, where the F and H share one stem and an orange crossbar joins them (white letters on a midnight-navy tile, orange crossbar). Chosen by the owner.
-- Must feel extremely trustworthy.
-- Colors chosen by the owner ("Safety orange", Nov 27, 2026): midnight navy, steel blue and safety orange. Replaced the earlier graphite, mist blue and coral.
+- Name always written in caps: **FAIR HAUL**. Logo: FH monogram, where the F and H share one stem and a crossbar joins them. In the current look it is an off-white tile with black letters and a green crossbar (the header, the browser tab icon and the phone home-screen icon all use it). Chosen by the owner.
+- Must feel extremely trustworthy. Professional, clean, not "AI-built".
+- Look chosen by the owner (Nov 27, 2026): **"Mix 2 · Paper at night"**. Three colors: asphalt black `#0b0d0c`, off-white `#f3f5f2`, highway-sign green `#0b6e3e`. Every other shade is a mix of those three; red is only for real errors. Type: Hanken Grotesk for everything, DM Mono for settlement-style figures and small data labels.
+- Motifs: the settlement statement as a sheet of paper on the asphalt; highway signs (green field, off-white inset border) for primary buttons, the rankings board, mile markers and picked answers.
+- Earlier looks are saved on the branches `saved/v1-safety-orange` (midnight navy, steel blue, safety orange), `saved/v2-cool` and `saved/v2-looks`.
 - Normal sentence case in headings and body copy; caps only for the name and equipment labels.
 - The owner's own company is never promoted or advertised on the site (it can still be reviewed if its drivers upload), and ownership is disclosed.
 
@@ -64,5 +67,6 @@ Rankings come only from real settlement statements by verified drivers, never fr
 ## Accessibility & Inclusion
 
 - Large tap targets (44px or more) and 16px+ inputs for phone use in the cab.
-- Text contrast at 4.5:1 or better; white text on orange fails, so orange buttons use navy text.
+- Text contrast at 4.5:1 or better. Green is a fill with off-white text on top (5.8:1); it is never used as small text on black (3:1).
+- Nothing important waits on JavaScript to become visible (drivers are often on a weak signal).
 - Respect reduced-motion settings.

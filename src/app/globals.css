@@ -96,6 +96,18 @@
   a:hover {
     color: var(--color-action-hover);
   }
+  /* A link inside a sentence is underlined: off-white on off-white text can't carry it alone. */
+  :where(p, li, label, dd, figcaption) a {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+  }
+  :where(p, li, label, dd, figcaption) a:hover {
+    text-decoration-color: currentColor;
+  }
+  input, textarea {
+    caret-color: var(--ink);
+  }
   ::selection {
     background: var(--accent);
     color: var(--on-accent);
@@ -123,12 +135,20 @@
   }
 }
 
-/* Hide the hero until GSAP animates it in. Only when scripts run and motion is welcome. */
+/*
+  Hide the hero until GSAP animates it in. Only when scripts run and motion is welcome.
+  Failsafe: if the script hasn't arrived after 2.5s (bad signal at a truck stop), show the
+  headline and the button anyway. The words must never depend on JavaScript to appear.
+*/
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hero-intro h1,
   .hero-intro [data-intro] {
     visibility: hidden;
+    animation: hero-failsafe 1ms linear 2.5s forwards;
   }
+}
+@keyframes hero-failsafe {
+  to { visibility: visible; }
 }
 
 @layer components {
@@ -157,7 +177,8 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover {
-      --sign: color-mix(in oklab, var(--accent) 88%, var(--ink));
+      /* 93% keeps the off-white label at 5:1 on the lighter green (88% dropped it to 4.49:1). */
+      --sign: color-mix(in oklab, var(--accent) 93%, var(--ink));
       transform: translateY(-1px);
     }
   }
@@ -167,10 +188,18 @@
   .chip:active {
     transform: scale(0.97);
   }
+  /*
+    Busy (the form is sending): the sign's border dims so it reads as "not pressable right now",
+    but the label stays at full strength because it is the status the driver is reading.
+  */
   .btn-primary:disabled {
-    opacity: 0.6;
-    cursor: wait;
+    cursor: progress;
     transform: none;
+    box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px color-mix(in oklab, var(--on-accent) 40%, var(--sign));
+  }
+  /* The truck loader is taller than a one-line label, so the button grows to hold it clear of the border. */
+  .btn-primary:has(.truck-loader) {
+    padding-block: 12px 11px;
   }
   .btn-dark {
     display: inline-flex;
@@ -331,6 +360,73 @@
     font-variant-numeric: tabular-nums;
     font-synthesis: none;
   }
+  /* Page title on the narrow step screens (sign-up, upload, my pay). Same voice as the section titles. */
+  .step-title {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 38px;
+    line-height: 1.02;
+    letter-spacing: var(--display-track);
+    color: var(--color-fg);
+    font-synthesis: none;
+    text-wrap: balance;
+  }
+  /* Text links and small text buttons get a finger-sized hit area without moving anything on the page. */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -12px -10px;
+  }
+  /*
+    One answer in a set of taps (the five rating questions, equipment).
+    Picked = a small highway sign: green field, off-white inset border, off-white letters.
+    It has to be obvious in a cab with glare, so the picked state is a fill, not a tint.
+  */
+  .option {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border-radius: 14px;
+    border: 1px solid var(--color-line-2);
+    background: var(--card);
+    color: var(--color-fg);
+    font-weight: 600;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out-strong);
+  }
+  .option:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover {
+      border-color: var(--color-muted);
+    }
+  }
+  .option-hint {
+    color: var(--color-muted);
+  }
+  input:checked + .option {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--on-accent);
+  }
+  input:checked + .option .option-hint {
+    color: color-mix(in oklab, var(--on-accent) 88%, var(--accent));
+  }
+  input:focus-visible + .option {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  /* A row that scrolls sideways on a phone fades out at the right edge, so it's clear there is more. */
+  @media (max-width: 767px) {
+    .fade-right {
+      mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+    }
+  }
+
   /* An inverted panel: a sheet of paper on the asphalt. */
   .band,
   .paper {

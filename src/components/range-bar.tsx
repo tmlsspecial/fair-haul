@@ -33,15 +33,15 @@ export function RangeBar({ low, high, median, you }: { low: number; high: number
         <div className="absolute left-0 right-0 top-6 h-2.5 rounded-full bg-line" />
         <div data-band className="absolute top-6 h-2.5 rounded-full bg-mist" style={{ left: pos(low), width: `calc(${pos(high)} - ${pos(low)})` }} />
         <div className="absolute top-[18px] h-[22px] w-0.5 bg-muted" style={{ left: pos(median) }} />
-        <div className="absolute top-[42px] -translate-x-1/2 whitespace-nowrap text-[11px] text-muted" style={{ left: pos(median) }}>
+        <div className="absolute top-[42px] -translate-x-1/2 whitespace-nowrap text-[12.5px] text-muted" style={{ left: pos(median) }}>
           Median {formatUsd(median)}
         </div>
-        <div data-you className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-bold text-action" style={{ left: pos(you) }}>
+        <div data-you className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-[13px] font-bold text-fg" style={{ left: pos(you) }}>
           You
         </div>
-        <div data-you className="absolute top-[21px] h-4 w-4 -translate-x-1/2 rounded-full border-[3px] border-white bg-action" style={{ left: pos(you) }} />
+        <div data-you className="absolute top-[19px] h-5 w-5 -translate-x-1/2 rounded-full border-[3px] border-card bg-fg" style={{ left: pos(you) }} />
       </div>
-      <div className="text-xs text-muted">
+      <div className="mt-1 text-[13px] text-muted">
         Middle 80% of drivers: {formatUsd(low)} – {formatUsd(high)}
       </div>
     </div>

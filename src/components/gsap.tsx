@@ -24,7 +24,13 @@ export function HeroIntro({ children, className }: { children: ReactNode; classN
         const h1 = ref.current?.querySelector("h1");
         if (!h1) return;
         let split: SplitText | null = null;
+        // On a slow connection the CSS failsafe (hero-failsafe in globals.css) has already put the
+        // hero on screen. Re-hiding it to play the intro would make the headline blink, so leave it be.
+        const tooLate = () =>
+          h1.getAnimations().some((a) => (a as CSSAnimation).animationName === "hero-failsafe" && Number(a.currentTime ?? 0) >= 2400);
+        if (tooLate()) return;
         document.fonts.ready.then(() => {
+          if (tooLate()) return;
           split = SplitText.create(h1, { type: "words", mask: "words", wordsClass: "hero-word" });
           split.words.forEach((w) => {
             if (w.closest(".accent-word")) w.classList.add("accent-word");

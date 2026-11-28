@@ -29,33 +29,45 @@ export function RankingFilters(props: {
 
   const select = "select-pill";
 
+  // Phone: three full-width dropdowns (state on its own row, equipment and sort side by side).
+  // The four-way sort toggle is 30px wider than a phone screen and made the whole page slide sideways.
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="flex flex-wrap gap-2">
-        <label htmlFor="rk-state" className="sr-only">
-          State
-        </label>
-        <select id="rk-state" className={select} value={props.state ?? ""} onChange={(e) => go({ state: e.target.value })}>
-          <option value="">All states</option>
-          {props.states.map((s) => (
-            <option key={s.code} value={s.code} disabled={!s.hasData}>
-              {s.name}
-              {s.hasData ? "" : " — not enough data yet"}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="rk-equip" className="sr-only">
-          Equipment
-        </label>
-        <select id="rk-equip" className={select} value={props.equipment} onChange={(e) => go({ equipment: e.target.value })}>
-          {props.equipmentOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+    <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
+      <label htmlFor="rk-state" className="sr-only">
+        State
+      </label>
+      <select id="rk-state" className={`${select} col-span-2 w-full min-w-0 md:w-auto`} value={props.state ?? ""} onChange={(e) => go({ state: e.target.value })}>
+        <option value="">All states</option>
+        {props.states.map((s) => (
+          <option key={s.code} value={s.code} disabled={!s.hasData}>
+            {s.name}
+            {s.hasData ? "" : " — not enough data yet"}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="rk-equip" className="sr-only">
+        Equipment
+      </label>
+      <select id="rk-equip" className={`${select} w-full min-w-0 md:w-auto`} value={props.equipment} onChange={(e) => go({ equipment: e.target.value })}>
+        {props.equipmentOptions.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="rk-sort" className="sr-only">
+        Sort by
+      </label>
+      <select id="rk-sort" className={`${select} w-full min-w-0 md:hidden`} value={props.sort} onChange={(e) => go({ sort: e.target.value })}>
+        {props.sorts.map((o) => (
+          <option key={o.value} value={o.value}>
+            Sort: {o.label}
+          </option>
+        ))}
+      </select>
+      <div className="hidden md:block">
+        <Segmented label="Sort by" options={props.sorts} value={props.sort} onChange={(v) => go({ sort: v })} />
       </div>
-      <Segmented label="Sort by" options={props.sorts} value={props.sort} onChange={(v) => go({ sort: v })} />
     </div>
   );
 }

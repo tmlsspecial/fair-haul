@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { namesMatch, companyKey } from "./names";
 import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext } from "./checks";
 import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, type StatementRow } from "./rankings";
+import { plural } from "./stats";
+
+describe("plural", () => {
+  it("drops the s for exactly one, keeps it for zero and many", () => {
+    expect(plural(1, "statement")).toBe("1 statement");
+    expect(plural(0, "driver")).toBe("0 drivers");
+    expect(plural(2, "driver")).toBe("2 drivers");
+    expect(plural(1204, "verified statement")).toBe("1,204 verified statements");
+  });
+});
 
 describe("namesMatch", () => {
   it("matches reordered names and missing middle names", () => {

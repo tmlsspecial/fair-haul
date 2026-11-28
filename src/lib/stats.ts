@@ -23,3 +23,8 @@ export function roundMoney(cents: number, toDollars = 5): number {
 export function formatUsd(dollars: number): string {
   return "$" + Math.round(dollars).toLocaleString("en-US");
 }
+
+/** "1 statement", "2 statements", "1,204 drivers". */
+export function plural(n: number, word: string): string {
+  return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+}

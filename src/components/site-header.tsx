@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/session";
 import { LogoMark } from "./logo";
-import { MenuIcon } from "./icons";
+import { MobileMenu } from "./mobile-menu";
 
 /**
  * Header: three columns with the logo mark dead-center.
@@ -32,21 +32,7 @@ export async function SiteHeader(_props: { overlay?: boolean } = {}) {
               </Link>
             ))}
           </nav>
-          <details className="relative md:hidden">
-            <summary
-              className="-ml-2 flex h-11 w-11 list-none items-center justify-center rounded-xl text-fg hover:bg-card-2 [&::-webkit-details-marker]:hidden"
-              aria-label="Menu"
-            >
-              <MenuIcon size={22} />
-            </summary>
-            <nav aria-label="Main" className="card absolute left-0 top-[52px] flex w-60 flex-col p-2">
-              {[...left, account].map((l) => (
-                <Link key={l.href} href={l.href} className="rounded-xl px-3.5 py-3 text-[16px] font-medium !text-fg no-underline hover:bg-card-2">
-                  {l.label}
-                </Link>
-              ))}
-            </nav>
-          </details>
+          <MobileMenu links={[...left, account]} />
         </div>
 
         <Link href="/" aria-label="FAIR HAUL home" className="flex items-center justify-center rounded-xl no-underline">

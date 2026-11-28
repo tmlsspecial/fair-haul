@@ -8,8 +8,7 @@ export function DocPage({ title, children, draft = false }: { title: string; chi
       <SiteHeader />
       <main className="relative isolate overflow-hidden">
         <div className="mx-auto flex max-w-[760px] flex-col gap-6 px-6 pb-24 pt-16">
-          <span className="eyebrow">FAIR HAUL</span>
-          <h1 className="font-display text-[clamp(44px,7vw,64px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{title}</h1>
+          <h1 className="font-display text-[clamp(40px,7vw,64px)] leading-[1] text-fg">{title}</h1>
           {draft ? (
             <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm text-fg">
               Draft. This page is not final.

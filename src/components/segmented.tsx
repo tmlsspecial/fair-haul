@@ -36,8 +36,8 @@ export function Segmented({
             aria-current={on}
             aria-pressed={on}
             onClick={() => onChange(o.value)}
-            className={`relative min-h-9 whitespace-nowrap rounded-full px-4 font-semibold transition-colors duration-150 ${
-              size === "sm" ? "text-[12px] tracking-[0.04em]" : "text-[13px]"
+            className={`relative min-h-11 whitespace-nowrap rounded-full px-4 font-semibold transition-colors duration-150 md:min-h-9 ${
+              size === "sm" ? "text-[13px] tracking-[0.04em] md:text-[12px]" : "text-[13px]"
             } ${on ? (dark ? "text-inv" : "text-fg") : "text-muted hover:text-fg"}`}
           >
             {on ? (

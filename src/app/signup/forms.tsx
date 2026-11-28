@@ -62,7 +62,7 @@ export function CodeForm({ devCode }: { devCode?: string }) {
         </button>
       </form>
       <form action={resend}>
-        <button className="text-sm font-semibold text-action" disabled={resending}>
+        <button className="tap text-[15px] font-semibold text-action underline decoration-line-2 underline-offset-4" disabled={resending}>
           {resending ? "Sending…" : "Didn't get it? Send a new code"}
         </button>
       </form>
@@ -81,7 +81,7 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
         type="button"
         onClick={() => input.current?.click()}
         className="relative flex h-[240px] items-center justify-center overflow-hidden rounded-[20px] bg-card-2 text-muted"
-        aria-label={preview ? "Retake CDL photo" : "Take a photo of the front of your CDL"}
+        aria-label={preview ? "Retake CDL photo" : "Tap to take a photo of the front of your CDL"}
       >
         {["left-3.5 top-3.5 border-l-4 border-t-4 rounded-tl-[10px]", "right-3.5 top-3.5 border-r-4 border-t-4 rounded-tr-[10px]", "left-3.5 bottom-3.5 border-l-4 border-b-4 rounded-bl-[10px]", "right-3.5 bottom-3.5 border-r-4 border-b-4 rounded-br-[10px]"].map((c) => (
           <span key={c} className={`absolute h-8 w-8 border-action ${c}`} />
@@ -111,10 +111,10 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
         Photo of the front of your CDL
       </label>
 
-      <ul className="flex flex-col gap-2 text-sm">
-        <li>• All four corners in the frame</li>
-        <li>• No glare on your name</li>
-        <li>• A photo of the card, not a screenshot</li>
+      <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] marker:text-muted">
+        <li>All four corners in the frame</li>
+        <li>No glare on your name</li>
+        <li>A photo of the card, not a screenshot</li>
       </ul>
 
       {devMode ? (
@@ -152,11 +152,11 @@ export function EquipmentForm({ options, current, next }: { options: { value: st
         <legend className="sr-only">Equipment</legend>
         {options.map((o) => (
           <label key={o.value} className="cursor-pointer">
-            <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="peer sr-only" />
-            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_var(--shadow)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft  peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+            <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="sr-only" />
+            <span className="option min-h-[60px] px-4 py-3">
               <span className="flex flex-col">
                 <span className="text-base font-semibold">{o.label}</span>
-                <span className="text-[13px] text-muted">{o.hint}</span>
+                <span className="option-hint text-[13.5px] font-normal">{o.hint}</span>
               </span>
             </span>
           </label>

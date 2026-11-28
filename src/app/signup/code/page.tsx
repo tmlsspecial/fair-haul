@@ -20,7 +20,7 @@ export default async function CodePage() {
     <StepShell step="Verify · 1 of 3">
       <Progress total={3} done={1} />
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">Enter the code we texted you</h1>
+        <h1 className="step-title">Enter the code we texted you</h1>
         <p className="text-[15px] leading-normal text-muted">
           Sent to {pretty(session.pendingPhone)}. <Link href="/signup">Change number</Link>
         </p>

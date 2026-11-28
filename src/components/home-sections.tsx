@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { RULES } from "@/lib/rankings";
-import { Reveal } from "./motion";
 import { ArrowRightIcon } from "./icons";
 import { ShareSite } from "./share-site";
 
@@ -19,14 +18,14 @@ export function HowItWorks() {
   return (
     <section id="how" className="scroll-mt-20">
       <div className="mx-auto flex max-w-[1120px] flex-wrap gap-x-24 gap-y-12 px-6 py-24 md:py-28">
-        <Reveal className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
           <h2 className="section-title">Four stops, about two minutes.</h2>
           <p className="max-w-[380px] text-[18px] leading-relaxed text-muted">You verify once. After that, every settlement you add takes about 30 seconds.</p>
           <p className="max-w-[380px] text-[15px] leading-relaxed text-muted">
             A carrier needs {RULES.minStatements} statements from {RULES.minDrivers} different drivers before it&apos;s ranked. One driver, one vote, and carriers
             can&apos;t pay to move up.
           </p>
-        </Reveal>
+        </div>
         <ol className="mile-line flex min-w-0 flex-[1_1_520px] flex-col gap-10">
           {MILES.map(([title, body], i) => {
             const last = i === MILES.length - 1;
@@ -69,32 +68,30 @@ export function PrivacySection() {
   return (
     <section id="privacy" className="scroll-mt-20 border-t border-line">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-12 px-6 py-24 md:py-28">
-        <Reveal className="flex max-w-[720px] flex-col gap-4">
+        <div className="flex max-w-[720px] flex-col gap-4">
           <h2 className="section-title">What happens to your settlement</h2>
           <p className="text-[18px] leading-relaxed text-muted">Your carrier never finds out you uploaded. Here is exactly what we keep, what we throw away, and what nobody sees.</p>
-        </Reveal>
-        <Reveal delay={0.05}>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-8 border-t border-line-2">
-            {cols.map(([title, items]) => (
-              <div key={title} className="flex flex-col gap-4 pt-6">
-                <span className="eyebrow flex items-center gap-2.5 !text-fg">
-                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-coral ring-1 ring-fg" />
-                  {title}
-                </span>
-                <ul className="flex flex-col gap-2.5">
-                  {items.map((t) => (
-                    <li key={t} className="text-[17px] leading-snug text-soft">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-8 border-t border-line-2">
+          {cols.map(([title, items]) => (
+            <div key={title} className="flex flex-col gap-4 pt-6">
+              <h3 className="eyebrow flex items-center gap-2.5 !text-fg">
+                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[2px] bg-coral ring-1 ring-fg" />
+                {title}
+              </h3>
+              <ul className="flex flex-col gap-2.5">
+                {items.map((t) => (
+                  <li key={t} className="text-[17px] leading-snug text-soft">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
         <p className="text-[15px] text-muted">
           Carriers only ever see totals and ranges from {RULES.minDrivers} or more drivers.{" "}
-          <Link href="/privacy" className="font-semibold text-fg underline">
+          <Link href="/privacy" className="tap font-semibold text-fg underline">
             Privacy policy
           </Link>
         </p>

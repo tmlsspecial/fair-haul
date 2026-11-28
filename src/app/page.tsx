@@ -3,7 +3,6 @@ import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { ExitSign } from "@/components/rankings";
 import { ArrowRightIcon, LockIcon, SearchIcon } from "@/components/icons";
-import { Reveal } from "@/components/motion";
 import { HeroIntro } from "@/components/gsap";
 import { SettlementPaper } from "@/components/settlement-paper";
 import { HowItWorks, PrivacySection, FoundingSection } from "@/components/home-sections";
@@ -27,6 +26,8 @@ export default async function Home() {
     Promise.all(EQUIPMENT_KEYS.map((e) => getPublicStats({ equipment: e, includeCarriers: signedIn, includeCarrierPay: hasUploaded, includeStatePay: signedIn }))),
   ]);
   const statsByEquipment = Object.fromEntries(EQUIPMENT_KEYS.map((e, i) => [e, allStats[i].states]));
+  // Has any carrier made the board for this equipment? Logged-out pages only ever get this yes/no, never the carriers.
+  const anyRanked = (rankings ?? (await getRankings({ state: null, equipment: myEquipment, sort: "take_home" }))).totalRanked > 0;
   const runText = equipmentText(myEquipment);
   const runLabel = runText.charAt(0).toUpperCase() + runText.slice(1);
 
@@ -79,7 +80,7 @@ export default async function Home() {
                   {signedIn ? "Upload my settlement" : "Compare my pay"}
                   <ArrowRightIcon size={19} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
-                <Link href="#how" className="text-[16px] font-bold !text-fg underline decoration-line-2 underline-offset-[5px] hover:decoration-fg">
+                <Link href="#how" className="tap text-[16px] font-bold !text-fg underline decoration-line-2 underline-offset-[5px] hover:decoration-fg">
                   See how we read it
                 </Link>
               </div>
@@ -98,14 +99,22 @@ export default async function Home() {
         {/* RANKINGS — an exit sign with the top three. Names and pay unlock for verified drivers. */}
         <section id="rankings" className="scroll-mt-20 border-t border-line">
           <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-10 px-6 py-24 md:py-28">
-            <Reveal className="flex max-w-[720px] flex-col items-center gap-4 text-center">
+            <div className="flex max-w-[720px] flex-col items-center gap-4 text-center">
               <h2 className="section-title">Ranked by what drivers took home.</h2>
               <p className="text-[18px] leading-relaxed text-muted">Every number on the board comes off a verified settlement from the last 8 weeks.</p>
-            </Reveal>
-            <ExitSign rows={rankings?.rows ?? null} locked={!signedIn} showPay={hasUploaded} equipmentLabel={runLabel} />
+            </div>
+            <ExitSign rows={rankings?.rows ?? null} locked={!signedIn} showPay={hasUploaded} equipmentLabel={runLabel} anyRanked={anyRanked} />
             <div className="flex w-full max-w-[820px] flex-wrap gap-6">
               <div className="flex min-w-0 flex-[1_1_340px] flex-col items-start gap-3.5 rounded-[14px] border border-line-2 p-6">
-                {!signedIn ? (
+                {!signedIn && !anyRanked ? (
+                  // Nothing is ranked yet, so there is nothing to unlock. Ask for the first settlements instead.
+                  <>
+                    <span className="text-[17px] font-bold leading-snug">Be one of the first to put your carrier on the board.</span>
+                    <Link href="/signup" className="btn-primary !min-h-[50px] !text-[16px]">
+                      Add my settlement
+                    </Link>
+                  </>
+                ) : !signedIn ? (
                   <>
                     <span className="flex items-center gap-3 text-[17px] font-bold">
                       <LockIcon size={18} /> Names unlock once you verify.
@@ -140,7 +149,7 @@ export default async function Home() {
                   Look up a carrier
                 </label>
                 <div className="flex gap-2.5">
-                  <input id="q" name="q" placeholder="Carrier name or USDOT number" className="field !min-h-[50px] min-w-0 flex-1" />
+                  <input id="q" name="q" placeholder="Name or USDOT number" className="field !min-h-[50px] min-w-0 flex-1" />
                   <button aria-label="Look up pay" className="flex h-[50px] w-[50px] flex-none items-center justify-center rounded-[var(--radius)] border border-line-2 text-fg transition-colors hover:border-muted">
                     <SearchIcon size={18} />
                   </button>
@@ -154,10 +163,10 @@ export default async function Home() {
         {/* MAP */}
         <section id="map" className="scroll-mt-20 border-t border-line">
           <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-6 py-24 md:py-28">
-            <Reveal className="flex max-w-[700px] flex-col gap-3">
+            <div className="flex max-w-[700px] flex-col gap-3">
               <h2 className="section-title">What drivers take home, state by state</h2>
               <p className="text-[17px] leading-relaxed text-muted">Pick what you pull, then tap a state for typical weekly take-home and the three carriers paying the most there.</p>
-            </Reveal>
+            </div>
             <StateMap
               shapes={stateShapes()}
               viewBox={MAP_VIEWBOX}
@@ -177,9 +186,7 @@ export default async function Home() {
         {/* FAQ */}
         <section id="faq" className="scroll-mt-20 border-t border-line">
           <div className="mx-auto grid max-w-[1120px] gap-10 px-6 py-24 md:py-28 lg:grid-cols-[0.8fr_1.2fr]">
-            <Reveal className="flex flex-col gap-3">
-              <h2 className="section-title">What drivers ask before they upload</h2>
-            </Reveal>
+            <h2 className="section-title">What drivers ask before they upload</h2>
             <Faq items={faq} />
           </div>
         </section>

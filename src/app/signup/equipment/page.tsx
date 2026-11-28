@@ -11,7 +11,7 @@ const HINTS: Record<string, string> = {
   reefer: "Refrigerated trailer",
   flatbed: "Flatbed, step deck, open deck",
   box_truck: "Straight truck / box truck",
-  car_hauler: "Car hauler, open or enclosed",
+  car_hauler: "Vehicles, open or enclosed trailer",
   other: "Tanker, intermodal, hotshot, dump, and more",
 };
 
@@ -27,7 +27,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
     <StepShell step={changing ? "Your equipment" : "Verify · 3 of 3"}>
       {changing ? null : <Progress total={3} done={3} />}
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-[38px] font-extrabold leading-[1] tracking-[-0.005em] text-brand">What do you run?</h1>
+        <h1 className="step-title">What do you run?</h1>
         <p className="text-[15px] leading-normal text-muted">
           We compare your pay with drivers who run the same equipment. You can change this anytime.
         </p>
