@@ -17,8 +17,11 @@ const ROWS: [string, string, "earn" | "ded"][] = [
   ["Health insurance", "−$62.00", "ded"],
 ];
 
-export function SettlementDemo() {
+export function SettlementDemo({ onStage }: { onStage?: (stage: 0 | 1 | 2) => void } = {}) {
   const root = useRef<HTMLDivElement>(null);
+  const stageCb = useRef(onStage);
+  stageCb.current = onStage;
+  const emit = (n: 0 | 1 | 2) => () => stageCb.current?.(n);
 
   useGSAP(
     () => {
@@ -40,9 +43,11 @@ export function SettlementDemo() {
           .call(() => {
             amount.textContent = "$0";
           })
+          .call(emit(0))
           .fromTo(q("[data-doc]"), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 })
           // Scan line sweeps down the statement.
           .to(q("[data-scan]"), { opacity: 1, duration: 0.15 }, "+=0.1")
+          .call(emit(1), undefined, "<")
           .to(q("[data-scan]"), { top: "100%", duration: 1.6, ease: "none" }, "<");
 
         // Each row lights up as the scan passes it.
@@ -55,7 +60,8 @@ export function SettlementDemo() {
 
         tl.to(q("[data-scan]"), { opacity: 0, duration: 0.2 })
           // Result card rises, number counts up, marker slides to its spot.
-          .to(q("[data-result]"), { opacity: 1, duration: 0.4 }, "-=0.05")
+          .call(emit(2))
+          .to(q("[data-result]"), { opacity: 1, duration: 0.4 }, "<")
           .to(
             counter,
             {

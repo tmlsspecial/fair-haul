@@ -27,7 +27,8 @@ export function HeroIntro({ children, className }: { children: ReactNode; classN
         document.fonts.ready.then(() => {
           split = SplitText.create(h1, { type: "words", mask: "words", wordsClass: "hero-word" });
           split.words.forEach((w) => {
-            if (w.closest(".text-gradient")) w.classList.add("text-gradient");
+            const g = w.closest(".text-gradient, .text-gradient-light");
+            if (g) w.classList.add(g.classList.contains("text-gradient-light") ? "text-gradient-light" : "text-gradient");
           });
           gsap.set(h1, { autoAlpha: 1 });
           const tl = gsap.timeline({ defaults: { ease: "expo.out" } });

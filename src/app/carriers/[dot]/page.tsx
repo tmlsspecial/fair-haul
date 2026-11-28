@@ -102,11 +102,11 @@ export default async function CarrierPage({ params }: Props) {
             </div>
             <h2 className="font-display text-2xl font-bold text-brand">See what {carrier.legalName} really pays</h2>
             <p className="max-w-[480px] text-[15px] leading-normal text-muted">
-              Rank, take-home pay, and whether they pay what they promise. For verified drivers only. Sign up free with your phone and CDL in about a
+              Rank, take-home pay, and whether they pay what they promise. For verified drivers only. Sign up with your phone and CDL in about a
               minute.
             </p>
             <Link href="/signup" className="btn-primary mt-1">
-              Sign up free to unlock
+              Unlock this carrier
             </Link>
             <div className="flex items-center gap-1.5 text-[13px] text-muted">
               <CheckIcon color="#15803D" size={14} /> Your name is never shown to anyone

@@ -1,75 +1,68 @@
 import Link from "next/link";
 import { getSession } from "@/lib/session";
-import { Logo } from "./logo";
-import { ArrowRightIcon, MenuIcon } from "./icons";
+import { LogoMark } from "./logo";
+import { MenuIcon } from "./icons";
 
 /**
- * Floating dark-glass navigation pill. On the homepage it overlays the dark hero (overlay),
- * so it blends in; on other pages a spacer keeps content clear of it.
+ * Header: three columns with the logo mark dead-center.
+ * Why: a centered mark is calm and symmetric (reads "established", like a bank or a masthead),
+ * and keeps the brand present without a wordmark competing with the nav.
+ * Left = where to look (rankings, map, how it works). Right = what to do (log in, compare my pay).
  */
-export async function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+export async function SiteHeader(_props: { overlay?: boolean } = {}) {
   const session = await getSession();
   const signedIn = Boolean(session.driverId);
-  const links = [
+  const left = [
     { href: "/rankings", label: "Rankings" },
     { href: "/#map", label: "Pay map" },
     { href: "/#how", label: "How it works" },
-    signedIn ? { href: "/me", label: "My pay" } : { href: "/signup", label: "Log in" },
   ];
-  const cta = { href: signedIn ? "/upload" : "/signup", label: signedIn ? "Upload" : "Sign up free" };
+  const account = signedIn ? { href: "/me", label: "My pay" } : { href: "/signup", label: "Log in" };
+  const cta = signedIn ? { href: "/upload", label: "Upload settlement" } : { href: "/signup", label: "Compare my pay" };
+  const link = "rounded-full px-3 py-2 text-[15px] font-medium !text-soft no-underline transition-colors duration-150 hover:bg-card-2 hover:!text-fg";
 
   return (
-    <>
-      <header className="sticky top-0 z-40 h-0">
-        <div className="mx-auto max-w-[1200px] px-3 pt-3 sm:px-6">
-          <div className="flex h-[58px] items-center justify-between gap-3 rounded-[20px] border border-white/10 bg-night/90 pl-4 pr-2 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.7)] backdrop-blur-xl backdrop-saturate-150 sm:pl-5">
-            <Link href="/" aria-label="FAIR HAUL home" className="no-underline">
-              <Logo onDark />
-            </Link>
-
-            <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className="rounded-full px-3.5 py-2 text-[15px] font-medium !text-white/70 no-underline transition-colors duration-150 hover:bg-white/[0.08] hover:!text-white"
-                >
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto grid h-[68px] max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
+        <div className="flex items-center">
+          <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
+            {left.map((l) => (
+              <Link key={l.href} href={l.href} className={link}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <details className="relative md:hidden">
+            <summary
+              className="-ml-2 flex h-11 w-11 list-none items-center justify-center rounded-xl text-fg hover:bg-card-2 [&::-webkit-details-marker]:hidden"
+              aria-label="Menu"
+            >
+              <MenuIcon size={22} />
+            </summary>
+            <nav aria-label="Main" className="card absolute left-0 top-[52px] flex w-60 flex-col p-2">
+              {[...left, account].map((l) => (
+                <Link key={l.href} href={l.href} className="rounded-xl px-3.5 py-3 text-[16px] font-medium !text-fg no-underline hover:bg-card-2">
                   {l.label}
                 </Link>
               ))}
-              <Link href={cta.href} className="btn-primary group ml-1.5 !min-h-[42px] !rounded-[14px] !px-4 !text-[15px]">
-                {cta.label}
-                <ArrowRightIcon size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
             </nav>
-
-            <div className="flex items-center gap-1.5 md:hidden">
-              <Link href={cta.href} className="btn-primary !min-h-[42px] !rounded-[14px] !px-4 !text-[15px]">
-                {cta.label}
-              </Link>
-              <details className="relative">
-                <summary
-                  className="flex h-[42px] w-[42px] list-none items-center justify-center rounded-[14px] text-white transition-colors hover:bg-white/[0.08] [&::-webkit-details-marker]:hidden"
-                  aria-label="Menu"
-                >
-                  <MenuIcon size={20} />
-                </summary>
-                <nav
-                  aria-label="Main"
-                  className="absolute right-0 top-[52px] flex w-60 flex-col rounded-[18px] border border-white/10 bg-night p-2 shadow-[0_24px_48px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl"
-                >
-                  {links.map((l) => (
-                    <Link key={l.href} href={l.href} className="rounded-xl px-3.5 py-3 text-[16px] font-medium !text-white/85 no-underline hover:bg-white/[0.08] hover:!text-white">
-                      {l.label}
-                    </Link>
-                  ))}
-                </nav>
-              </details>
-            </div>
-          </div>
+          </details>
         </div>
-      </header>
-      {overlay ? null : <div aria-hidden="true" className="h-[82px]" />}
-    </>
+
+        <Link href="/" aria-label="FAIR HAUL home" className="flex items-center justify-center rounded-xl no-underline">
+          <LogoMark size={38} />
+        </Link>
+
+        <div className="flex items-center justify-end gap-1.5">
+          <Link href={account.href} className={`${link} hidden md:inline-flex`}>
+            {account.label}
+          </Link>
+          <Link href={cta.href} className="btn-primary !min-h-[42px] !rounded-xl !px-4 !text-[15px]">
+            <span className="sm:hidden">{signedIn ? "Upload" : "Compare pay"}</span>
+            <span className="hidden sm:inline">{cta.label}</span>
+          </Link>
+        </div>
+      </div>
+    </header>
   );
 }

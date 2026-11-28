@@ -21,7 +21,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       </div>
       {unlock === "carrier" ? (
         <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-[14px] leading-normal text-fg">
-          <strong>Carrier pay is for verified drivers.</strong> Sign up free with your phone and CDL to see what any carrier really pays. It takes about a minute.
+          <strong>Carrier pay is for verified drivers.</strong> Sign up with your phone and CDL to see what any carrier really pays. It takes about a minute.
         </div>
       ) : null}
       <PhoneForm />

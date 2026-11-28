@@ -11,12 +11,12 @@
 @theme {
   --color-ink: #08101C;
   --color-night: #0D1726;
-  --color-page: #f4f6f9;
+  --color-page: #FAF9F6;
   --color-card: #ffffff;
-  --color-card-2: #ebf0f6;
-  --color-line: #e2e8ef;
-  --color-line-2: #c9d3de;
-  --color-muted: #556175;
+  --color-card-2: #F2F0EB;
+  --color-line: #E8E5DE;
+  --color-line-2: #D4CFC4;
+  --color-muted: #5A6170;
   --color-soft: #2f3a4b;
   --color-fg: #0F1B2D;
   --color-brand: #14233A;
@@ -350,6 +350,35 @@
     background:
       radial-gradient(ellipse 70% 55% at 50% -8%, rgb(159 180 204 / 0.13), transparent 62%),
       var(--color-night);
+  }
+  /* Closing CTA: a slow orange beam travels around a 1px border (adapted from 21st.dev CTA Section). */
+  .beam-card {
+    background: var(--color-line);
+  }
+  .beam-card::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: max(200%, 60rem);
+    aspect-ratio: 1;
+    background: conic-gradient(from 0deg, transparent 0deg 250deg, #ff7a1a 300deg, #ffb27a 330deg, transparent 360deg);
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: beam-spin 8s linear infinite;
+  }
+  @keyframes beam-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beam-card::before { animation: none; }
+  }
+  /* Orange gradient for big type on light backgrounds (deeper so it holds 3:1+ contrast). */
+  .text-gradient-light {
+    background: linear-gradient(100deg, #c2500a 0%, #e8620f 50%, #f07418 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .text-gradient {
     background: linear-gradient(100deg, #FFA25C 0%, #FF7A1A 55%, #FF9447 100%);

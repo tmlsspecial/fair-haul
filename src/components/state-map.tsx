@@ -172,7 +172,7 @@ export function StateMap(props: {
                   $8,888
                 </div>
                 <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
-                  <LockIcon size={15} color="#B5490A" /> Sign up free to see pay
+                  <LockIcon size={15} color="#B5490A" /> Sign up to see pay
                 </Link>
               </div>
               <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last 8 weeks</div>
@@ -235,7 +235,7 @@ export function StateMap(props: {
               </ol>
               <div className="absolute inset-0 flex items-center justify-center">
                 <Link href="/signup" className="btn-primary !min-h-11 !text-[15px]">
-                  Sign up free to see them
+                  Sign up to see them
                 </Link>
               </div>
             </div>

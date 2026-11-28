@@ -65,7 +65,7 @@ export function TruckLoader({ label }: { label: string }) {
  * "How it works" highway: a truck drives across as the section scrolls past, lighting the road behind it.
  * Purpose: explanation (progress through the steps), marketing page only. Scroll-scrubbed, so it never runs on its own.
  */
-export function HighwayScroll() {
+export function HighwayScroll({ light = false }: { light?: boolean } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   useGSAP(
     () => {
@@ -92,10 +92,10 @@ export function HighwayScroll() {
   return (
     <div ref={ref} className="relative h-[70px] w-full" aria-hidden="true">
       <div data-truck className="absolute bottom-[3px] left-0 w-[150px] sm:w-[190px]">
-        <TruckSvg className="h-auto w-full drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]" dark />
+        <TruckSvg className={`h-auto w-full ${light ? "drop-shadow-[0_10px_16px_rgb(8_16_28/0.18)]" : "drop-shadow-[0_10px_18px_rgb(0_0_0/0.5)]"}`} dark={!light} />
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-[6px] rounded-full bg-white/[0.06]">
-        <div className="road-dashes-static absolute inset-x-2 top-1/2 h-[2px] -translate-y-1/2 opacity-40" />
+      <div className={`absolute inset-x-0 bottom-0 h-[6px] rounded-full ${light ? "bg-line" : "bg-white/[0.06]"}`}>
+        <div className={`road-dashes-static absolute inset-x-2 top-1/2 h-[2px] -translate-y-1/2 ${light ? "opacity-70 invert" : "opacity-40"}`} />
         <div data-lit className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-gradient-to-r from-coral/0 via-coral/60 to-coral" style={{ transform: "scaleX(0)" }} />
       </div>
     </div>
