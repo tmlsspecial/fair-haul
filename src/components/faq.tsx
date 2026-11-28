@@ -32,7 +32,7 @@ export function Faq({ items }: { items: { q: string; a: React.ReactNode }[] }) {
                   aria-hidden="true"
                   animate={{ rotate: on ? 45 : 0 }}
                   transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.3, bounce: 0 }}
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[20px] leading-none ${on ? "border-coral bg-coral text-ink" : "border-line-2 text-muted"}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[20px] leading-none ${on ? "border-coral bg-coral text-on-accent" : "border-line-2 text-muted"}`}
                 >
                   +
                 </motion.span>

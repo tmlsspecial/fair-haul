@@ -30,7 +30,6 @@ export function RankingsHeader(props: {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <span className="eyebrow">Live rankings</span>
         <h2 className="section-title">{props.title}</h2>
         <p className="max-w-[640px] text-[16px] leading-relaxed text-muted">
           Median weekly take-home from verified statements over the last 8 weeks. Pick a state to narrow it down.
@@ -79,7 +78,7 @@ function Table({ children, showState = true }: { children: React.ReactNode; show
           <thead>
             <tr className="border-b border-line bg-card-2/60 text-left">
               {HEAD.filter((h) => showState || h !== "State").map((h) => (
-                <th key={h} scope="col" className="px-5 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
+                <th key={h} scope="col" className="px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
                   {h}
                 </th>
               ))}
@@ -111,16 +110,16 @@ export function RankingsTable({ rows, showState = true, limit, showPay = true }:
           </td>
           <td className="px-5 py-4">
             <Link href={`/carriers/${r.carrier.dot}`} className="flex items-center gap-3 font-semibold text-fg no-underline group-hover:text-action">
-              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-[13px] font-bold uppercase text-white">
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand font-display text-[13px] font-bold uppercase text-inv">
                 {initials(r.carrier.legalName)}
               </span>
               <span className="min-w-0">
                 <span className="block truncate">{r.carrier.legalName}</span>
-                <span className="block font-mono text-[11px] font-normal tracking-wide text-muted">USDOT {r.carrier.dot}</span>
+                <span className="block text-[11px] font-normal tracking-wide text-muted">USDOT {r.carrier.dot}</span>
               </span>
             </Link>
           </td>
-          {showState ? <td className="px-5 py-4 font-mono text-[13px] text-soft">{r.carrier.state ?? "—"}</td> : null}
+          {showState ? <td className="px-5 py-4 text-[13px] text-soft">{r.carrier.state ?? "—"}</td> : null}
           <td className="px-5 py-4">
             {showPay ? (
               <span className="num inline-flex items-center rounded-full bg-good-soft px-3 py-1 text-[16px] font-bold text-good">
@@ -128,7 +127,7 @@ export function RankingsTable({ rows, showState = true, limit, showPay = true }:
               </span>
             ) : (
               <Link href="/upload" className="inline-flex items-center gap-1.5 rounded-full border border-action/25 bg-action-soft px-3 py-1 text-[13px] font-semibold text-action no-underline">
-                <LockIcon size={13} color="#B5490A" /> Upload to see
+                <LockIcon size={13} /> Upload to see
               </Link>
             )}
           </td>
@@ -179,9 +178,9 @@ export function LockedRankings({ rows = 5 }: { rows?: number }) {
         </Table>
       </div>
       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-page/0 via-page/40 to-page/0 p-4">
-        <div className="card flex max-w-[440px] flex-col items-center gap-3.5 px-8 py-7 text-center !shadow-[0_30px_60px_-24px_rgb(35_39_46/0.45)]">
+        <div className="card flex max-w-[440px] flex-col items-center gap-3.5 px-8 py-7 text-center !shadow-[0_30px_60px_-24px_var(--shadow)]">
           <div className="flex h-12 w-12 animate-pulse-ring items-center justify-center rounded-full bg-action-soft">
-            <LockIcon color="#B5490A" size={22} />
+            <LockIcon size={22} />
           </div>
           <h3 className="font-display text-[26px] font-bold leading-tight text-brand">Who really pays the most?</h3>
           <p className="text-[15px] leading-normal text-muted">Drivers already know. The rankings are for verified drivers, so sign up with your phone and CDL. It takes about a minute.</p>
@@ -189,7 +188,7 @@ export function LockedRankings({ rows = 5 }: { rows?: number }) {
             Unlock the rankings
           </Link>
           <div className="flex items-center gap-1.5 text-[13px] text-muted">
-            <CheckIcon color="#15803D" size={14} /> Your name is never shown to anyone
+            <CheckIcon size={14} /> Your name is never shown to anyone
           </div>
         </div>
       </div>

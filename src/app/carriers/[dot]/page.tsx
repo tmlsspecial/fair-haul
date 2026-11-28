@@ -64,7 +64,7 @@ export default async function CarrierPage({ params }: Props) {
           <div className="flex flex-col gap-2.5">
             <span className="eyebrow">Carrier profile</span>
             <h1 className="font-display text-[clamp(44px,7vw,72px)] font-extrabold leading-[0.98] tracking-[-0.005em] text-brand">{carrier.legalName}</h1>
-            <div className="font-mono text-[13px] tracking-wide text-muted">
+            <div className="text-[13px] tracking-wide text-muted">
               USDOT {carrier.dot}
               {carrier.city || stateName ? ` · ${[carrier.city, stateName].filter(Boolean).join(", ")}` : ""}
               {carrier.authorityActive === true ? " · Authority active" : carrier.authorityActive === false ? " · Authority not active" : ""}
@@ -79,9 +79,9 @@ export default async function CarrierPage({ params }: Props) {
           </div>
           {signedIn && ranked ? (
             <div className="flex flex-wrap gap-3">
-              <div className="relative isolate flex flex-col gap-1 overflow-hidden rounded-[22px] bg-night px-6 py-5 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
+              <div className="relative isolate flex flex-col gap-1 overflow-hidden rounded-[22px] bg-fg px-6 py-5 text-inv shadow-[0_24px_48px_-24px_var(--shadow)]">
                 <div className="num text-[48px] font-extrabold leading-none">#{p.nationalRank}</div>
-                <div className="text-sm text-white/70">of {p.nationalTotal} nationwide · {equipmentText(p.equipment)}</div>
+                <div className="text-sm text-inv/70">of {p.nationalTotal} nationwide · {equipmentText(p.equipment)}</div>
               </div>
               {p.stateRank ? (
                 <div className="card flex flex-col gap-1 px-6 py-5">
@@ -98,7 +98,7 @@ export default async function CarrierPage({ params }: Props) {
         {!signedIn ? (
           <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
             <div className="flex h-12 w-12 animate-pulse-ring items-center justify-center rounded-full bg-action-soft">
-              <LockIcon color="#B5490A" size={22} />
+              <LockIcon size={22} />
             </div>
             <h2 className="font-display text-2xl font-bold text-brand">See what {carrier.legalName} really pays</h2>
             <p className="max-w-[480px] text-[15px] leading-normal text-muted">
@@ -109,7 +109,7 @@ export default async function CarrierPage({ params }: Props) {
               Unlock this carrier
             </Link>
             <div className="flex items-center gap-1.5 text-[13px] text-muted">
-              <CheckIcon color="#15803D" size={14} /> Your name is never shown to anyone
+              <CheckIcon size={14} /> Your name is never shown to anyone
             </div>
           </div>
         ) : !ranked ? (
@@ -128,10 +128,10 @@ export default async function CarrierPage({ params }: Props) {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {stats.map(([label, value, unit, sub]) => (
                 <div key={label} className="card card-hover flex flex-col gap-2 p-5">
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted">{label}</div>
+                  <div className="text-[10.5px] uppercase tracking-[0.12em] text-muted">{label}</div>
                   {value == null ? (
                     <Link href="/upload" className="flex items-center gap-1.5 py-1.5 text-[15px] font-semibold text-action">
-                      <LockIcon size={16} color="#B5490A" /> Upload to see
+                      <LockIcon size={16} /> Upload to see
                     </Link>
                   ) : (
                     <div className="num text-[32px] font-bold leading-tight text-brand">
@@ -151,7 +151,7 @@ export default async function CarrierPage({ params }: Props) {
                 <div className={`overflow-x-auto ${unlocked ? "" : "pointer-events-none select-none blur-[6px]"}`} aria-hidden={!unlocked}>
                   <table className="w-full min-w-[480px] border-collapse text-[15px]">
                     <thead>
-                      <tr className="text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                      <tr className="text-left text-[11px] uppercase tracking-[0.1em] text-muted">
                         <th scope="col" className="py-2.5 font-semibold">Pay type</th>
                         <th scope="col" className="py-2.5 font-semibold">Middle 50% take-home</th>
                         <th scope="col" className="py-2.5 font-semibold">Median</th>
@@ -183,7 +183,7 @@ export default async function CarrierPage({ params }: Props) {
                 </div>
                 {!unlocked ? (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-card/80 text-center backdrop-blur-[2px]">
-                    <LockIcon color="#B5490A" size={24} />
+                    <LockIcon size={24} />
                     <div className="max-w-[340px] text-[15px] font-semibold">Upload one settlement to unlock pay ranges for every carrier.</div>
                     <Link href={uploadHref} className="btn-primary !min-h-11">
                       Unlock with an upload
@@ -197,9 +197,9 @@ export default async function CarrierPage({ params }: Props) {
               </section>
 
               <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
-                <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-[22px] bg-night p-7 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
+                <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-[22px] bg-fg p-7 text-inv shadow-[0_24px_48px_-24px_var(--shadow)]">
                   <h2 className="font-display text-[22px] font-bold tracking-tight">Drive for {carrier.legalName}?</h2>
-                  <p className="text-[15px] leading-normal text-white/65">Upload a settlement to see your own comparison and add your voice to their rating.</p>
+                  <p className="text-[15px] leading-normal text-inv/65">Upload a settlement to see your own comparison and add your voice to their rating.</p>
                   <Link href={uploadHref} className="btn-primary !min-h-12">
                     Upload settlement
                   </Link>

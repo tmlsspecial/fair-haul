@@ -127,7 +127,7 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       ) : null}
 
       <label className="flex items-start gap-3 text-[13px] leading-relaxed text-muted">
-        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[#B5490A]" required />
+        <input type="checkbox" name="consent" className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" required />
         <span>
           I agree to the <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>. FAIR HAUL reads only the printed
           text on my CDL (name, class, expiration and state). My face is never scanned or analyzed, and the photo is deleted right after the check.
@@ -153,7 +153,7 @@ export function EquipmentForm({ options, current, next }: { options: { value: st
         {options.map((o) => (
           <label key={o.value} className="cursor-pointer">
             <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="peer sr-only" />
-            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_rgb(14_16_20/0.04)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:shadow-[0_8px_20px_-12px_rgb(242_124_115/0.9)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_var(--shadow)] active:scale-[0.98] [transition:color_200ms,background-color_200ms,border-color_200ms,box-shadow_200ms,transform_160ms_cubic-bezier(0.23,1,0.32,1)] hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft  peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
               <span className="flex flex-col">
                 <span className="text-base font-semibold">{o.label}</span>
                 <span className="text-[13px] text-muted">{o.hint}</span>

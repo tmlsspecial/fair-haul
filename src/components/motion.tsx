@@ -58,7 +58,7 @@ const SPOT = 320;
 export function SpotlightCard({
   children,
   className = "",
-  color = "#FF7A1A",
+  color = "var(--accent)",
   dark = false,
 }: {
   children: ReactNode;
@@ -95,7 +95,7 @@ export function SpotlightCard({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={`group/spot relative isolate flex flex-col overflow-hidden rounded-[22px] border ${
-        dark ? "border-white/10 bg-white/[0.03] text-white" : "border-line bg-card"
+        dark ? "border-inv/10 bg-inv/[0.03] text-inv" : "border-line bg-card"
       } ${className}`}
     >
       {canHover ? (

@@ -38,14 +38,14 @@ export function Segmented({
             onClick={() => onChange(o.value)}
             className={`relative min-h-9 whitespace-nowrap rounded-full px-4 font-semibold transition-colors duration-150 ${
               size === "sm" ? "text-[12px] tracking-[0.04em]" : "text-[13px]"
-            } ${on ? (dark ? "text-white" : "text-fg") : "text-muted hover:text-fg"}`}
+            } ${on ? (dark ? "text-inv" : "text-fg") : "text-muted hover:text-fg"}`}
           >
             {on ? (
               <motion.span
                 layoutId={`seg-${id}`}
                 aria-hidden="true"
                 className={`absolute inset-0 rounded-full ${
-                  dark ? "bg-brand shadow-[0_6px_14px_-6px_rgb(14_16_20/0.7)]" : "bg-card shadow-[0_1px_3px_rgb(14_16_20/0.12)]"
+                  dark ? "bg-brand shadow-[0_6px_14px_-6px_var(--shadow)]" : "bg-card shadow-[0_1px_3px_var(--shadow)]"
                 }`}
                 transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.3, bounce: 0.05 }}
               />

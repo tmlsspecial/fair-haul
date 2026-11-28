@@ -18,8 +18,8 @@ type StateStats = {
   top: { rank: number; name: string; dot: string; medianCents: number | null }[] | null;
 };
 
-const RAMP = ["#D5E1EC", "#AFC4D8", "#86A3BF", "#5F7F9F", "#3B5571"]; // mist blue, light → deep = lower → higher pay
-const NO_DATA = "#E9EDF2";
+const RAMP = [18, 32, 48, 64, 82].map((p) => `color-mix(in oklab, var(--ink) ${p}%, var(--bg))`); // light → deep = lower → higher pay // mist blue, light → deep = lower → higher pay
+const NO_DATA = "color-mix(in oklab, var(--ink) 7%, var(--bg))";
 const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleString("en-US");
 
 export function StateMap(props: {
@@ -92,8 +92,7 @@ export function StateMap(props: {
               <path
                 key={shape.code}
                 d={shape.d}
-                fill={colorFor(shape.code)}
-                stroke={isSel ? "#FF7A1A" : "#FFFFFF"}
+                style={{ fill: colorFor(shape.code), stroke: isSel ? "var(--accent)" : "var(--card)" }}
                 strokeWidth={isSel ? 2.5 : 0.8}
                 className="cursor-pointer outline-none transition-[fill,filter] duration-300 hover:brightness-[0.92] focus-visible:brightness-90"
                 role="button"
@@ -116,7 +115,7 @@ export function StateMap(props: {
           {shapes
             .filter((x) => x.code === selected)
             .map((x) => (
-              <path key="sel" d={x.d} fill="none" stroke="#FF7A1A" strokeWidth={3} pointerEvents="none" style={{ filter: "drop-shadow(0 4px 10px rgb(255 122 26 / 0.55))" }} />
+              <path key="sel" d={x.d} fill="none" strokeWidth={3} pointerEvents="none" style={{ stroke: "var(--accent)" }} />
             ))}
         </svg>
 
@@ -137,9 +136,9 @@ export function StateMap(props: {
         </div>
       </div>
 
-      <aside className="card flex min-w-0 flex-[1_1_300px] flex-col gap-5 self-start p-6 !shadow-[0_24px_50px_-28px_rgb(35_39_46/0.45)]" aria-live="polite">
+      <aside className="card flex min-w-0 flex-[1_1_300px] flex-col gap-5 self-start p-6 !shadow-[0_24px_50px_-28px_var(--shadow)]" aria-live="polite">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="map-state" className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+          <label htmlFor="map-state" className="text-[11px] uppercase tracking-[0.14em] text-muted">
             State
           </label>
           <select id="map-state" className="select-pill w-full !rounded-2xl" value={selected} onChange={(e) => setSelected(e.target.value)}>
@@ -172,7 +171,7 @@ export function StateMap(props: {
                   $8,888
                 </div>
                 <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
-                  <LockIcon size={15} color="#B5490A" /> Sign up to see pay
+                  <LockIcon size={15} /> Sign up to see pay
                 </Link>
               </div>
               <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last 8 weeks</div>

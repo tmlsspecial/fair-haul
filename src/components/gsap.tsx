@@ -27,8 +27,7 @@ export function HeroIntro({ children, className }: { children: ReactNode; classN
         document.fonts.ready.then(() => {
           split = SplitText.create(h1, { type: "words", mask: "words", wordsClass: "hero-word" });
           split.words.forEach((w) => {
-            const g = w.closest(".text-gradient, .text-gradient-light");
-            if (g) w.classList.add(g.classList.contains("text-gradient-light") ? "text-gradient-light" : "text-gradient");
+            if (w.closest(".accent-word")) w.classList.add("accent-word");
           });
           gsap.set(h1, { autoAlpha: 1 });
           const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
@@ -117,8 +116,8 @@ export function SuccessCheck() {
     { scope: ref },
   );
   return (
-    <div ref={ref} className="flex h-28 w-28 items-center justify-center rounded-full bg-good-soft" data-ring>
-      <div data-disc className="flex h-20 w-20 items-center justify-center rounded-full bg-good text-white shadow-[0_12px_28px_-10px_rgb(21_128_61/0.7)]">
+    <div ref={ref} className="flex h-28 w-28 items-center justify-center rounded-full bg-action-soft" data-ring>
+      <div data-disc className="flex h-20 w-20 items-center justify-center rounded-full bg-coral text-on-accent ">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12l5 5 9-10" />
         </svg>

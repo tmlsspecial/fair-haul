@@ -44,10 +44,10 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </div>
       ) : null}
 
-      <div className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-night p-6 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
-        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">You took home this week</div>
+      <div className="relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-fg p-6 text-inv shadow-[0_24px_48px_-24px_var(--shadow)]">
+        <div className="text-[11px] uppercase tracking-[0.14em] text-inv/55">You took home this week</div>
         <div className="num text-[54px] font-extrabold leading-none"><CountUp value={formatUsd(net)} /></div>
-        {cpm ? <div className="text-sm text-white/65">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
+        {cpm ? <div className="text-sm text-inv/65">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
       </div>
 
       <section className="card flex flex-col gap-3 p-5">
