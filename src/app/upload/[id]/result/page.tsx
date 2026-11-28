@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RankBadge } from "@/components/rank-badge";
 import { notFound, redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { RangeBar } from "@/components/range-bar";
@@ -36,20 +37,21 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   return (
     <StepShell>
       {inReview ? (
-        <div className="rounded-xl border border-action/30 bg-action-soft px-4 py-3 text-sm">
+        <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm">
           This statement gets a quick manual check before it counts in the rankings. Your comparison below is ready now.
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-1">
-        <div className="text-sm text-muted">You took home this week</div>
-        <div className="font-display text-5xl font-bold leading-none">{formatUsd(net)}</div>
-        {cpm ? <div className="text-sm text-muted">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
+      <div className="grain relative isolate flex flex-col gap-1.5 overflow-hidden rounded-[24px] bg-night p-6 text-white shadow-[0_24px_48px_-24px_rgb(14_16_20/0.7)]">
+        <div aria-hidden="true" className="absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-coral/35 blur-3xl" />
+        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">You took home this week</div>
+        <div className="num text-[54px] font-extrabold leading-none">{formatUsd(net)}</div>
+        {cpm ? <div className="text-sm text-white/65">{(cpm * 100).toFixed(1)}¢ per mile after deductions</div> : null}
       </div>
 
-      <section className="card flex flex-col gap-2.5 p-4">
+      <section className="card flex flex-col gap-3 p-5">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[15px] font-semibold">Drivers like you</h2>
+          <h2 className="font-display text-[17px] font-bold text-brand">Drivers like you</h2>
           <div className="text-[13px] text-muted">{cmp ? scopeLabel : "Not enough drivers yet"}</div>
         </div>
         {cmp ? (
@@ -73,12 +75,12 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       </section>
 
       {carrier ? (
-        <section className="card flex flex-col gap-3 p-4">
+        <section className="card flex flex-col gap-3 p-5">
           <div className="flex items-baseline justify-between gap-3">
             <Link href={`/carriers/${carrier.dot}`} className="text-[15px] font-semibold text-fg">
               {carrier.legalName}
             </Link>
-            {profile?.nationalRank ? <div className="font-display text-2xl font-bold">#{profile.nationalRank}</div> : null}
+            {profile?.nationalRank ? <RankBadge rank={profile.nationalRank} /> : null}
           </div>
           {profile?.nationalRank && profile.categoryRanks ? (
             <>
@@ -89,8 +91,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
                   [profile.categoryRanks.home_time, "Home time"],
                   [profile.categoryRanks.take_home, "Take-home"],
                 ].map(([rank, label]) => (
-                  <div key={label} className="flex flex-col gap-0.5 rounded-[10px] bg-card-2 p-2.5">
-                    <div className="text-lg font-bold">#{rank}</div>
+                  <div key={label} className="flex flex-col gap-0.5 rounded-2xl bg-card-2 p-3">
+                    <div className="num text-xl font-bold text-brand">#{rank}</div>
                     <div className="text-xs text-muted">{label}</div>
                   </div>
                 ))}

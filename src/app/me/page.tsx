@@ -26,7 +26,7 @@ export default async function MePage() {
   return (
     <StepShell step={driver.legalName ?? undefined}>
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold">My pay</h1>
+        <h1 className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-brand">My pay</h1>
         <p className="text-[15px] text-muted">
           Only you can see this page. You run: <strong className="text-fg">{EQUIPMENT[driver.equipment as keyof typeof EQUIPMENT] ?? "not set"}</strong> ·{" "}
           <Link href="/signup/equipment">Change</Link>
@@ -36,11 +36,11 @@ export default async function MePage() {
       <div className="grid grid-cols-2 gap-2.5">
         <div className="card p-4">
           <div className="text-[13px] text-muted">Weeks uploaded</div>
-          <div className="font-display text-3xl font-bold">{rows.filter((r) => r.st.status !== "pending_confirm").length}</div>
+          <div className="num text-[32px] font-bold text-brand">{rows.filter((r) => r.st.status !== "pending_confirm").length}</div>
         </div>
         <div className="card p-4">
           <div className="text-[13px] text-muted">Take-home counted</div>
-          <div className="font-display text-3xl font-bold">{formatUsd(total)}</div>
+          <div className="num text-[32px] font-bold text-brand">{formatUsd(total)}</div>
         </div>
       </div>
 

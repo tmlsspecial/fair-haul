@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 // Fonts are bundled with the app (no request to Google at runtime).
 import "@fontsource-variable/inter";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/geist-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {

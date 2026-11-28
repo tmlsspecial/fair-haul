@@ -15,7 +15,7 @@ export default async function SignupPage() {
     <StepShell step="Verify · 1 of 3">
       <Progress total={3} done={1} />
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-3xl font-bold leading-tight">See what drivers really take home</h1>
+        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">See what drivers really take home</h1>
         <p className="text-[15px] leading-normal text-muted">Sign up or log in with your phone. One account per driver keeps the rankings honest.</p>
       </div>
       <PhoneForm />

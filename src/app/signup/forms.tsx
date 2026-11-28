@@ -32,7 +32,7 @@ export function CodeForm({ devCode }: { devCode?: string }) {
   return (
     <div className="flex flex-1 flex-col gap-5">
       {devCode ? (
-        <div className="rounded-xl border border-action/30 bg-action-soft px-4 py-3 text-sm">
+        <div className="rounded-2xl border border-action/25 bg-action-soft px-4 py-3 text-sm">
           Dev mode — no text was sent. Your code is <strong className="font-display text-lg tracking-widest">{devCode}</strong>
         </div>
       ) : null}
@@ -151,7 +151,7 @@ export function EquipmentForm({ options, current, next }: { options: { value: st
         {options.map((o) => (
           <label key={o.value} className="cursor-pointer">
             <input type="radio" name="equipment" value={o.value} defaultChecked={current === o.value} required className="peer sr-only" />
-            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-xl border border-line-2 bg-card px-4 py-3 peer-checked:border-2 peer-checked:border-action peer-checked:bg-action-soft peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
+            <span className="flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-line-2 bg-card px-4 py-3 shadow-[0_1px_2px_rgb(14_16_20/0.04)] transition-all duration-200 hover:border-muted peer-checked:border-2 peer-checked:border-coral peer-checked:bg-action-soft peer-checked:shadow-[0_8px_20px_-12px_rgb(242_124_115/0.9)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-action">
               <span className="flex flex-col">
                 <span className="text-base font-semibold">{o.label}</span>
                 <span className="text-[13px] text-muted">{o.hint}</span>

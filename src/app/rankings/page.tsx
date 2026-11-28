@@ -21,7 +21,9 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 pb-20 pt-12">
+      <main className="relative isolate">
+        <div aria-hidden="true" className="bg-dots absolute inset-x-0 top-0 -z-10 h-[360px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pb-24 pt-14">
         <RankingsHeader
           title={rankingTitle(state, equipment)}
           state={state}
@@ -32,10 +34,11 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
           locked={!signedIn}
         />
         {rankings ? <RankingsTable rows={rankings.rows} showState={!state} showPay={hasUploaded} /> : <LockedRankings rows={8} />}
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="max-w-[860px] text-[13px] leading-relaxed text-muted">
           Take-home is net pay after every deduction, rounded to the nearest $5. Each driver counts once, using their own median week. Overall rank
           blends take-home (60%), pay as promised (20%) and home time honored (20%). Advertising never changes a rank.
         </p>
+        </div>
       </main>
       <SiteFooter />
     </>

@@ -35,7 +35,7 @@ export default async function DonePage() {
             <CheckIcon size={40} />
           </div>
         </div>
-        <h1 className="font-display text-3xl font-bold leading-tight">{review ? "Almost there" : "You're a verified driver"}</h1>
+        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">{review ? "Almost there" : "You're a verified driver"}</h1>
         <p className="max-w-[300px] text-[15px] leading-normal text-muted">
           {review
             ? "We need a quick manual check on your CDL. You can upload now, and your statements will count once it's done."

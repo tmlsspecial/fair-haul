@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { StateShape } from "@/lib/us-map";
 import { LockIcon } from "./icons";
+import { RankBadge } from "./rank-badge";
 
 type StateStats = {
   drivers: number;
@@ -14,8 +15,8 @@ type StateStats = {
   top: { rank: number; name: string; dot: string; medianCents: number | null }[] | null;
 };
 
-const RAMP = ["#D7E2EC", "#B5C8DA", "#8FA9C3", "#6787A8", "#44617F"]; // mist blue, light → deep = lower → higher pay
-const NO_DATA = "#EDF0F3";
+const RAMP = ["#D5E1EC", "#AFC4D8", "#86A3BF", "#5F7F9F", "#3B5571"]; // mist blue, light → deep = lower → higher pay
+const NO_DATA = "#E9EDF2";
 const usd = (cents: number) => "$" + (Math.round(cents / 100 / 5) * 5).toLocaleString("en-US");
 
 export function StateMap(props: {
@@ -46,15 +47,30 @@ export function StateMap(props: {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Equipment">
-        {props.equipmentOptions.map((o) => (
-          <button key={o.value} type="button" className="chip" aria-current={o.value === equipment} aria-pressed={o.value === equipment} onClick={() => setEquipment(o.value)}>
-            {o.label}
-          </button>
-        ))}
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="group" aria-label="Equipment">
+        <div className="inline-flex gap-1 rounded-full border border-line bg-card-2/70 p-1">
+          {props.equipmentOptions.map((o) => {
+            const on = o.value === equipment;
+            return (
+              <button
+                key={o.value}
+                type="button"
+                aria-current={on}
+                aria-pressed={on}
+                onClick={() => setEquipment(o.value)}
+                className={`min-h-9 whitespace-nowrap rounded-full px-4 text-[12px] font-semibold tracking-[0.04em] transition-all duration-200 ${
+                  on ? "bg-brand text-white shadow-[0_6px_14px_-6px_rgb(14_16_20/0.7)]" : "text-muted hover:text-fg"
+                }`}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     <div className="flex flex-wrap gap-6">
-      <div className="min-w-0 flex-[999_1_560px]">
+      <div className="card relative isolate min-w-0 flex-[999_1_560px] overflow-hidden p-4 sm:p-6">
+        <div aria-hidden="true" className="bg-dots absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <svg viewBox={props.viewBox} className="h-auto w-full" role="group" aria-label="Map of typical driver pay by state. Select a state for details.">
           {shapes.map((shape) => {
             const st = stats[shape.code];
@@ -67,9 +83,9 @@ export function StateMap(props: {
                 key={shape.code}
                 d={shape.d}
                 fill={colorFor(shape.code)}
-                stroke={isSel ? "#B8443E" : "#FFFFFF"}
+                stroke={isSel ? "#F27C73" : "#FFFFFF"}
                 strokeWidth={isSel ? 2.5 : 0.8}
-                className="cursor-pointer outline-none transition-[fill] hover:brightness-95 focus-visible:brightness-90"
+                className="cursor-pointer outline-none transition-[fill,filter] duration-300 hover:brightness-[0.92] focus-visible:brightness-90"
                 role="button"
                 tabIndex={0}
                 aria-label={label}
@@ -90,33 +106,33 @@ export function StateMap(props: {
           {shapes
             .filter((x) => x.code === selected)
             .map((x) => (
-              <path key="sel" d={x.d} fill="none" stroke="#B8443E" strokeWidth={2.5} pointerEvents="none" />
+              <path key="sel" d={x.d} fill="none" stroke="#F27C73" strokeWidth={3} pointerEvents="none" style={{ filter: "drop-shadow(0 4px 10px rgb(242 124 115 / 0.55))" }} />
             ))}
         </svg>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-muted">
           <div className="flex items-center gap-2">
             <span>Lower pay</span>
-            <span className="flex overflow-hidden rounded">
+            <span className="flex overflow-hidden rounded-full">
               {RAMP.map((c) => (
-                <span key={c} className="h-3 w-7" style={{ background: c }} />
+                <span key={c} className="h-2 w-8" style={{ background: c }} />
               ))}
             </span>
             <span>Higher pay</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-3 w-5 rounded border border-line-2" style={{ background: NO_DATA }} />
+            <span className="h-2.5 w-5 rounded-full border border-line-2" style={{ background: NO_DATA }} />
             Not enough data yet
           </div>
         </div>
       </div>
 
-      <aside className="card flex min-w-0 flex-[1_1_300px] flex-col gap-4 self-start p-6" aria-live="polite">
+      <aside className="card flex min-w-0 flex-[1_1_300px] flex-col gap-5 self-start p-6 !shadow-[0_24px_50px_-28px_rgb(35_39_46/0.45)]" aria-live="polite">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="map-state" className="text-[13px] font-semibold text-muted">
+          <label htmlFor="map-state" className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             State
           </label>
-          <select id="map-state" className="field" value={selected} onChange={(e) => setSelected(e.target.value)}>
+          <select id="map-state" className="select-pill w-full !rounded-2xl" value={selected} onChange={(e) => setSelected(e.target.value)}>
             {Object.entries(names)
               .sort((a, b) => a[1].localeCompare(b[1]))
               .map(([code, n]) => (
@@ -128,12 +144,12 @@ export function StateMap(props: {
         </div>
 
         <div className="flex flex-col gap-1">
-          <h3 className="font-display text-2xl font-bold text-brand">{name}</h3>
+          <h3 className="font-display text-[28px] font-bold tracking-tight text-brand">{name}</h3>
           {s?.published && s.medianCents == null ? (
             <>
               <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <div aria-hidden="true" className="select-none font-display text-4xl font-bold text-good blur-[7px]">
+                <div aria-hidden="true" className="num select-none text-[44px] font-bold text-good blur-[8px]">
                   $8,888
                 </div>
                 <Link href="/signup" className="inline-flex items-center gap-1.5 text-[14px] font-semibold">
@@ -145,7 +161,7 @@ export function StateMap(props: {
           ) : s?.medianCents != null ? (
             <>
               <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
-              <div className="font-display text-4xl font-bold text-good">{usd(s.medianCents)}</div>
+              <div className="num text-[44px] font-bold leading-tight text-good">{usd(s.medianCents)}</div>
               <div className="text-[13px] text-muted">
                 Median of {s.drivers} verified drivers, after every deduction · last 8 weeks
               </div>
@@ -170,11 +186,11 @@ export function StateMap(props: {
                 <li key={t.dot} className="border-b border-line last:border-0">
                   <Link href={`/carriers/${t.dot}`} className="flex items-center justify-between gap-3 py-2.5 text-fg no-underline hover:text-action">
                     <span className="flex items-center gap-3">
-                      <span className="font-display font-bold text-brand">#{t.rank}</span>
+                      <RankBadge rank={t.rank} size="sm" />
                       <span className="text-[15px] font-semibold">{t.name}</span>
                     </span>
                     {t.medianCents != null ? (
-                      <span className="text-sm font-bold text-good">{usd(t.medianCents)}</span>
+                      <span className="num rounded-full bg-good-soft px-2.5 py-0.5 text-sm font-bold text-good">{usd(t.medianCents)}</span>
                     ) : null}
                   </Link>
                 </li>
@@ -191,7 +207,7 @@ export function StateMap(props: {
                   {Array.from({ length: 3 }, (_, i) => (
                   <li key={i} className="flex items-center justify-between border-b border-line py-3 last:border-0">
                     <span className="flex items-center gap-3">
-                      <span className="font-display font-bold text-brand">#{i + 1}</span>
+                      <RankBadge rank={i + 1} size="sm" />
                       <span className="inline-block h-3 w-32 rounded-full bg-soft/40" />
                     </span>
                     <span className="inline-block h-3 w-12 rounded-full bg-good/40" />

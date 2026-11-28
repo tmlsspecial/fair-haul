@@ -27,7 +27,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
     <StepShell step={changing ? "Your equipment" : "Verify · 3 of 3"}>
       {changing ? null : <Progress total={3} done={3} />}
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-display text-3xl font-bold leading-tight text-brand">What do you run?</h1>
+        <h1 className="font-display text-[32px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand">What do you run?</h1>
         <p className="text-[15px] leading-normal text-muted">
           We compare your pay with drivers who run the same equipment. You can change this anytime.
         </p>
