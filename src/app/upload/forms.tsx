@@ -1,5 +1,7 @@
 "use client";
 
+import { TruckLoader } from "@/components/truck";
+
 import { useActionState, useRef, useState } from "react";
 import { uploadStatement, confirmStatement, rateStatement, type FormState } from "./actions";
 import { ErrorBox } from "@/components/site";
@@ -64,7 +66,7 @@ export function UploadForm() {
       <ErrorBox message={state.error} />
       <div className="flex-1" />
       <button className="btn-primary w-full" disabled={pending}>
-        {pending ? "Reading your statement…" : "Upload and read it"}
+        {pending ? <TruckLoader label="Reading your statement…" /> : "Upload and read it"}
       </button>
     </form>
   );

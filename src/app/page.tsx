@@ -6,6 +6,7 @@ import { ArrowRightIcon, CheckIcon, EyeOffIcon, FileCheckIcon, ScaleIcon, Search
 import { Reveal, SpotlightCard, StaggerGrid } from "@/components/motion";
 import { HeroIntro } from "@/components/gsap";
 import { SettlementDemo } from "@/components/settlement-demo";
+import { HighwayScroll } from "@/components/truck";
 import { PaySnapshotSection } from "@/components/pay-snapshot";
 import { StateMap } from "@/components/state-map";
 import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
@@ -179,6 +180,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               <span className="eyebrow !text-coral">How it works</span>
               <h2 className="section-title !text-white">Real data, verified three ways</h2>
             </Reveal>
+            <HighwayScroll />
             <StaggerGrid className="grid auto-rows-[minmax(190px,auto)] gap-4 md:grid-cols-3">
               {[
                 { icon: <ShieldCheckIcon size={20} />, title: "Verified driver", body: "Phone code and a CDL photo, once. One account per driver, and the photo is deleted after the check.", span: "md:col-span-2" },

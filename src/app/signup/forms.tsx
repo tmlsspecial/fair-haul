@@ -1,5 +1,7 @@
 "use client";
 
+import { TruckLoader } from "@/components/truck";
+
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { startPhone, verifyPhone, resendCode, submitCdl, setEquipment, type FormState } from "./actions";
@@ -135,7 +137,7 @@ export function CdlForm({ devMode }: { devMode: boolean }) {
       <ErrorBox message={state.error} />
       <div className="flex-1" />
       <button className="btn-primary w-full" disabled={pending}>
-        {pending ? "Checking your CDL…" : "Verify my CDL"}
+        {pending ? <TruckLoader label="Checking your CDL…" /> : "Verify my CDL"}
       </button>
     </form>
   );
