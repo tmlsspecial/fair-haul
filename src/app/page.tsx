@@ -34,7 +34,7 @@ export default async function Home() {
   const faq = [
     {
       q: "Will my carrier find out I uploaded?",
-      a: <>No. Your name, your phone number and which statements are yours are never shown to anyone. Carriers only see totals and ranges from {RULES.minDrivers} or more drivers.</>,
+      a: <>Your name, your phone number and which statements are yours are never shown to anyone. Carriers see only rounded figures for their drivers together, and nothing until at least {RULES.minDrivers} drivers have uploaded.</>,
     },
     {
       q: "Why do you need a photo of my CDL?",
@@ -101,7 +101,7 @@ export default async function Home() {
           <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-10 px-6 py-24 md:py-28">
             <div className="flex max-w-[720px] flex-col items-center gap-4 text-center">
               <h2 className="section-title">Ranked by what drivers took home.</h2>
-              <p className="text-[18px] leading-relaxed text-muted">Every number on the board comes off a verified settlement from the last 8 weeks.</p>
+              <p className="text-[18px] leading-relaxed text-muted">Every number on the board comes off a verified settlement from the last {RULES.windowWeeks} weeks.</p>
             </div>
             <ExitSign rows={rankings?.rows ?? null} locked={!signedIn} showPay={hasUploaded} equipmentLabel={runLabel} anyRanked={anyRanked} />
             <div className="flex w-full max-w-[820px] flex-wrap gap-6">

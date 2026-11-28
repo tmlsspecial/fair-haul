@@ -20,7 +20,7 @@ FAIR HAUL is a "Glassdoor for trucking pay." Drivers upload their weekly settlem
 
 ## Positioning
 
-Rankings come only from real settlement statements by verified drivers, never from self-reported salaries or job ads. Every driver counts once, carriers need 8+ statements from 4+ drivers to rank, and ads never change rank.
+Rankings come only from real settlement statements by verified drivers, never from self-reported salaries or job ads. Every driver counts once, carriers need 8+ statements from 2+ drivers in the last 4 weeks to rank, and ads never change rank.
 
 ## Operating Context
 
@@ -37,6 +37,8 @@ Rankings come only from real settlement statements by verified drivers, never fr
 - Logged-out visitors see no carrier names or pay, not even hidden in the page. State pay on the map is blurred until sign-up. When no carrier is ranked yet, the locked views say so instead of showing redacted rows.
 - Industry pay figures (ATA, BLS, ATRI, with sources) were to be shown until 10 verified drivers have uploaded. The current home page (Mix 2) does not show that section; the component is still in `src/components/pay-snapshot.tsx`. Open question for the owner.
 - Money is rounded to $5; medians and ranges only; pay-type groups under 4 drivers stay hidden.
+- Decided Nov 28, 2026: the ranking window is 4 weeks (was 8) and a carrier ranks with 2 drivers (was 4). The 8-statement minimum and the 4-driver rule for pay-type groups did not change. With only 2 drivers reporting at a small carrier, the carrier may work out who uploaded; the privacy page says so. Open question for the owner: show dollar figures only at 4+ drivers, or keep 4 drivers for small fleets.
+- Also decided Nov 28, 2026, not built yet: carrier pages become public with pay, rank and ratings still locked; carriers may invite their own drivers, with a visible label on those uploads.
 - Privacy: the CDL photo, CDL number and settlement file are never stored, only the extracted numbers and a file hash.
 - Not built yet: carrier logins and profiles, hiring ads, the phone app, bank-match verification.
 - Legal pages (Privacy, Terms, Carrier disputes) are written in-house and not lawyer-reviewed (owner's decision). The company name, contact emails and site address in `src/lib/legal.ts` are placeholders until the LLC and the domain exist.

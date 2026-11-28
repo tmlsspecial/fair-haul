@@ -90,7 +90,7 @@ export function PrivacySection() {
           ))}
         </div>
         <p className="text-[15px] text-muted">
-          Carriers only ever see totals and ranges from {RULES.minDrivers} or more drivers.{" "}
+          Carriers only ever see rounded figures for {RULES.minDrivers} or more drivers together, and pay ranges for {RULES.minDriversPerPayType} or more.{" "}
           <Link href="/privacy" className="tap font-semibold text-fg underline">
             Privacy policy
           </Link>

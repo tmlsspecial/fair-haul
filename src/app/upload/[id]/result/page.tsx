@@ -118,7 +118,17 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       ) : null}
 
-      {carrier ? <InviteDrivers carrier={carrier.legalName} have={Math.max(profile?.agg?.driverCount ?? 1, 1)} need={RULES.minDrivers} /> : null}
+      {carrier ? (
+        <InviteDrivers
+          carrier={carrier.legalName}
+          drivers={Math.max(profile?.agg?.driverCount ?? 1, 1)}
+          needDrivers={RULES.minDrivers}
+          statements={counted}
+          needStatements={RULES.minStatements}
+          weeks={RULES.windowWeeks}
+          ranked={Boolean(profile?.nationalRank)}
+        />
+      ) : null}
 
       <div className="flex-1" />
       <div className="flex flex-col gap-2.5">

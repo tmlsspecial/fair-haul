@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { namesMatch, companyKey } from "./names";
 import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext } from "./checks";
-import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, type StatementRow } from "./rankings";
+import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, windowStart, type StatementRow } from "./rankings";
 import { plural } from "./stats";
 
 describe("plural", () => {
@@ -100,11 +100,15 @@ function makeRows(carrierId: string, drivers: number, weeks: number, netDollars:
 }
 
 describe("rankings", () => {
-  it("requires 8 statements from 4 drivers", () => {
-    const aggs = aggregateCarriers([...makeRows("a", 4, 2, 2000), ...makeRows("b", 3, 5, 2500)], []);
-    expect(aggs.get("a")!.eligible).toBe(true);
-    expect(aggs.get("b")!.eligible).toBe(false);
-    expect(rankCarriers([...aggs.values()]).map((r) => r.carrierId)).toEqual(["a"]);
+  it("requires 8 statements from 2 drivers", () => {
+    const aggs = aggregateCarriers([...makeRows("two", 2, 4, 2000), ...makeRows("solo", 1, 12, 2600), ...makeRows("thin", 3, 2, 2500)], []);
+    expect(aggs.get("two")!.eligible).toBe(true); // 2 drivers, 8 statements
+    expect(aggs.get("solo")!.eligible).toBe(false); // one driver is never enough, however many weeks
+    expect(aggs.get("thin")!.eligible).toBe(false); // 3 drivers, but only 6 statements
+    expect(rankCarriers([...aggs.values()]).map((r) => r.carrierId)).toEqual(["two"]);
+  });
+  it("counts only the last 4 weeks", () => {
+    expect(windowStart(new Date("2026-11-28T12:00:00Z"))).toBe("2026-10-31");
   });
   it("counts each driver once", () => {
     // One driver uploading 20 low weeks shouldn't drag the carrier down more than any other driver.

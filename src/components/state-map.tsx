@@ -8,6 +8,7 @@ import type { StateShape } from "@/lib/us-map";
 import { LockIcon } from "./icons";
 import { RankBadge } from "./rank-badge";
 import { Segmented } from "./segmented";
+import { RULES } from "@/lib/rankings";
 
 type StateStats = {
   drivers: number;
@@ -175,14 +176,14 @@ export function StateMap(props: {
                   <LockIcon size={15} /> Sign up to see pay
                 </Link>
               </div>
-              <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last 8 weeks</div>
+              <div className="text-[13px] text-muted">From {s.drivers} verified drivers · last {RULES.windowWeeks} weeks</div>
             </>
           ) : s?.medianCents != null ? (
             <>
               <div className="text-sm text-muted">Typical weekly take-home · {eqLabel.toLowerCase()}</div>
               <div className="num text-[44px] font-bold leading-tight text-good">{usd(s.medianCents)}</div>
               <div className="text-[13px] text-muted">
-                Median of {s.drivers} verified drivers, after every deduction · last 8 weeks
+                Median of {s.drivers} verified drivers, after every deduction · last {RULES.windowWeeks} weeks
               </div>
             </>
           ) : (
@@ -198,7 +199,7 @@ export function StateMap(props: {
             Top {equipment === "other" ? "" : eqLabel.toLowerCase() + " "}carriers in {name}
           </div>
           {!s || s.topCount === 0 ? (
-            <div className="text-sm text-muted">No carriers ranked here yet. Carriers need 8+ statements from 4+ drivers.</div>
+            <div className="text-sm text-muted">No carriers ranked here yet. Carriers need {RULES.minStatements}+ statements from {RULES.minDrivers}+ drivers.</div>
           ) : s.top ? (
             <ol className="flex flex-col">
               {s.top.map((t) => (

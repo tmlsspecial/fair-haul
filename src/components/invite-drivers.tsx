@@ -3,14 +3,32 @@
 import { useState } from "react";
 
 /**
- * Growth loop on the result page: a carrier needs 4+ drivers to be ranked, so ask this driver
- * to send it to coworkers. Opens the phone's share sheet or a text message; falls back to copy.
+ * Growth loop on the result page: a carrier is ranked once enough statements from enough drivers
+ * are in, so ask this driver to send it to coworkers. Opens the phone's share sheet or a text
+ * message; falls back to copy. The bar counts statements, which is what a carrier usually still needs.
  */
-export function InviteDrivers({ carrier, have, need }: { carrier: string; have: number; need: number }) {
+export function InviteDrivers({
+  carrier,
+  drivers,
+  needDrivers,
+  statements,
+  needStatements,
+  weeks,
+  ranked,
+}: {
+  carrier: string;
+  drivers: number;
+  needDrivers: number;
+  statements: number;
+  needStatements: number;
+  weeks: number;
+  ranked: boolean;
+}) {
   const [copied, setCopied] = useState(false);
-  const left = Math.max(need - have, 0);
+  const driversLeft = Math.max(needDrivers - drivers, 0);
+  const filled = Math.min(statements, needStatements);
   const share = async () => {
-    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and anonymous. Takes 30 seconds: ${window.location.origin}`;
+    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and your name is never shown. Takes 30 seconds: ${window.location.origin}`;
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -27,16 +45,19 @@ export function InviteDrivers({ carrier, have, need }: { carrier: string; have: 
       window.location.href = `sms:?&body=${encodeURIComponent(text)}`;
     }
   };
+  const rule = `A carrier is ranked at ${needStatements} statements from at least ${needDrivers} drivers in the last ${weeks} weeks.`;
   return (
     <section className="flex flex-col gap-3 rounded-[22px] border border-coral/30 bg-action-soft p-5">
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-[22px] font-bold leading-tight text-fg">
-          {left > 0 ? `Get ${carrier} ranked` : `Help keep ${carrier}'s rank honest`}
+          {ranked ? `Help keep ${carrier}\u2019s rank honest` : `Get ${carrier} ranked`}
         </h2>
         <p className="text-[15px] leading-normal text-soft">
-          {left > 0
-            ? `A carrier needs ${need} drivers before it shows up in the rankings. ${have <= 1 ? "You're the first." : `${have} so far.`} Send this to ${left === 1 ? "one more driver" : `${left} drivers`} you know there.`
-            : "The more drivers report, the harder the numbers are to argue with. Send this to drivers you know."}
+          {ranked
+            ? "The more drivers report, the harder the numbers are to argue with. Send this to drivers you know."
+            : driversLeft > 0
+              ? `${rule} ${drivers <= 1 ? "You\u2019re the first driver in." : `${drivers} drivers so far.`} Send this to ${driversLeft === 1 ? "one more driver" : `${driversLeft} drivers`} you know there.`
+              : `${rule} ${drivers} drivers are in, and every one who adds a statement gets it there sooner. Send this to drivers you know there.`}
         </p>
       </div>
       <div className="flex gap-2">
@@ -44,11 +65,18 @@ export function InviteDrivers({ carrier, have, need }: { carrier: string; have: 
           {copied ? "Copied. Paste it in a text" : "Text it to a driver"}
         </button>
       </div>
-      <div className="flex gap-1.5" aria-hidden="true">
-        {Array.from({ length: need }, (_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < have ? "bg-coral" : "bg-coral/20"}`} />
-        ))}
-      </div>
+      {ranked ? null : (
+        <div className="flex gap-1.5" aria-hidden="true">
+          {Array.from({ length: needStatements }, (_, i) => (
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < filled ? "bg-coral" : "bg-coral/20"}`} />
+          ))}
+        </div>
+      )}
+      <p className="font-mono text-[13px] text-soft">
+        {ranked
+          ? `${statements} statements from ${drivers} drivers in the last ${weeks} weeks`
+          : `${filled} of ${needStatements} statements in the last ${weeks} weeks`}
+      </p>
     </section>
   );
 }

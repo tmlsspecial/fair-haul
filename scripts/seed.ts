@@ -20,7 +20,7 @@ const CARRIERS: { name: string; state: string; city: string; base: number; sprea
   { name: "VWX LINES INC", state: "TX", city: "Laredo", base: 1650, spread: 220, acc: 0.65, home: 0.72, drivers: 9 },
   { name: "YZA FREIGHT CORP", state: "CA", city: "Fontana", base: 2150, spread: 260, acc: 0.8, home: 0.55, drivers: 6 },
   { name: "BCD TRANSPORT LLC", state: "WI", city: "Green Bay", base: 1880, spread: 130, acc: 0.95, home: 0.9, drivers: 5 },
-  { name: "EFG TRUCKING INC", state: "MO", city: "St. Louis", base: 1790, spread: 160, acc: 0.82, home: 0.8, drivers: 3 }, // below threshold on purpose
+  { name: "EFG TRUCKING INC", state: "MO", city: "St. Louis", base: 1790, spread: 160, acc: 0.82, home: 0.8, drivers: 1 }, // below threshold on purpose: one driver never ranks
 ];
 
 // Deterministic pseudo-random numbers so the demo looks the same every time.

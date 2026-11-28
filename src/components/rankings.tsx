@@ -34,7 +34,7 @@ export function RankingsHeader(props: {
       <div className="flex flex-col gap-3">
         <h1 className="section-title">{props.title}</h1>
         <p className="max-w-[640px] text-[16px] leading-relaxed text-muted">
-          Median weekly take-home from verified statements over the last 8 weeks.{props.locked ? "" : " Pick a state to narrow it down."}
+          Median weekly take-home from verified statements over the last {RULES.windowWeeks} weeks.{props.locked ? "" : " Pick a state to narrow it down."}
         </p>
       </div>
       {props.locked ? null : (

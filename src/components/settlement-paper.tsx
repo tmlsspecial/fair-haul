@@ -3,15 +3,7 @@
  * The driver's name is blacked out, and net pay (what carriers get ranked on) sits on a green
  * highway-sign plate. Example numbers only, and the caption says so.
  */
-const EARNINGS: [string, string][] = [
-  ["Line haul 2,600 mi × $0.62", "$1,612.00"],
-  ["Detention", "$75.00"],
-  ["Stop pay", "$40.00"],
-];
-const DEDUCTIONS: [string, string][] = [
-  ["Federal tax & FICA", "−$277.00"],
-  ["Health insurance", "−$62.00"],
-];
+import { EXAMPLE_SETTLEMENT, exampleGrossCents, exampleNetCents, usdCents } from "@/lib/example-settlement";
 
 function Line({ label, amount, className = "" }: { label: string; amount: string; className?: string }) {
   return (
@@ -42,17 +34,17 @@ export function SettlementPaper() {
           <span>Dry van · OTR</span>
         </div>
         <div className="flex flex-col pb-1 pt-2.5">
-          {EARNINGS.map(([l, a]) => (
-            <Line key={l} label={l} amount={a} />
+          {EXAMPLE_SETTLEMENT.earnings.map((line) => (
+            <Line key={line.label} label={line.label} amount={usdCents(line.cents)} />
           ))}
-          <Line label="Gross pay" amount="$1,727.00" className="mt-1 border-t border-dashed border-inv/30 !pt-2.5 font-medium" />
-          {DEDUCTIONS.map(([l, a]) => (
-            <Line key={l} label={l} amount={a} />
+          <Line label="Gross pay" amount={usdCents(exampleGrossCents)} className="mt-1 border-t border-dashed border-inv/30 !pt-2.5 font-medium" />
+          {EXAMPLE_SETTLEMENT.deductions.map((line) => (
+            <Line key={line.label} label={line.label} amount={usdCents(-line.cents)} />
           ))}
         </div>
         <div className="sign-sm plate-in mt-3 flex items-center justify-between gap-3 px-[18px] pb-3 pt-3.5">
           <span className="font-sans text-[15px] font-extrabold tracking-[0.06em]">NET PAY</span>
-          <span className="font-sans text-[24px] font-extrabold sm:text-[26px]">$1,388.00</span>
+          <span className="font-sans text-[24px] font-extrabold sm:text-[26px]">{usdCents(exampleNetCents)}</span>
         </div>
       </div>
       <figcaption className="mt-6 font-mono text-[13px] leading-relaxed text-muted">

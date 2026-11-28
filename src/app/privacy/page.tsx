@@ -111,8 +111,9 @@ export default function Privacy() {
         <li>
           <strong className="text-fg">The public, in aggregate only.</strong> Carrier pages and rankings show medians and ranges rounded to the nearest
           five dollars, counts of statements and drivers, and rating percentages. A carrier is ranked only after it has at least eight verified statements
-          from at least four different drivers, and a pay figure for a driver type is shown only when at least four drivers contributed to it. We never
-          publish a single driver&apos;s pay, name, phone number, pay period or anything else that could identify you.
+          from at least two different drivers, and a pay figure for a driver type is shown only when at least four drivers contributed to it. We never
+          publish a single driver&apos;s pay, name, phone number or pay period. When only a few drivers at a carrier have reported, someone who already
+          knows what each of them earns may be able to work out who contributed.
         </li>
         <li>
           <strong className="text-fg">Carriers.</strong> A carrier can see the same aggregate figures the public sees and can reply to ratings and dispute a
@@ -150,7 +151,7 @@ export default function Privacy() {
         </li>
         <li>
           <strong className="text-fg">Statement numbers and ratings</strong> are kept while your account is active so that rankings stay accurate. Only the
-          most recent eight weeks of statements count toward live rankings; older statements remain in your account history.
+          most recent four weeks of statements count toward live rankings; older statements remain in your account history.
         </li>
         <li>
           <strong className="text-fg">CDL images and statement files</strong> are not kept at all. They are discarded after the automated reading step.
