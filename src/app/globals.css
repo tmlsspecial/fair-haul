@@ -11,12 +11,12 @@
 @theme {
   --color-ink: #08101C;
   --color-night: #0D1726;
-  --color-page: #FAF9F6;
+  --color-page: #F5F7FA;
   --color-card: #ffffff;
-  --color-card-2: #F2F0EB;
-  --color-line: #E8E5DE;
-  --color-line-2: #D4CFC4;
-  --color-muted: #5A6170;
+  --color-card-2: #EDF1F6;
+  --color-line: #E1E7EF;
+  --color-line-2: #C9D3DF;
+  --color-muted: #536077;
   --color-soft: #2f3a4b;
   --color-fg: #0F1B2D;
   --color-brand: #14233A;
@@ -344,6 +344,13 @@
     opacity: 0.08;
     mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Hero: crisp blue-white with one soft steel-blue light from the top. Cool, clean, no texture. */
+  .hero-cool {
+    background:
+      radial-gradient(ellipse 75% 55% at 50% -5%, rgb(159 180 204 / 0.42), transparent 68%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgb(255 122 26 / 0.06), transparent 70%),
+      linear-gradient(180deg, #e9eff7 0%, #f5f7fa 55%, #f5f7fa 100%);
   }
   /* Dark sections: solid deep navy with one soft light from above. */
   .night-light {

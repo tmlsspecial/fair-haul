@@ -22,7 +22,7 @@ export async function SiteHeader(_props: { overlay?: boolean } = {}) {
   const link = "rounded-full px-3 py-2 text-[15px] font-medium !text-soft no-underline transition-colors duration-150 hover:bg-card-2 hover:!text-fg";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-page/85 backdrop-blur-xl backdrop-saturate-150">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-white/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto grid h-[68px] max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
         <div className="flex items-center">
           <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">

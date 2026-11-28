@@ -67,7 +67,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <SiteHeader />
       <main>
         {/* HERO — centered statement, then the product stage showing exactly what happens to a settlement. */}
-        <section className="relative overflow-hidden bg-page">
+        <section className="hero-cool relative overflow-hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col items-center px-5 pb-16 pt-14 text-center sm:px-6 md:pt-20">
             <HeroIntro className="flex flex-col items-center gap-6">
               <div data-intro className="inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-1.5 pl-2.5 pr-4 text-[14px] font-medium text-soft shadow-[0_1px_2px_rgb(8_16_28/0.05)]">
