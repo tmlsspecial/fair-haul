@@ -24,7 +24,8 @@ export async function GET() {
       ADMIN_PASSWORD: set(process.env.ADMIN_PASSWORD),
       ANTHROPIC_API_KEY: set(process.env.ANTHROPIC_API_KEY),
       TWILIO: set(process.env.TWILIO_ACCOUNT_SID) && set(process.env.TWILIO_AUTH_TOKEN) && set(process.env.TWILIO_VERIFY_SERVICE_SID),
-      FMCSA_WEBKEY: set(process.env.FMCSA_WEBKEY),
+      FMCSA_WEBKEY: set(process.env.FMCSA_WEBKEY), // optional
+      FMCSA_SOCRATA_APP_TOKEN: set(process.env.FMCSA_SOCRATA_APP_TOKEN), // optional
       FAIRHAUL_DEV_MODE: process.env.FAIRHAUL_DEV_MODE === "1",
     },
     version: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? null,

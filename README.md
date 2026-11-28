@@ -43,12 +43,12 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
    - `FAIRHAUL_DEV_MODE` must be unset or `0`.
    - `SESSION_SECRET`: a long random string (`openssl rand -hex 32`).
    - `ADMIN_PASSWORD`: strong password for `/admin`.
-   - `ANTHROPIC_API_KEY`, `TWILIO_*`, `FMCSA_WEBKEY` are all required.
+   - `ANTHROPIC_API_KEY` and `TWILIO_*` are required. The FMCSA carrier check uses the public DOT open-data portal and needs no key (`FMCSA_WEBKEY` and `FMCSA_SOCRATA_APP_TOKEN` are optional).
 4. Build command `npm run build`, start command `npm run start` (checks settings, applies database migrations, then starts). Pushes to `main` deploy automatically.
 5. Do **not** run `npm run seed` in production. If demo data ever gets in, `npm run seed:clear` removes it.
 
 ## Before launch (not code)
 
-Lawyer review of Terms, Privacy and the CDL consent text (Illinois BIPA), data retention policy, carrier dispute process, trademark clearance for "Fair Haul", and a separate LLC.
+Form the LLC and set its exact name, contact emails and domain in `src/lib/legal.ts` (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
 
 Deploys: Railway builds every push to `main` automatically.
