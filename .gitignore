@@ -48,3 +48,7 @@ next-env.d.ts
 .agents/
 skills-lock.json
 .taste-skill/
+
+# python caches from the scripts/qa walkthrough tools
+__pycache__/
+*.pyc
