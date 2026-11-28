@@ -60,6 +60,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
       <ConfirmForm
         id={st.id}
         needsDot={!carrier}
+        dotOnStatement={(st.extracted as { dotOnStatement?: string | null } | null)?.dotOnStatement ?? null}
         carrierLabel={carrier?.legalName ?? null}
         payPeriodEnd={st.payPeriodEnd}
         payType={st.payType}

@@ -40,6 +40,7 @@ export const FLAG_LABELS: Record<string, string> = {
   math_miles: "Miles × rate doesn't match mileage pay",
   missing_numbers: "Couldn't read net pay or pay week",
   carrier_unknown: "Carrier not found on FMCSA",
+  carrier_unverified: "Carrier not yet confirmed with FMCSA (lookup unavailable)",
   authority_inactive: "Carrier authority not active",
   doc_edited: "Document shows signs of editing",
   driver_edited: "Driver changed the numbers we read",

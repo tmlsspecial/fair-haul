@@ -73,6 +73,7 @@ export function UploadForm() {
 type ConfirmProps = {
   id: string;
   needsDot: boolean;
+  dotOnStatement?: string | null;
   carrierLabel: string | null;
   payPeriodEnd: string | null;
   payType: string | null;
@@ -134,7 +135,7 @@ export function ConfirmForm(p: ConfirmProps) {
           name="dot"
           inputMode="numeric"
           required={p.needsDot}
-          defaultValue=""
+          defaultValue={p.needsDot ? p.dotOnStatement ?? "" : ""}
         />
       ) : null}
 

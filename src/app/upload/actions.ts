@@ -6,7 +6,7 @@ import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSession, ipHash } from "@/lib/session";
 import { readSettlement, sniffType } from "@/lib/ai";
-import { findCarrierByDot, findCarrierByName } from "@/lib/fmcsa";
+import { createUnverifiedCarrier, findCarrierByDot, findCarrierByName } from "@/lib/fmcsa";
 import { runStatementChecks } from "@/lib/checks";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
@@ -109,16 +109,26 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
   // Carrier: read from the statement, or the DOT the driver typed in.
   let carrierId = st.carrierId;
   let authorityActive: boolean | null = null;
+  let carrierUnverified = false;
   const typedDot = String(form.get("dot") ?? "").replace(/\D/g, "");
   if (!carrierId || typedDot) {
     if (!typedDot) return { error: "Enter your carrier's USDOT number so we know who paid you." };
     const found = await findCarrierByDot(typedDot);
-    if (!found.carrier) return { error: "We couldn't find that USDOT number. Check it on your truck door or your paperwork." };
-    carrierId = found.carrier.id;
-    authorityActive = found.carrier.authorityActive;
+    if (found.carrier) {
+      carrierId = found.carrier.id;
+      authorityActive = found.carrier.authorityActive;
+    } else if (found.unavailable) {
+      // FMCSA is down or not set up yet: keep going, but hold this statement for review.
+      const c = await createUnverifiedCarrier(typedDot, st.carrierNameOnStatement);
+      carrierId = c.id;
+      carrierUnverified = true;
+    } else {
+      return { error: "We couldn't find that USDOT number. Check it on your truck door or your paperwork." };
+    }
   } else {
     const [c] = await db.select().from(schema.carriers).where(eq(schema.carriers.id, carrierId)).limit(1);
     authorityActive = c?.authorityActive ?? null;
+    carrierUnverified = Boolean(c && !c.isDemo && !c.fmcsaCheckedAt);
   }
 
   // "Fix something": the driver corrected what we read.
@@ -181,6 +191,7 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
 
   const flags = [...result.flags];
   if (driver.status === "flagged") flags.push("driver_in_review");
+  if (carrierUnverified) flags.push("carrier_unverified");
 
   // Burst hold: lots of uploads for one carrier from brand-new accounts in 48 hours.
   const [{ n }] = await db
