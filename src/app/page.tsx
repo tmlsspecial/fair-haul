@@ -54,7 +54,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 <span className="sm:whitespace-nowrap">Recruiters promise.</span> <span className="text-gradient sm:whitespace-nowrap">Settlements prove.</span>
               </h1>
               <p data-intro className="max-w-[540px] text-[18px] leading-relaxed text-white/70 md:text-[19px]">
-                See what drivers at every carrier actually take home after deductions, straight from their settlement statements. Upload yours and find out where you stand in 30 seconds.
+                Upload one settlement and see how your take-home stacks up in 30 seconds. Then find out{" "}
+                <span className="font-semibold text-white">which carriers actually pay the most.</span>
               </p>
               <form data-intro role="search" action="/search" className="glass flex max-w-[600px] flex-wrap items-center gap-2 rounded-[20px] p-2">
                 <label htmlFor="q" className="sr-only">
