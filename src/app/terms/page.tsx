@@ -122,9 +122,10 @@ export default function Terms() {
         </p>
       ) : (
         <p>
-          The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. To keep the Service fair: {OWNER_CARRIER} is never promoted, advertised,
-          featured or recommended on the Service; it has no access to any information other carriers do not have; its figures are calculated by the
-          same rules as everyone else&apos;s; and drivers may upload statements and rate {OWNER_CARRIER} exactly as they may any other carrier.
+          {BRAND} is operated by {LEGAL_ENTITY}. Its owner also owns {OWNER_CARRIER}, a motor carrier. To keep the Service fair: {OWNER_CARRIER} is
+          never promoted, advertised, featured or recommended on the Service; it has no access to any information other carriers do not have; its
+          figures are calculated by the same rules as everyone else&apos;s; and drivers may upload statements and rate {OWNER_CARRIER} exactly as they
+          may any other carrier. Section 6 of the <Link href="/privacy#ownership">Privacy Policy</Link> has a note for drivers of {OWNER_CARRIER}.
         </p>
       )}
 

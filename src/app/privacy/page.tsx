@@ -180,11 +180,19 @@ export default function Privacy() {
           </ul>
         </>
       ) : (
-        <p>
-          The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. {OWNER_CARRIER} receives no special treatment: it is never promoted,
-          advertised or featured on the Service, cannot see any information other carriers cannot see, and cannot block drivers from uploading
-          statements about it. Nothing in this Policy gives {OWNER_CARRIER} or any other carrier access to your personal information.
-        </p>
+        <>
+          <p>
+            {BRAND} is operated by {LEGAL_ENTITY}. Its owner also owns {OWNER_CARRIER}, a motor carrier. {OWNER_CARRIER} receives no special
+            treatment: it is never promoted, advertised or featured on the Service, cannot see any information other carriers cannot see, and cannot
+            block drivers from uploading statements about it. Nothing in this Policy gives {OWNER_CARRIER} or any other carrier access to your
+            personal information.
+          </p>
+          <p>
+            <strong className="text-fg">If you drive for {OWNER_CARRIER}:</strong> the owner of your carrier also owns the company that runs this
+            Service, and the people who run {BRAND} can see which account uploaded a statement. Your uploads and ratings are never used in any
+            decision about your work or your pay.
+          </p>
+        </>
       )}
 
       <h2>7. Cookies</h2>

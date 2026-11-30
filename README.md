@@ -72,6 +72,6 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
 
 ## Before launch (not code)
 
-The site lives at fairhaul.net (bought at Hostinger; DNS records point at Railway). For now the site is operated by PAGNALI TRANS INC (see `RUN_BY_CARRIER` in `src/lib/legal.ts`). When Fair Haul LLC exists, set `LEGAL_ENTITY` to its exact name and redo the Twilio compliance profile under it. Mail goes to hello@ and disputes@fairhaul.net (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
+The site lives at fairhaul.net (bought at Hostinger; DNS records point at Railway). For now the site is operated by PAGNALI INC, a company of the owner's that is not the carrier (`LEGAL_ENTITY` in `src/lib/legal.ts`). If Fair Haul LLC is formed, set `LEGAL_ENTITY` to its exact name and redo the Twilio compliance profile under it. Mail goes to hello@ and disputes@fairhaul.net (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
 
 Deploys: Railway builds every push to `main` automatically.

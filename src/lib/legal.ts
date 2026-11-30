@@ -1,12 +1,12 @@
 /**
  * One place for the facts the legal pages repeat. Change these here, not in the pages.
- * LEGAL_ENTITY is the company that runs the site. For now (owner's decision, Nov 29, 2026) that is the owner's
- * trucking company. A separate company (Fair Haul LLC) is planned: when it exists, put its exact registered name
- * here and the pages go back to the "same owner, separate company" wording on their own.
+ * LEGAL_ENTITY is the company that runs the site. For now (owner's decision, Nov 29, 2026) that is PAGNALI INC,
+ * another company of the owner's. It is not the trucking carrier, which is PAGNALI TRANS INC. A company of its own
+ * (Fair Haul LLC) may replace it later: put the exact registered name here.
  * The two addresses below are mailboxes at Hostinger (hello@ for everything, disputes@ for carrier disputes).
  */
 export const BRAND = "FAIR HAUL";
-export const LEGAL_ENTITY: string = "PAGNALI TRANS INC";
+export const LEGAL_ENTITY: string = "PAGNALI INC";
 export const CONTACT_EMAIL = "hello@fairhaul.net";
 /** Privacy and delete-my-account requests go to the general inbox. Give them their own address here if that changes. */
 export const PRIVACY_EMAIL = CONTACT_EMAIL;
@@ -20,7 +20,7 @@ export const PRIVACY_UPDATED = "November 29, 2026";
 /** Disclosed in the Terms and Privacy pages: the owner of FAIR HAUL also owns a trucking carrier. */
 export const OWNER_CARRIER: string = "PAGNALI TRANS INC";
 /**
- * True while the owner's carrier is itself the company that runs the site. The Terms, the Privacy Policy, one FAQ
- * answer and two short notes word themselves from this, so nothing on the site promises more than is true.
+ * True only if the owner's carrier is itself the company that runs the site (it is not today). The Terms, the
+ * Privacy Policy, one FAQ answer and two short notes word themselves from this, so nothing promises more than is true.
  */
 export const RUN_BY_CARRIER = LEGAL_ENTITY === OWNER_CARRIER;
