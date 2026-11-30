@@ -9,7 +9,7 @@ import { useState } from "react";
 export function ShareSite({ className = "" }: { className?: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const text = `Drivers are ranking carriers by what they actually take home on FAIR HAUL. Add your settlement and see where your pay stands: ${window.location.origin}`;
+    const text = `Drivers are ranking carriers by what they actually take home on FAIR HAUL. Add your settlement and see where your pay stands: ${window.location.origin}/?ref=share`;
     if (navigator.share) {
       try {
         await navigator.share({ text });

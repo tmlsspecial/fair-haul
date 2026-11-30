@@ -10,6 +10,7 @@ import {
   jsonb,
   uniqueIndex,
   index,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -18,6 +19,7 @@ import {
  *   and the numbers we read from it.
  * - Nothing here stores a face template or any biometric data.
  * - IPs and device ids are stored only as salted hashes, for fraud pattern checks.
+ * - Visits are stored as daily totals only. No row describes one visitor, and no IP or device id is kept with them.
  */
 
 export const drivers = pgTable("drivers", {
@@ -33,10 +35,33 @@ export const drivers = pgTable("drivers", {
   status: text("status").notNull().default("pending_cdl"),
   flagReasons: jsonb("flag_reasons").$type<string[]>().notNull().default([]),
   signupIpHash: text("signup_ip_hash"),
+  // How this driver first arrived, e.g. "instagram" / "ta-joliet" / "/rankings". Labels only. See lib/visit-source.ts.
+  source: text("source"),
+  campaign: text("campaign"),
+  landing: text("landing"),
   isDemo: boolean("is_demo").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
 });
+
+/**
+ * Daily visit totals. One row is a count for one day, one arrival label and one kind of landing page.
+ * A visit is one browser tab session. Nothing in a row can be tied to a person.
+ */
+export const visitDays = pgTable(
+  "visit_days",
+  {
+    day: date("day").notNull(), // calendar day in America/Chicago
+    source: text("source").notNull(), // "instagram", "google", "direct", ...
+    campaign: text("campaign").notNull().default(""),
+    landing: text("landing").notNull(), // page pattern, never an id: "/", "/rankings", "/carriers/:id"
+    visits: integer("visits").notNull().default(0),
+    memberVisits: integer("member_visits").notNull().default(0), // of those, by drivers already signed in
+    signupViews: integer("signup_views").notNull().default(0), // visits that opened the sign-up page
+    codeRequests: integer("code_requests").notNull().default(0), // new phone numbers that asked for a code
+  },
+  (t) => [primaryKey({ columns: [t.day, t.source, t.campaign, t.landing] })],
+);
 
 /** Only used in dev mode, when Twilio Verify isn't configured. */
 export const otpCodes = pgTable("otp_codes", {

@@ -279,6 +279,11 @@ class Walk:
         await self.click_submit("Log in")
         await p.wait_for_url("**/admin")
         await self.shot("admin-queue")
+        # The owner's Numbers page: visit and sign-up totals (empty on a fresh database, since this browser counts as a bot).
+        await self.goto("/admin/numbers")
+        await self.shot("admin-numbers")
+        await self.goto("/admin/numbers?days=28")
+        await self.shot("admin-numbers-28-days")
 
 
 async def run(size: str):

@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -10,6 +11,9 @@ import { checkCdl } from "@/lib/checks";
 import { nameKey } from "@/lib/names";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
+import { touchFrom } from "@/lib/visit-source";
+import { isBot } from "@/lib/visit-rules";
+import { countCodeRequest } from "@/lib/visits";
 
 export type FormState = { error?: string | null; info?: string | null };
 
@@ -23,6 +27,16 @@ export async function startPhone(_: FormState, form: FormData): Promise<FormStat
   if (!res.ok) return { error: res.error };
 
   const session = await getSession();
+
+  // A number we have not seen before is a new sign-up reaching this step, so it is counted. Log-ins are not,
+  // and neither are bots or the owner's own tests (the same rules as visit counting).
+  try {
+    const [known] = await db.select({ id: schema.drivers.id }).from(schema.drivers).where(eq(schema.drivers.phone, phone)).limit(1);
+    if (!known && !session.admin && !isBot((await headers()).get("user-agent"))) await countCodeRequest(touchFrom((name) => form.get(name)));
+  } catch (e) {
+    console.error("Sign-up count failed", e);
+  }
+
   session.pendingPhone = phone;
   session.devCode = res.devCode;
   await session.save();
@@ -50,7 +64,18 @@ export async function verifyPhone(_: FormState, form: FormData): Promise<FormSta
   // One account per phone: log in if it exists, otherwise create it.
   let [driver] = await db.select().from(schema.drivers).where(eq(schema.drivers.phone, phone)).limit(1);
   if (!driver) {
-    [driver] = await db.insert(schema.drivers).values({ phone, signupIpHash: await ipHash() }).returning();
+    // How this driver arrived (for example "instagram"), when the browser sent it. Labels only.
+    const touch = typeof form.get("src") === "string" ? touchFrom((name) => form.get(name)) : null;
+    [driver] = await db
+      .insert(schema.drivers)
+      .values({
+        phone,
+        signupIpHash: await ipHash(),
+        source: touch?.source ?? null,
+        campaign: touch?.campaign || null,
+        landing: touch?.landing ?? null,
+      })
+      .returning();
   }
 
   session.driverId = driver.id;

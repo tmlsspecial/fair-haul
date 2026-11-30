@@ -28,7 +28,7 @@ export function InviteDrivers({
   const driversLeft = Math.max(needDrivers - drivers, 0);
   const filled = Math.min(statements, needStatements);
   const share = async () => {
-    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and your name is never shown. Takes 30 seconds: ${window.location.origin}`;
+    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and your name is never shown. Takes 30 seconds: ${window.location.origin}/?ref=invite`;
     if (navigator.share) {
       try {
         await navigator.share({ text });

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -75,9 +76,14 @@ export default async function AdminPage() {
     <main className="mx-auto flex max-w-[1100px] flex-col gap-8 px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-3xl font-bold">Review queue</h1>
-        <form action={adminLogout}>
-          <button className="btn-secondary !min-h-11 !text-sm">Log out</button>
-        </form>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/numbers" className="btn-secondary !min-h-11 !text-sm">
+            Numbers
+          </Link>
+          <form action={adminLogout}>
+            <button className="btn-secondary !min-h-11 !text-sm">Log out</button>
+          </form>
+        </div>
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">

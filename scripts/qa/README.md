@@ -15,11 +15,18 @@ python3 scripts/qa/walk.py http://localhost:3101 /tmp/fhshots/empty  .env.local 
 python3 scripts/qa/report.py /tmp/fhshots detail     # sideways scroll, console errors, accessibility findings
 python3 scripts/qa/probe.py http://localhost:3100 /tmp/fhshots/probe   # hero without JavaScript, phone menu, tap targets
 python3 scripts/qa/sheet.py grid /tmp/sheet.png 390 900 4 /tmp/fhshots/seeded/phone/1*.png   # contact sheet for review
+python3 scripts/qa/visits.py http://localhost:3100 /tmp/fhshots/visits .env.local    # visit counting, end to end
 ```
 
 `walk.py` covers: logged-out pages, sign-up (with its error and loading states), upload, confirm, rating, result,
-the signed-in pages, a refused duplicate statement, an account held for review, and the owner review queue.
+the signed-in pages, a refused duplicate statement, an account held for review, the owner review queue and the
+owner's Numbers page.
 `peek.py` signs a fresh driver in and screenshots just the paths you name.
+
+`visits.py` checks visit counting in a real browser: a tagged link, the sign-up steps, a signed-in driver coming
+back, a link opened inside Instagram, and the owner's own visits being left out. It empties the local visit totals
+first, then compares what was stored with what should have been counted. The walk's browser announces itself as
+HeadlessChrome and is treated as a bot, so `walk.py` never adds to the totals; `visits.py` sends a normal user agent.
 
 ## Design detector (optional)
 

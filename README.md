@@ -11,6 +11,7 @@ What truck drivers really take home: verified settlement statements, ranked carr
 - **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 4 weeks. A carrier needs 4+ statements from 2+ drivers. Each driver counts once. States without enough data are greyed out.
 - **Carrier pages**: national and state rank, category ranks, pay ranges by driver type (hidden under 4 drivers, and locked until the visitor uploads a statement).
 - **Review queue** at `/admin` for the owner.
+- **Numbers** at `/admin/numbers` for the owner: visits, each sign-up step, where visits came from, day by day. Last 7 or 28 days.
 
 Not built yet (on purpose, see the plan): carrier logins and DOT claims, hiring ads, the native app, voice notes, carrier template fingerprints (needs real data first).
 
@@ -19,6 +20,28 @@ Not built yet (on purpose, see the plan): carrier logins and DOT claims, hiring 
 - No CDL number, CDL photo or settlement file is ever stored. Only the numbers read from a statement and a hash of the file (to catch duplicates).
 - IP addresses are stored only as salted hashes.
 - Public numbers are medians and ranges rounded to $5, never one driver's pay.
+- Visits are counted on our own server as daily totals. No outside analytics, no tracking cookie, no IP address, no per-visitor row.
+
+## Visit and sign-up counting
+
+Built in, first-party. `components/visit-tracker.tsx` sends one count per browser tab to `/api/visit`, which adds one to a row in
+`visit_days` keyed by day (Central Time), source, detail and landing page. A new account keeps the same three labels.
+
+| What is counted | Where it comes from |
+|---|---|
+| `visit_started` | First page a browser tab opens. Split into not-signed-in visits and signed-in drivers coming back. |
+| `signup_viewed` | That tab opens `/signup` (once per tab). |
+| Code requested | `startPhone`, only for a phone number with no account yet. |
+| New account | A `drivers` row (phone verified), with `source`, `campaign`, `landing`. |
+| CDL verified, first and second statement | Read from `drivers` and `statements` for accounts created in the window. |
+
+Where a visit came from, most reliable signal first: `utm_source` (+ `utm_campaign`), then `?ref=name` or `?ref=name.detail`,
+then the referring site, then the Instagram / Facebook / TikTok in-app browser, then a click id, else `direct`.
+Labels are lowercase letters, digits, dots, dashes and underscores, 40 characters at most; anything shaped like an email address
+or a phone number is refused. The invite and share buttons tag their links `?ref=invite` and `?ref=share`.
+
+Left out: bots, demo accounts, `/admin` pages, and the owner's visits on a browser logged in to `/admin`.
+Rules and their tests: `src/lib/visit-source.ts`, `src/lib/visit-rules.ts`. End-to-end check: `scripts/qa/visits.py`.
 
 ## Run it locally
 
@@ -49,6 +72,6 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
 
 ## Before launch (not code)
 
-Form the LLC and set its exact name, contact emails and domain in `src/lib/legal.ts` (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
+The site lives at fairhaul.net (bought at Hostinger; DNS records point at Railway). Form the LLC and set its exact name in `src/lib/legal.ts`, and make hello@, privacy@ and disputes@fairhaul.net deliver to a mailbox someone reads (the Privacy, Terms and Disputes pages read from it). Trademark clearance for "Fair Haul". The legal pages are self-written, not lawyer-reviewed; the CDL step collects no biometrics by design (Illinois BIPA), keep it that way.
 
 Deploys: Railway builds every push to `main` automatically.

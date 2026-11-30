@@ -6,13 +6,18 @@ import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { startPhone, verifyPhone, resendCode, submitCdl, setEquipment, type FormState } from "./actions";
 import { ErrorBox } from "@/components/site";
+import { readVisitNote } from "@/components/visit-tracker";
+import { addTouch } from "@/lib/visit-source";
 
 const initial: FormState = {};
+
+/** Adds how this visit arrived (for example "instagram") to a sign-up form as it is sent. */
+const withVisit = (form: FormData) => addTouch(form, readVisitNote());
 
 export function PhoneForm() {
   const [state, action, pending] = useActionState(startPhone, initial);
   return (
-    <form action={action} className="relative flex flex-1 flex-col gap-5">
+    <form action={(form) => action(withVisit(form))} className="relative flex flex-1 flex-col gap-5">
       <div className="flex flex-col gap-2">
         <label htmlFor="phone" className="text-[15px] font-semibold">
           Mobile number
@@ -38,7 +43,7 @@ export function CodeForm({ devCode }: { devCode?: string }) {
           Dev mode — no text was sent. Your code is <strong className="font-display text-lg tracking-widest">{devCode}</strong>
         </div>
       ) : null}
-      <form action={action} className="relative flex flex-1 flex-col gap-5">
+      <form action={(form) => action(withVisit(form))} className="relative flex flex-1 flex-col gap-5">
         <label htmlFor="code" className="sr-only">
           6-digit code
         </label>

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
-import { BRAND, CONTACT_EMAIL, LAST_UPDATED, LEGAL_ENTITY, OWNER_CARRIER, PRIVACY_EMAIL, SITE_URL } from "@/lib/legal";
+import { BRAND, CONTACT_EMAIL, LEGAL_ENTITY, OWNER_CARRIER, PRIVACY_EMAIL, PRIVACY_UPDATED, SITE_URL } from "@/lib/legal";
 
 export const metadata = { title: "Privacy Policy" };
 
 export default function Privacy() {
   return (
     <DocPage title="Privacy Policy">
-      <p className="text-sm">Last updated: {LAST_UPDATED}</p>
+      <p className="text-sm">Last updated: {PRIVACY_UPDATED}</p>
 
       <p>
         This Privacy Policy explains what {BRAND} (&quot;{BRAND},&quot; &quot;we,&quot; &quot;us&quot;) collects when you use {SITE_URL} and any {BRAND} app
@@ -25,6 +25,7 @@ export default function Privacy() {
         <li>We keep the pay numbers from your settlement statements and a fingerprint of the file. We do not keep the file.</li>
         <li>The public only ever sees totals, medians and ranges, and only once enough different drivers have reported on a carrier.</li>
         <li>Carriers never learn who uploaded a statement or who rated them.</li>
+        <li>We count visits ourselves, as daily totals. No advertising trackers, no outside analytics service, no tracking cookies.</li>
         <li>You can delete your account and everything tied to it at any time by contacting us.</li>
       </ul>
 
@@ -53,7 +54,18 @@ export default function Privacy() {
       <p>
         <strong className="text-fg">Technical and anti-fraud information.</strong> When you sign up or upload, we record a salted, one-way hash of your IP
         address. We cannot turn the hash back into your IP address; we use it only to spot patterns such as many new accounts coming from the same
-        network. We also set a login cookie (see Section 7). We do not use advertising trackers, analytics pixels or fingerprinting scripts.
+        network. We also set a login cookie (see Section 7).
+      </p>
+      <p>
+        <strong className="text-fg">Visit counts.</strong> We count visits on our own server, with no outside analytics service and no tracking
+        cookie. When a browser tab first opens the Service, we add one to a daily total for how the visit arrived (for example &quot;instagram&quot;, a
+        search engine, or a link another driver sent) and for the kind of page it started on. Two later steps add to the same totals: opening the
+        sign-up page, and asking for a sign-in code with a phone number that has no account yet. So that one tab is counted once, your browser keeps a
+        short note in that tab&apos;s temporary storage. The note holds only the arrival label, the kind of page and whether the sign-up page was
+        opened, and it is erased when you close the tab. If you are signed in when the tab opens, the visit is also added to a total of returning
+        visits, which does not record which driver it was. We do not store your IP address or anything about your device with these totals, and a
+        total cannot be traced back to you. If you create an account, we save the arrival label and the kind of page with it, so we know which
+        channels bring drivers in. We do not use advertising trackers, third-party analytics, tracking pixels or fingerprinting scripts.
       </p>
       <p>
         <strong className="text-fg">Carrier information.</strong> Carrier names, USDOT numbers, locations, fleet sizes and registration status come from
@@ -83,6 +95,7 @@ export default function Privacy() {
         <li>To calculate carrier rankings and pay comparisons, and to show you how your take-home compares with drivers like you.</li>
         <li>To detect and prevent fraud, abuse, carrier-planted reviews and attempts to game rankings.</li>
         <li>To respond to your requests and to carrier disputes.</li>
+        <li>To count visits and sign-ups, so we can see which channels bring drivers in and where the sign-up steps lose people.</li>
         <li>To operate, secure, debug and improve the Service.</li>
         <li>To comply with law and to enforce our Terms.</li>
       </ul>
@@ -143,6 +156,10 @@ export default function Privacy() {
         personal information in readable form. We do not use advertising, analytics or third-party cookies. You can delete the cookie in your browser at
         any time; you will simply be asked to sign in again.
       </p>
+      <p>
+        Visit counting (Section 1) sets no cookie of its own. It uses a short note in your browser tab&apos;s temporary storage that disappears when
+        the tab is closed.
+      </p>
 
       <h2>8. How long we keep information</h2>
       <ul className="list-disc space-y-2 pl-6">
@@ -158,6 +175,10 @@ export default function Privacy() {
         </li>
         <li>
           <strong className="text-fg">Review records</strong> (approve/reject decisions and notes) are kept as an audit trail of how statements were handled.
+        </li>
+        <li>
+          <strong className="text-fg">Visit totals</strong> are daily counts that identify no one, and we keep them. The arrival label saved with an
+          account is deleted with the account.
         </li>
         <li>
           <strong className="text-fg">After deletion</strong> (Section 9), we may keep file fingerprints and salted IP hashes, which do not identify you, so
@@ -216,9 +237,7 @@ export default function Privacy() {
 
       <h2>14. Contact</h2>
       <p>
-        Privacy questions and requests: {PRIVACY_EMAIL}
-        <br />
-        General questions: {CONTACT_EMAIL}
+        Privacy requests and general questions: {CONTACT_EMAIL}
         <br />
         {LEGAL_ENTITY}, Illinois, United States
       </p>
