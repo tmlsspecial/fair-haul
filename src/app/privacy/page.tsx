@@ -76,7 +76,7 @@ export default function Privacy() {
         channels bring drivers in. We do not use advertising trackers, third-party analytics, tracking pixels or fingerprinting scripts.
       </p>
       <p>
-        <strong className="text-fg">Carrier information.</strong> Carrier names, USDOT numbers, locations, fleet sizes and registration status come from
+        <strong className="text-fg">Carrier information.</strong> Carrier names, USDOT and MC numbers, locations, fleet sizes and registration status come from
         public records published by the Federal Motor Carrier Safety Administration (FMCSA) and from the statements drivers upload. Carrier business
         information is not personal information about you.
       </p>

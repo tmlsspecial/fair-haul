@@ -6,13 +6,19 @@ import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSession, ipHash } from "@/lib/session";
 import { readSettlement, sniffType } from "@/lib/ai";
-import { createUnverifiedCarrier, findCarrierByDot, findCarrierByName } from "@/lib/fmcsa";
+import { createUnverifiedCarrier, findCarrierByDot, findCarrierByMc, findCarrierByName, findCarriers, type CarrierSearch } from "@/lib/fmcsa";
+import { parseCarrierQuery } from "@/lib/carrier-search";
 import { runStatementChecks } from "@/lib/checks";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
 
-/** refused = the statement was turned down and deleted, so the form can't be sent again. */
-export type FormState = { error?: string | null; refused?: boolean };
+export type FormState = {
+  error?: string | null;
+  /** The statement was turned down and deleted, so the form can't be sent again. */
+  refused?: boolean;
+  /** The carriers that match what the driver typed, when they still have to pick one from the list. */
+  carrier?: CarrierSearch & { asked: string };
+};
 
 const MAX_BYTES = 12 * 1024 * 1024;
 
@@ -61,11 +67,12 @@ export async function uploadStatement(_: FormState, form: FormData): Promise<For
   }
   if (!read.isSettlement) return { error: "That doesn't look like a settlement statement. Upload the pay statement your carrier sends you." };
 
-  const carrier = read.dot
-    ? (await findCarrierByDot(read.dot)).carrier
-    : read.carrierName
-      ? await findCarrierByName(read.carrierName)
-      : null;
+  // Who paid: the USDOT number on the statement, else its MC number, else a name we already know.
+  // Whatever this finds, the driver sees the carrier's name on the next step and confirms it.
+  const carrier =
+    (read.dot ? (await findCarrierByDot(read.dot)).carrier : null) ??
+    (read.mc ? await findCarrierByMc(read.mc) : null) ??
+    (read.carrierName ? await findCarrierByName(read.carrierName) : null);
 
   const [st] = await db
     .insert(schema.statements)
@@ -107,30 +114,43 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
   if (!st) redirect("/upload");
   if (st.status !== "pending_confirm") redirect(`/upload/${st.id}/rate`);
 
-  // Carrier: read from the statement, or the DOT the driver typed in.
+  // Carrier: the one read from the statement, or the one the driver picked from a search by name, MC or USDOT number.
   let carrierId = st.carrierId;
   let authorityActive: boolean | null = null;
   let carrierUnverified = false;
-  const typedDot = String(form.get("dot") ?? "").replace(/\D/g, "");
-  if (!carrierId || typedDot) {
-    if (!typedDot) return { error: "Enter your carrier's USDOT number so we know who paid you." };
-    const found = await findCarrierByDot(typedDot);
+  let dot = String(form.get("dot") ?? "").replace(/\D/g, ""); // the carrier picked from the list
+  const typed = String(form.get("carrierQuery") ?? "").trim().slice(0, 80);
+  if (!dot && (typed || !carrierId)) {
+    if (!typed) return { error: "Search for your carrier by name, MC number or USDOT number, then pick it from the list." };
+    // Something was typed but nothing picked: show the matches. The driver confirms a carrier by its name, not by a number alone.
+    const found = await findCarriers(typed);
+    const asked = parseCarrierQuery(typed);
+    if (found.unavailable && !found.hits.length && (asked.kind === "dot" || asked.kind === "number")) {
+      dot = asked.number; // FMCSA can't be reached: take the number as a USDOT number, and the statement is held for review below
+    } else {
+      return { error: found.hits.length ? "Pick your carrier from the list, then continue." : null, carrier: { ...found, asked: typed } };
+    }
+  }
+  if (dot) {
+    const found = await findCarrierByDot(dot);
     if (found.carrier) {
       carrierId = found.carrier.id;
       authorityActive = found.carrier.authorityActive;
     } else if (found.unavailable) {
       // FMCSA is down or not set up yet: keep going, but hold this statement for review.
-      const c = await createUnverifiedCarrier(typedDot, st.carrierNameOnStatement);
+      const c = await createUnverifiedCarrier(dot, st.carrierNameOnStatement);
       carrierId = c.id;
       carrierUnverified = true;
     } else {
       return { error: "We couldn't find that USDOT number. Check it on your truck door or your paperwork." };
     }
-  } else {
+  } else if (carrierId) {
     const [c] = await db.select().from(schema.carriers).where(eq(schema.carriers.id, carrierId)).limit(1);
     authorityActive = c?.authorityActive ?? null;
     carrierUnverified = Boolean(c && !c.isDemo && !c.fmcsaCheckedAt);
   }
+  // Every path above either set the carrier or sent the driver back to the form.
+  if (!carrierId) return { error: "Search for your carrier by name, MC number or USDOT number, then pick it from the list." };
 
   // "Fix something": the driver corrected what we read.
   const editing = form.get("mode") === "fix";

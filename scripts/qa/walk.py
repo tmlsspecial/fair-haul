@@ -212,8 +212,10 @@ class Walk:
             await self.click_submit("Upload and read it")
         await p.wait_for_url("**/confirm")
         await self.shot(f"{tag}-confirm")
-        if await p.locator("#dot").count():  # carrier not found from the statement: the DOT is asked for
-            await p.fill("#dot", "900000001")
+        if await p.locator("#carrierQuery").count():  # carrier not matched from the statement: the driver is asked who paid
+            await p.wait_for_timeout(600)  # the number read from the statement is looked up as the step opens
+            await self.shot(f"{tag}-confirm-who-paid")
+            await p.fill("#carrierQuery", "900000001")
         if fix:
             await p.get_by_role("button", name="Fix something").click()
             await p.wait_for_timeout(200)

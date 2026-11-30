@@ -6,6 +6,7 @@ What truck drivers really take home: verified settlement statements, ranked carr
 
 - **Driver signup**: phone code (Twilio Verify), then a CDL photo read for printed text only (name, class, expiration, state). Class A and Class B are accepted however the state prints the class (Kentucky "DA", Wisconsin "ABCD", "AM" with a motorcycle class); the rule is `commercialClass` in `src/lib/checks.ts`, and a commercial card turned away over its class leaves one line in the server log (a few letters of the class text and the state, nothing else). No face matching, no biometric data. The photo is never saved.
 - **Settlement upload**: photo, screenshot or PDF. AI reads carrier, USDOT, pay week, pay type, miles and pay. Driver confirms or fixes it, then answers three tap questions.
+- **Finding the carrier**: a statement is matched by the USDOT number printed on it, else its MC number, else a name already on the site. When none of that works (or the driver taps Fix something), the driver searches by name, MC number or USDOT number and picks the carrier from a list: carriers already on the site first, then FMCSA's Company Census File, biggest active fleets first. Rules and tests: `src/lib/carrier-search.ts`; lookups: `src/lib/fmcsa.ts`; the search the page calls: `GET /api/carriers/search?q=` (signed-in drivers only, 20 a minute each). End-to-end check: `scripts/qa/carriers.py`.
 - **Automatic checks**: name on statement must match the CDL, gross − deductions = net, miles × rate = mileage pay, duplicate files and duplicate weeks blocked, FMCSA authority check, edited numbers and signs of document editing sent to review, burst holds for sudden waves of uploads from new accounts, many signups from one network flagged.
 - **Payoff screen**: the driver's take-home against drivers like them (same state, equipment and pay type, widening to nationwide when there isn't enough data).
 - **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 4 weeks. A carrier needs 4+ statements from 2+ drivers. Each driver counts once. States without enough data are greyed out.
@@ -66,7 +67,7 @@ With `FAIRHAUL_DEV_MODE=1` and no keys, the phone code is shown on screen and th
    - `FAIRHAUL_DEV_MODE` must be unset or `0`.
    - `SESSION_SECRET`: a long random string (`openssl rand -hex 32`).
    - `ADMIN_PASSWORD`: strong password for `/admin`.
-   - `ANTHROPIC_API_KEY` and `TWILIO_*` are required. The FMCSA carrier check uses the public DOT open-data portal and needs no key (`FMCSA_WEBKEY` and `FMCSA_SOCRATA_APP_TOKEN` are optional).
+   - `ANTHROPIC_API_KEY` and `TWILIO_*` are required. The FMCSA carrier check uses the public DOT open-data portal and needs no key (`FMCSA_WEBKEY` and `FMCSA_SOCRATA_APP_TOKEN` are optional; the token raises the shared request allowance, worth adding once drivers search for carriers every day). `FMCSA_CENSUS_URL` points the lookups at a stand-in file and is only for the local checks; never set it on a live server.
 4. Build command `npm run build`, start command `npm run start` (checks settings, applies database migrations, then starts). Pushes to `main` deploy automatically.
 5. Do **not** run `npm run seed` in production. If demo data ever gets in, `npm run seed:clear` removes it.
 

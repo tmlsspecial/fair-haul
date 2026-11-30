@@ -95,8 +95,9 @@ try {
   console.warn("⚠️  Couldn't reach data.transportation.gov:", e.message);
 }
 
-// Drivers also find their carrier by name or MC number. Those searches read the same file, and a name search has
-// to look through every row, so each check prints how long it took.
+// Drivers also find their carrier by name or MC number (src/lib/carrier-search.ts writes these same two kinds of
+// search). They read the same file, and a name search looks through all 4.4 million rows, so each check prints how
+// long it took. Measured Nov 29, 2026: about 0.1 to 0.5 seconds, and up to 3 seconds for a name nobody searched lately.
 async function censusSearchCheck(label, where, order) {
   const started = Date.now();
   try {
@@ -116,14 +117,6 @@ const nameHas = (word) => `(legal_name like '%${word}%' OR dba_name like '%${wor
 const docketIs = (prefix, n) => [1, 2, 3].map((i) => `(docket${i}prefix='${prefix}' AND docket${i}='${n}')`).join(" OR ");
 await censusSearchCheck("search by MC number", docketIs("MC", "138328"));
 await censusSearchCheck("search by name", `${nameHas("WERNER")} AND ${nameHas("ENTERPRISES")}`, BIGGEST_FIRST);
-// TEMPORARY timing probes (to be removed): the slow cases, to size the timeout.
-await censusSearchCheck("probe: one rare word", nameHas("PAGNALI"), BIGGEST_FIRST);
-await censusSearchCheck("probe: one very common word, biggest first", nameHas("TRUCKING"), BIGGEST_FIRST);
-await censusSearchCheck("probe: one very common word, no order", nameHas("TRUCKING"));
-await censusSearchCheck("probe: bare number as USDOT or docket", "dot_number=1285010 OR docket1='1285010' OR docket2='1285010' OR docket3='1285010'");
-await censusSearchCheck("probe: three words", `${nameHas("SWIFT")} AND ${nameHas("TRANSPORTATION")} AND ${nameHas("ARIZONA")}`, BIGGEST_FIRST);
-await censusSearchCheck("probe: legal name only, common word", "legal_name like '%TRUCKING%'", BIGGEST_FIRST);
-await censusSearchCheck("probe: starts with", "starts_with(legal_name, 'WERNER ENT')", BIGGEST_FIRST);
 
 if (process.env.FMCSA_WEBKEY) {
   try {

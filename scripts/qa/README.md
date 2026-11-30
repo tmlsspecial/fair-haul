@@ -16,6 +16,7 @@ python3 scripts/qa/report.py /tmp/fhshots detail     # sideways scroll, console 
 python3 scripts/qa/probe.py http://localhost:3100 /tmp/fhshots/probe   # hero without JavaScript, phone menu, tap targets
 python3 scripts/qa/sheet.py grid /tmp/sheet.png 390 900 4 /tmp/fhshots/seeded/phone/1*.png   # contact sheet for review
 python3 scripts/qa/visits.py http://localhost:3100 /tmp/fhshots/visits .env.local    # visit counting, end to end
+(cd scripts/qa && python3 carriers.py /tmp/fhshots/carriers ../../.env.local)        # finding a carrier by name, MC or USDOT number
 ```
 
 `walk.py` covers: logged-out pages, sign-up (with its error and loading states), upload, confirm, rating, result,
@@ -27,6 +28,13 @@ owner's Numbers page.
 back, a link opened inside Instagram, and the owner's own visits being left out. It empties the local visit totals
 first, then compares what was stored with what should have been counted. The walk's browser announces itself as
 HeadlessChrome and is treated as a bot, so `walk.py` never adds to the totals; `visits.py` sends a normal user agent.
+
+`carriers.py` checks the carrier finder on the statement step: search by name, MC number, USDOT number and a bare number,
+the pick list, a name read from the statement, changing the carrier under Fix something, FMCSA being down, the page with
+scripts turned off, and the search limit. This machine cannot reach FMCSA, so the script starts its own copy of the app on
+:3102 pointed (through `FMCSA_CENSUS_URL`) at `fmcsa_stub.py`, a stand-in that answers the same requests from a small sample
+shaped like the real file. The real file's answers are checked on every start of the live site instead (see the
+"FMCSA search by name works" lines in the deploy log).
 
 ## Design detector (optional)
 

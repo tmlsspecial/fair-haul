@@ -27,6 +27,7 @@ Rankings come only from real settlement statements by verified drivers, never fr
 - Sign-up: phone code, then a CDL photo (read for name, class, state and expiration only; no face matching; the photo is deleted), then the driver picks their equipment. Class A and Class B holders are let in, however their state prints the class (Kentucky prints "DA"). When no class is found the driver is told we could not read it, never that they hold the wrong class.
 - Upload: snap or upload a settlement (PDF, photo or screenshot); AI reads it; the driver confirms or fixes it; then answers five quick taps (pay as promised, home time, detention, layovers, equipment); then sees how their pay compares.
 - Give-to-get: signing up unlocks the rankings; uploading one statement unlocks carrier take-home pay.
+- When a statement doesn't give us the carrier, the driver finds it by name, MC number or USDOT number and picks it from a list (decided Nov 29, 2026, after the owner's own test: a statement with no company name on it offered only a USDOT box). A carrier is always confirmed by its name on screen, never by a typed number alone, except while FMCSA can't be reached: then a typed USDOT number is taken and the statement is held for review.
 - Owner review queue at /admin for flagged statements.
 - Marketing: weekly positive-only Top 10 posts on Instagram tagging carriers (template is later work).
 

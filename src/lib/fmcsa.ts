@@ -1,7 +1,20 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ilike, or } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { companyKey } from "./names";
 import { hasFmcsaWebkey } from "./env";
+import {
+  CENSUS_FIELDS,
+  censusDockets,
+  censusInt,
+  censusWhere,
+  dropShortWords,
+  hitFromCensus,
+  parseCarrierQuery,
+  sortHits,
+  type CarrierHit,
+  type CarrierQuery,
+  type CensusRow,
+} from "./carrier-search";
 
 export type CarrierLookup = {
   found: boolean;
@@ -18,6 +31,8 @@ type FmcsaRecord = {
   city: string | null;
   authorityActive: boolean | null;
   powerUnits: number | null;
+  /** The carrier's MC number (digits), when the source lists one. */
+  mc: string | null;
 };
 
 /**
@@ -25,36 +40,19 @@ type FmcsaRecord = {
  * https://data.transportation.gov/d/az4n-8mr2 — refreshed daily from a 24-hour-old database.
  * Optional FMCSA_SOCRATA_APP_TOKEN raises the rate limit (free signup on data.transportation.gov).
  */
-const CENSUS_URL = "https://data.transportation.gov/resource/az4n-8mr2.json";
+// FMCSA_CENSUS_URL points the lookups at a stand-in copy of the file. Only the local checks in scripts/qa set it.
+const CENSUS_URL = process.env.FMCSA_CENSUS_URL || "https://data.transportation.gov/resource/az4n-8mr2.json";
 
-type CensusRow = {
-  dot_number?: string | number;
-  legal_name?: string;
-  dba_name?: string;
-  phy_city?: string;
-  phy_state?: string;
-  status_code?: string; // "A" active, "I" inactive
-  power_units?: string | number;
-  carrier_operation?: string; // "A" interstate, "B" intrastate hazmat, "C" intrastate non-hazmat
-};
-
-function toInt(v: string | number | undefined | null): number | null {
-  if (v === undefined || v === null || v === "") return null;
-  const n = typeof v === "number" ? v : parseInt(String(v).replace(/\D/g, ""), 10);
-  return Number.isFinite(n) ? n : null;
+function censusHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (process.env.FMCSA_SOCRATA_APP_TOKEN) headers["X-App-Token"] = process.env.FMCSA_SOCRATA_APP_TOKEN;
+  return headers;
 }
 
 async function fetchCensus(dot: string): Promise<FmcsaRecord | null | "unavailable"> {
-  const params = new URLSearchParams({
-    dot_number: dot,
-    $select: "dot_number,legal_name,dba_name,phy_city,phy_state,status_code,power_units,carrier_operation",
-    $limit: "1",
-  });
-  const headers: Record<string, string> = { Accept: "application/json" };
-  if (process.env.FMCSA_SOCRATA_APP_TOKEN) headers["X-App-Token"] = process.env.FMCSA_SOCRATA_APP_TOKEN;
-
+  const params = new URLSearchParams({ dot_number: dot, $select: CENSUS_FIELDS, $limit: "1" });
   const res = await fetch(`${CENSUS_URL}?${params}`, {
-    headers,
+    headers: censusHeaders(),
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
@@ -69,7 +67,8 @@ async function fetchCensus(dot: string): Promise<FmcsaRecord | null | "unavailab
     city: r.phy_city?.trim() || null,
     // The census file says whether the USDOT record is active, not whether operating authority is granted.
     authorityActive: r.status_code ? r.status_code.trim().toUpperCase() === "A" : null,
-    powerUnits: toInt(r.power_units),
+    powerUnits: censusInt(r.power_units),
+    mc: censusDockets(r).find((d) => d.startsWith("MC "))?.slice(3) ?? null,
   };
 }
 
@@ -104,6 +103,7 @@ async function fetchQcMobile(dot: string): Promise<FmcsaRecord | null> {
       city: c.phyCity ?? null,
       authorityActive: c.allowedToOperate ? c.allowedToOperate === "Y" : null,
       powerUnits: c.totalPowerUnits ?? null,
+      mc: null,
     };
   } catch {
     return null;
@@ -142,6 +142,8 @@ export async function findCarrierByDot(dotRaw: string): Promise<CarrierLookup> {
       authorityActive: record.authorityActive,
       powerUnits: record.powerUnits,
       fmcsaCheckedAt: new Date(),
+      // Only when the source lists one, so a lookup without it never wipes an MC number we already hold.
+      ...(record.mc ? { mc: record.mc } : {}),
     };
     const [row] = await db
       .insert(schema.carriers)
@@ -153,6 +155,99 @@ export async function findCarrierByDot(dotRaw: string): Promise<CarrierLookup> {
     console.error("FMCSA lookup failed", e);
     return existing ? { found: true, carrier: existing } : { found: false, carrier: null, unavailable: true };
   }
+}
+
+/** Biggest active fleets first: a driver is likelier to work for one, and it puts the well-known name on top. */
+const BIGGEST_FIRST = "status_code ASC, power_units::number DESC";
+
+/** Rows of the census file that match. "unavailable" = FMCSA could not be asked, which is not the same as no match. */
+async function searchCensus(q: CarrierQuery, limit: number, ordered = true): Promise<CensusRow[] | "unavailable"> {
+  const where = censusWhere(q);
+  if (!where) return [];
+  const params = new URLSearchParams({ $select: CENSUS_FIELDS, $where: where, $limit: String(limit) });
+  if (ordered) params.set("$order", BIGGEST_FIRST);
+  const res = await fetch(`${CENSUS_URL}?${params}`, { headers: censusHeaders(), cache: "no-store", signal: AbortSignal.timeout(8000) });
+  if (res.ok) return (await res.json()) as CensusRow[];
+  // The sort turns the fleet size, which the file holds as text, into a number. If an odd value ever makes that
+  // fail, the same search without the sort still finds the carrier.
+  if (ordered && res.status >= 400 && res.status < 500 && res.status !== 429) return searchCensus(q, limit, false);
+  console.error("FMCSA search failed", res.status);
+  return "unavailable";
+}
+
+async function censusHits(q: CarrierQuery, limit: number): Promise<CarrierHit[] | "unavailable"> {
+  try {
+    let rows = await searchCensus(q, limit);
+    const again = Array.isArray(rows) && rows.length === 0 ? dropShortWords(q) : null;
+    if (again) rows = await searchCensus(again, limit);
+    if (rows === "unavailable") return rows;
+    return sortHits(rows.map(hitFromCensus).filter((h): h is CarrierHit => h !== null));
+  } catch (e) {
+    console.error("FMCSA search failed", e);
+    return "unavailable";
+  }
+}
+
+/** Carriers already on the site that match. They still show when FMCSA cannot be reached. */
+async function knownCarriers(q: CarrierQuery): Promise<CarrierHit[]> {
+  const c = schema.carriers;
+  const where =
+    q.kind === "dot"
+      ? eq(c.dot, q.number)
+      : q.kind === "docket"
+        ? q.prefix === "MC"
+          ? eq(c.mc, q.number)
+          : null
+        : q.kind === "number"
+          ? or(eq(c.dot, q.number), eq(c.mc, q.number))
+          : q.kind === "name"
+            ? and(...q.words.map((w) => ilike(c.legalName, `%${w}%`)))
+            : null;
+  if (!where) return [];
+  const rows = await db.select().from(c).where(where).orderBy(c.legalName).limit(5);
+  return rows.map((r) => ({
+    dot: r.dot,
+    name: r.legalName,
+    dba: null,
+    city: r.city,
+    state: r.state,
+    active: r.authorityActive,
+    trucks: r.powerUnits,
+    dockets: r.mc ? [`MC ${r.mc}`] : [],
+  }));
+}
+
+export type CarrierSearch = {
+  hits: CarrierHit[];
+  /** There were more matches than the ones listed. */
+  more: boolean;
+  /** FMCSA could not be asked, so the list may be missing carriers. */
+  unavailable: boolean;
+  /** False when the text was nothing to search for (empty, one letter, only "Inc"). */
+  understood: boolean;
+};
+
+/**
+ * Find carriers by name, MC number or USDOT number: the ones already on the site first, then FMCSA's list
+ * (every registered carrier, about 4.4 million records).
+ */
+export async function findCarriers(raw: string, shown = 10): Promise<CarrierSearch> {
+  const q = parseCarrierQuery(raw);
+  if (q.kind === "none") return { hits: [], more: false, unavailable: false, understood: false };
+
+  const [known, census] = await Promise.all([knownCarriers(q), censusHits(q, shown * 3)]);
+  const listed = census === "unavailable" ? [] : census;
+  // A carrier we hold shows with FMCSA's details when FMCSA has it: they are fresher and include the docket numbers.
+  const fresh = new Map(listed.map((h) => [h.dot, h]));
+  const ours = new Set(known.map((h) => h.dot));
+  const all = [...known.map((h) => fresh.get(h.dot) ?? h), ...listed.filter((h) => !ours.has(h.dot))];
+  return { hits: all.slice(0, shown), more: all.length > shown, unavailable: census === "unavailable", understood: true };
+}
+
+/** A statement that prints an MC number but no USDOT number: the carrier, when exactly one holds that MC number. */
+export async function findCarrierByMc(mcRaw: string) {
+  const found = await findCarriers(`MC ${mcRaw.replace(/\D/g, "")}`);
+  return found.hits.length === 1 ? (await findCarrierByDot(found.hits[0].dot)).carrier : null;
 }
 
 /** Fallback when a statement has no DOT printed: match the company name against carriers we already know. */

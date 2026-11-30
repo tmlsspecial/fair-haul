@@ -30,7 +30,18 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
   if (!row) notFound();
   if (row.st.status !== "pending_confirm") redirect(`/upload/${id}/rate`);
   const { st, carrier } = row;
-  const dotOnStatement = (st.extracted as { dotOnStatement?: string | null } | null)?.dotOnStatement ?? null;
+  const read = (st.extracted ?? {}) as { dotOnStatement?: string | null; mc?: string | null };
+  const dotOnStatement = read.dotOnStatement ?? null;
+  const mcOnStatement = read.mc ?? null;
+  // No carrier matched: start the search with the best thing we read, and say why we are asking.
+  const carrierPrefill = carrier ? "" : dotOnStatement ? `USDOT ${dotOnStatement}` : mcOnStatement ? `MC ${mcOnStatement}` : st.carrierNameOnStatement ?? "";
+  const carrierHelp = dotOnStatement
+    ? `We read USDOT ${dotOnStatement} on your statement but couldn't match it. Check it, or search by name or MC number.`
+    : mcOnStatement
+      ? `We read MC ${mcOnStatement} on your statement but couldn't match it. Check it, or search by name or USDOT number.`
+      : st.carrierNameOnStatement
+        ? `We read “${st.carrierNameOnStatement}” on your statement. Pick the right company, or search by MC or USDOT number.`
+        : "We couldn't read the carrier on your statement. Search by name, MC number or USDOT number.";
 
   const lines: [string, React.ReactNode][] = [
     [
@@ -47,7 +58,7 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
             <div className="text-[13px] text-muted">USDOT {carrier.dot}</div>
           )
         ) : (
-          <div className="text-[13px] text-muted">{dotOnStatement ? "Check the USDOT number below" : "Enter the USDOT number below"}</div>
+          <div className="text-[13px] text-muted">Find your carrier below</div>
         )}
       </div>,
     ],
@@ -65,8 +76,9 @@ export default async function ConfirmPage({ params }: { params: Promise<{ id: st
       </div>
       <ConfirmForm
         id={st.id}
-        needsDot={!carrier}
-        dotOnStatement={dotOnStatement}
+        needsCarrier={!carrier}
+        carrierPrefill={carrierPrefill}
+        carrierHelp={carrierHelp}
         carrierLabel={carrier?.legalName ?? null}
         payPeriodEnd={st.payPeriodEnd}
         payType={st.payType}
