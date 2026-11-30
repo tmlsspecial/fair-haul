@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RULES } from "@/lib/rankings";
+import { RUN_BY_CARRIER } from "@/lib/legal";
 import { ArrowRightIcon } from "./icons";
 import { ShareSite } from "./share-site";
 
@@ -70,7 +71,7 @@ export function PrivacySection() {
       <div className="mx-auto flex max-w-[1120px] flex-col gap-12 px-6 py-24 md:py-28">
         <div className="flex max-w-[720px] flex-col gap-4">
           <h2 className="section-title">What happens to your settlement</h2>
-          <p className="text-[18px] leading-relaxed text-muted">Your carrier never finds out you uploaded. Here is exactly what we keep, what we throw away, and what nobody sees.</p>
+          <p className="text-[18px] leading-relaxed text-muted">{RUN_BY_CARRIER ? "We never tell a carrier who uploaded." : "Your carrier never finds out you uploaded."} Here is exactly what we keep, what we throw away, and what nobody sees.</p>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-8 border-t border-line-2">
           {cols.map(([title, items]) => (

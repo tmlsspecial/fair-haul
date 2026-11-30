@@ -8,6 +8,7 @@ import {
   LAST_UPDATED,
   LEGAL_ENTITY,
   OWNER_CARRIER,
+  RUN_BY_CARRIER,
   SITE_URL,
   VENUE_COUNTY,
 } from "@/lib/legal";
@@ -111,11 +112,21 @@ export default function Terms() {
       </p>
 
       <h2>8. Ownership disclosure</h2>
-      <p>
-        The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. To keep the Service fair: {OWNER_CARRIER} is never promoted, advertised,
-        featured or recommended on the Service; it has no access to any information other carriers do not have; its figures are calculated by the same
-        rules as everyone else&apos;s; and drivers may upload statements and rate {OWNER_CARRIER} exactly as they may any other carrier.
-      </p>
+      {RUN_BY_CARRIER ? (
+        <p>
+          {BRAND} is owned and operated by {OWNER_CARRIER}, which is also a motor carrier. To keep the Service fair: {OWNER_CARRIER} is never
+          promoted, advertised, featured or recommended on the Service; its figures are calculated by the same rules as everyone else&apos;s; drivers
+          may upload statements and rate {OWNER_CARRIER} exactly as they may any other carrier; and what drivers give the Service is not used in{" "}
+          {OWNER_CARRIER}&apos;s own trucking operation. Section 6 of the <Link href="/privacy#ownership">Privacy Policy</Link> explains what this
+          means if you drive for {OWNER_CARRIER}.
+        </p>
+      ) : (
+        <p>
+          The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. To keep the Service fair: {OWNER_CARRIER} is never promoted, advertised,
+          featured or recommended on the Service; it has no access to any information other carriers do not have; its figures are calculated by the
+          same rules as everyone else&apos;s; and drivers may upload statements and rate {OWNER_CARRIER} exactly as they may any other carrier.
+        </p>
+      )}
 
       <h2>9. Rules of use</h2>
       <p>You may not:</p>

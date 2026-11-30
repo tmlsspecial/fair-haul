@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DocPage } from "@/components/doc-page";
-import { BRAND, CONTACT_EMAIL, LEGAL_ENTITY, OWNER_CARRIER, PRIVACY_EMAIL, PRIVACY_UPDATED, SITE_URL } from "@/lib/legal";
+import { BRAND, CONTACT_EMAIL, LEGAL_ENTITY, OWNER_CARRIER, PRIVACY_EMAIL, PRIVACY_UPDATED, RUN_BY_CARRIER, SITE_URL } from "@/lib/legal";
 
 export const metadata = { title: "Privacy Policy" };
 
@@ -12,19 +12,27 @@ export default function Privacy() {
       <p>
         This Privacy Policy explains what {BRAND} (&quot;{BRAND},&quot; &quot;we,&quot; &quot;us&quot;) collects when you use {SITE_URL} and any {BRAND} app
         (together, the &quot;Service&quot;), why we collect it, who can see it, and the choices you have. {BRAND} is operated by {LEGAL_ENTITY}, an Illinois
-        company. By using the Service you agree to this Policy and to our <Link href="/terms">Terms of Service</Link>.
+        company.{RUN_BY_CARRIER ? " That company is also a trucking carrier; Section 6 explains what that means for you." : ""} By using the Service you agree to this Policy and to our <Link href="/terms">Terms of Service</Link>.
       </p>
 
       <h2>The short version</h2>
       <ul className="list-disc space-y-2 pl-6">
-        <li>We need your phone number to sign you in. It is never shown to anyone, never sold, and never given to carriers.</li>
+        {RUN_BY_CARRIER ? (
+          <li>
+            <strong className="text-fg">Know who runs this.</strong> {BRAND} is run by {LEGAL_ENTITY}, which is also a trucking carrier.{" "}
+            <Link href="#ownership">Section 6</Link> explains what that changes for you and what it does not.
+          </li>
+        ) : null}
+        <li>
+          We need your phone number to sign you in. It is never shown to anyone, never sold, and never given to {RUN_BY_CARRIER ? "other " : ""}carriers.
+        </li>
         <li>
           We read the printed text on your CDL (name, class, expiration, issuing state) to confirm you are a real driver. We never scan your face, never
           create any biometric data, never keep your license number, and the photo is discarded as soon as it has been read.
         </li>
         <li>We keep the pay numbers from your settlement statements and a fingerprint of the file. We do not keep the file.</li>
         <li>The public only ever sees totals, medians and ranges, and only once enough different drivers have reported on a carrier.</li>
-        <li>Carriers never learn who uploaded a statement or who rated them.</li>
+        <li>{RUN_BY_CARRIER ? "Other carriers" : "Carriers"} never learn who uploaded a statement or who rated them.</li>
         <li>We count visits ourselves, as daily totals. No advertising trackers, no outside analytics service, no tracking cookies.</li>
         <li>You can delete your account and everything tied to it at any time by contacting us.</li>
       </ul>
@@ -131,6 +139,7 @@ export default function Privacy() {
         <li>
           <strong className="text-fg">Carriers.</strong> A carrier can see the same aggregate figures the public sees and can reply to ratings and dispute a
           statement. Carriers are never told who uploaded a statement or submitted a rating, and we do not disclose that information in a dispute.
+          {RUN_BY_CARRIER ? " The company that runs the Service is covered in Section 6." : ""}
         </li>
         <li>
           <strong className="text-fg">Legal.</strong> If required by a valid subpoena, court order or other legal process, or to protect the rights, safety
@@ -143,12 +152,40 @@ export default function Privacy() {
         </li>
       </ul>
 
-      <h2>6. Ownership disclosure</h2>
-      <p>
-        The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. {OWNER_CARRIER} receives no special treatment: it is never promoted,
-        advertised or featured on the Service, cannot see any information other carriers cannot see, and cannot block drivers from uploading
-        statements about it. Nothing in this Policy gives {OWNER_CARRIER} or any other carrier access to your personal information.
-      </p>
+      <h2 id="ownership" className="scroll-mt-24">
+        6. Ownership disclosure
+      </h2>
+      {RUN_BY_CARRIER ? (
+        <>
+          <p>
+            {BRAND} is owned and operated by {OWNER_CARRIER}, an Illinois company that is also a motor carrier. That is a conflict of interest, and
+            you should know about it before you upload anything. This is how we handle it:
+          </p>
+          <ul className="list-disc space-y-2 pl-6">
+            <li>
+              {OWNER_CARRIER} is never promoted, advertised or featured on the Service, and its figures are calculated by the same rules as every
+              other carrier&apos;s.
+            </li>
+            <li>It cannot block or remove statements or ratings about itself. Its drivers may upload and rate it like any other carrier.</li>
+            <li>
+              What you give {BRAND} is used only to run {BRAND}. {OWNER_CARRIER}&apos;s own trucking operation does not use it: not to hire,
+              recruit or dispatch, and not for any decision about a driver.
+            </li>
+            <li>
+              <strong className="text-fg">If you drive for {OWNER_CARRIER}:</strong> the company that runs this Service is your carrier. The people
+              who run {BRAND} can see which account uploaded a statement, so the promise that your carrier never learns who uploaded cannot fully
+              apply to you. Your uploads and ratings are never used in any decision about your work or your pay.
+            </li>
+            <li>{BRAND} is planned to move to a company of its own. When it does, we will update this Policy.</li>
+          </ul>
+        </>
+      ) : (
+        <p>
+          The owner of {BRAND} also owns {OWNER_CARRIER}, a motor carrier. {OWNER_CARRIER} receives no special treatment: it is never promoted,
+          advertised or featured on the Service, cannot see any information other carriers cannot see, and cannot block drivers from uploading
+          statements about it. Nothing in this Policy gives {OWNER_CARRIER} or any other carrier access to your personal information.
+        </p>
+      )}
 
       <h2>7. Cookies</h2>
       <p>

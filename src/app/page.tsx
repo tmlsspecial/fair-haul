@@ -10,6 +10,7 @@ import { Faq } from "@/components/faq";
 import { StateMap } from "@/components/state-map";
 import { driverHasVerifiedStatement, verifiedDriverCount, FOUNDING_LIMIT, EQUIPMENT, EQUIPMENT_KEYS, equipmentText, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
+import { RUN_BY_CARRIER } from "@/lib/legal";
 import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
 import { getSession } from "@/lib/session";
 
@@ -34,7 +35,17 @@ export default async function Home() {
   const faq = [
     {
       q: "Will my carrier find out I uploaded?",
-      a: <>No. Your name, your phone number and which statements are yours are never shown to anyone. Carriers see only rounded figures for their drivers together, and nothing until at least {RULES.minDrivers} drivers have uploaded.</>,
+      a: (
+        <>
+          No. Your name, your phone number and which statements are yours are never shown to anyone. Carriers see only rounded figures for their drivers together, and nothing until at least {RULES.minDrivers} drivers have uploaded.
+          {RUN_BY_CARRIER ? (
+            <>
+              {" "}
+              The one exception is drivers at the company that runs FAIR HAUL: see <Link href="/privacy#ownership" className="underline decoration-1 underline-offset-4">who runs FAIR HAUL</Link>.
+            </>
+          ) : null}
+        </>
+      ),
     },
     {
       q: "Why do you need a photo of my CDL?",

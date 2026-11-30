@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { StepShell, Progress, Note } from "@/components/site";
 import { getSession } from "@/lib/session";
 import { getDriver } from "@/lib/data";
+import { RUN_BY_CARRIER } from "@/lib/legal";
 import { PhoneForm } from "./forms";
 
 export const metadata = { title: "Sign up or log in" };
@@ -25,7 +26,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         </div>
       ) : null}
       <PhoneForm />
-      <Note>Your number is only used to sign in. We never share it, and your carrier never sees it.</Note>
+      <Note>{RUN_BY_CARRIER ? "Your number is only used to sign in. We never share it with any carrier." : "Your number is only used to sign in. We never share it, and your carrier never sees it."}</Note>
     </StepShell>
   );
 }
