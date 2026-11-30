@@ -95,6 +95,36 @@ try {
   console.warn("⚠️  Couldn't reach data.transportation.gov:", e.message);
 }
 
+// Drivers also find their carrier by name or MC number. Those searches read the same file, and a name search has
+// to look through every row, so each check prints how long it took.
+async function censusSearchCheck(label, where, order) {
+  const started = Date.now();
+  try {
+    const params = new URLSearchParams({ $select: "dot_number,legal_name", $where: where, $limit: "5" });
+    if (order) params.set("$order", order);
+    const res = await fetch(`https://data.transportation.gov/resource/az4n-8mr2.json?${params}`, { signal: timeout() });
+    const ms = Date.now() - started;
+    if (!res.ok) return console.warn(`⚠️  FMCSA ${label} returned HTTP ${res.status} after ${ms} ms.`);
+    const rows = await res.json();
+    console.log(`✅ FMCSA ${label} works (${rows.length} found in ${ms} ms${rows[0]?.legal_name ? `, first: ${rows[0].legal_name}` : ""}).`);
+  } catch (e) {
+    console.warn(`⚠️  FMCSA ${label} failed after ${Date.now() - started} ms:`, e.message);
+  }
+}
+const BIGGEST_FIRST = "status_code ASC, power_units::number DESC";
+const nameHas = (word) => `(legal_name like '%${word}%' OR dba_name like '%${word}%')`;
+const docketIs = (prefix, n) => [1, 2, 3].map((i) => `(docket${i}prefix='${prefix}' AND docket${i}='${n}')`).join(" OR ");
+await censusSearchCheck("search by MC number", docketIs("MC", "138328"));
+await censusSearchCheck("search by name", `${nameHas("WERNER")} AND ${nameHas("ENTERPRISES")}`, BIGGEST_FIRST);
+// TEMPORARY timing probes (to be removed): the slow cases, to size the timeout.
+await censusSearchCheck("probe: one rare word", nameHas("PAGNALI"), BIGGEST_FIRST);
+await censusSearchCheck("probe: one very common word, biggest first", nameHas("TRUCKING"), BIGGEST_FIRST);
+await censusSearchCheck("probe: one very common word, no order", nameHas("TRUCKING"));
+await censusSearchCheck("probe: bare number as USDOT or docket", "dot_number=1285010 OR docket1='1285010' OR docket2='1285010' OR docket3='1285010'");
+await censusSearchCheck("probe: three words", `${nameHas("SWIFT")} AND ${nameHas("TRANSPORTATION")} AND ${nameHas("ARIZONA")}`, BIGGEST_FIRST);
+await censusSearchCheck("probe: legal name only, common word", "legal_name like '%TRUCKING%'", BIGGEST_FIRST);
+await censusSearchCheck("probe: starts with", "starts_with(legal_name, 'WERNER ENT')", BIGGEST_FIRST);
+
 if (process.env.FMCSA_WEBKEY) {
   try {
     // Optional QCMobile key: confirm it is accepted.
