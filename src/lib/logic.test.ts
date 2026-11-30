@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { namesMatch, companyKey } from "./names";
-import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext } from "./checks";
+import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext, commercialClass, classLogNote } from "./checks";
 import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, windowStart, type StatementRow } from "./rankings";
 import { plural } from "./stats";
 
@@ -88,6 +88,85 @@ describe("checkCdl", () => {
     expect(checkCdl({ ...cdl, licenseClass: "B" }, new Date("2026-11-27")).rejectReason).toBeNull();
     expect(checkCdl({ ...cdl, licenseClass: "C" }).rejectReason).toMatch(/Class A and Class B/);
     expect(checkCdl({ ...cdl, expires: "2020-01-01" }).rejectReason).toMatch(/expired/);
+  });
+  it("accepts a class printed together with other letters, as Kentucky and motorcycle states do", () => {
+    // Kentucky prints "DA": operator class D plus commercial class A. Many states print "AM": class A plus motorcycle.
+    for (const printed of ["DA", "DB", "AM", "BM", "Class A", "CDL-A"])
+      expect(checkCdl({ ...cdl, licenseClass: printed }, new Date("2026-11-27")).rejectReason, printed).toBeNull();
+  });
+  it("accepts a card that lists every class the driver holds", () => {
+    // Wisconsin prints the whole run: "ABCD" is a class A holder, "BCDM" a class B holder who also rides a motorcycle.
+    for (const printed of ["ABCD", "ABCDM", "BCD", "BCDM"])
+      expect(checkCdl({ ...cdl, licenseClass: printed }, new Date("2026-11-27")).rejectReason, printed).toBeNull();
+  });
+  it("does not take 'no class' for class A", () => {
+    for (const printed of ["N/A", "NA", "n/a", "none", "unknown"])
+      expect(checkCdl({ ...cdl, licenseClass: printed }, new Date("2026-11-27")).rejectReason, printed).not.toBeNull();
+  });
+  it("still turns away class C, however it is printed", () => {
+    for (const printed of ["C", "DC", "CM", "CD"])
+      expect(checkCdl({ ...cdl, licenseClass: printed }, new Date("2026-11-27")).rejectReason, printed).toBe(
+        "FAIR HAUL is for Class A and Class B CDL holders right now.",
+      );
+  });
+  it("says it could not read the class, instead of telling a driver what they hold, when no class A, B or C is found", () => {
+    // The card may be an ordinary license, or a class A printed in a way we have not seen. We only know we did not find it.
+    for (const printed of ["D", "DM", "Class D", "E", "", null, "N/A", "unknown", "A - Combination vehicle"])
+      expect(checkCdl({ ...cdl, licenseClass: printed }, new Date("2026-11-27")).rejectReason, String(printed)).toBe(
+        "We couldn't read a Class A or Class B on that license. If you hold one, try again with the whole card in the photo and no glare.",
+      );
+  });
+});
+
+describe("commercialClass", () => {
+  it("finds the commercial class inside the class as a state prints it", () => {
+    expect(commercialClass("A")).toBe("A");
+    expect(commercialClass("b")).toBe("B");
+    expect(commercialClass("DA")).toBe("A");
+    expect(commercialClass("DB")).toBe("B");
+    expect(commercialClass("DC")).toBe("C");
+    expect(commercialClass("AM")).toBe("A");
+    expect(commercialClass(" Class A ")).toBe("A");
+    expect(commercialClass("CLASSB")).toBe("B");
+    expect(commercialClass("CDL-A")).toBe("A");
+    expect(commercialClass("Commercial B")).toBe("B");
+  });
+  it("reads a run of classes, and a class with words or a motorcycle class beside it", () => {
+    expect(commercialClass("ABCD")).toBe("A");
+    expect(commercialClass("ABCDM")).toBe("A");
+    expect(commercialClass("BCDM")).toBe("B");
+    expect(commercialClass("CD")).toBe("C");
+    expect(commercialClass("A M1")).toBe("A");
+    expect(commercialClass("D A")).toBe("A");
+    expect(commercialClass("A and M")).toBe("A");
+    expect(commercialClass("Class A CDL")).toBe("A");
+    expect(commercialClass("Commercial Driver's License B")).toBe("B");
+    expect(commercialClass("Chauffeur A")).toBe("A");
+  });
+  it("does not guess when the text is not a class", () => {
+    // "N/A" must never be read as class A, and letters no US state uses for a class mean we do not know what it says.
+    for (const printed of ["N/A", "NA", "n/a", "None", "unknown", "Non-CDL C", "Non-CDL A", "Not a CDL", "AZ", "Operator", "?", "12"])
+      expect(commercialClass(printed), printed).toBeNull();
+  });
+  it("returns null when no commercial class is there", () => {
+    expect(commercialClass("D")).toBeNull();
+    expect(commercialClass("DM")).toBeNull();
+    expect(commercialClass("Class D")).toBeNull();
+    expect(commercialClass("Non-commercial A")).toBeNull();
+    expect(commercialClass("")).toBeNull();
+    expect(commercialClass(null)).toBeNull();
+    expect(commercialClass("not readable")).toBeNull();
+  });
+});
+
+describe("classLogNote", () => {
+  it("keeps only a few letters, so a server log can never hold a number, a name or an address", () => {
+    expect(classLogNote("DA")).toBe("DA");
+    expect(classLogNote("A M1")).toBe("A M");
+    expect(classLogNote("D 123-456-789")).toBe("D");
+    expect(classLogNote("JOHN ROBERT SMITH 123 MAIN ST")).toBe("JOHN ROB");
+    expect(classLogNote(null)).toBe("(blank)");
+    expect(classLogNote("  ")).toBe("(blank)");
   });
 });
 

@@ -24,7 +24,7 @@ Rankings come only from real settlement statements by verified drivers, never fr
 
 ## Operating Context
 
-- Sign-up: phone code, then a CDL photo (read for name, class, state and expiration only; no face matching; the photo is deleted), then the driver picks their equipment.
+- Sign-up: phone code, then a CDL photo (read for name, class, state and expiration only; no face matching; the photo is deleted), then the driver picks their equipment. Class A and Class B holders are let in, however their state prints the class (Kentucky prints "DA"). When no class is found the driver is told we could not read it, never that they hold the wrong class.
 - Upload: snap or upload a settlement (PDF, photo or screenshot); AI reads it; the driver confirms or fixes it; then answers five quick taps (pay as promised, home time, detention, layovers, equipment); then sees how their pay compares.
 - Give-to-get: signing up unlocks the rankings; uploading one statement unlocks carrier take-home pay.
 - Owner review queue at /admin for flagged statements.

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { hasAi, requireConfigured } from "./env";
-import type { CdlRead } from "./checks";
+import { classLogNote, commercialClass, type CdlRead } from "./checks";
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"] as const;
 export type AcceptedType = (typeof ACCEPTED_TYPES)[number];
@@ -45,7 +45,7 @@ Return only JSON with these keys:
 {
   "is_commercial_drivers_license": boolean,   // front side of a US commercial driver's license (CDL)
   "full_name": string | null,                 // as printed, e.g. "JOHN ROBERT SMITH"
-  "license_class": string | null,             // "A", "B" or "C"
+  "license_class": string | null,             // exactly as printed next to CLASS, e.g. "A", "B", "AM", "DA"
   "expiration_date": string | null,           // YYYY-MM-DD
   "issuing_state": string | null,             // 2-letter code
   "signs_of_digital_editing": boolean,        // mismatched fonts, pasted text, cloned areas
@@ -77,10 +77,17 @@ export async function readCdl(bytes: Buffer, mime: AcceptedType, devName?: strin
     };
   }
   const r = CdlSchema.parse(await ask(bytes, mime, CDL_PROMPT));
+  // States print the class differently ("A", "AM", Kentucky's "DA"), so the card's own text is read first and the
+  // commercial class is worked out from it here.
+  const licenseClass = commercialClass(r.license_class);
+  // A commercial card we turn away over its class is worth one line in the log, so a way of printing the class that we
+  // do not know yet shows up. The line holds a few letters of the class text and the state: no name, no number.
+  if (r.is_commercial_drivers_license && licenseClass !== "A" && licenseClass !== "B")
+    console.warn("CDL class not accepted", { printed: classLogNote(r.license_class), state: r.issuing_state?.trim().toUpperCase().slice(0, 2) || null });
   return {
     isCdl: r.is_commercial_drivers_license,
     fullName: r.full_name?.trim() || null,
-    licenseClass: r.license_class?.trim().toUpperCase() || null,
+    licenseClass,
     expires: isoDate(r.expiration_date),
     state: r.issuing_state?.trim().toUpperCase().slice(0, 2) || null,
     looksEdited: r.signs_of_digital_editing,

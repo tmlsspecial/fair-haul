@@ -4,7 +4,7 @@ What truck drivers really take home: verified settlement statements, ranked carr
 
 ## What works today
 
-- **Driver signup**: phone code (Twilio Verify), then a CDL photo read for printed text only (name, class A, expiration, state). No face matching, no biometric data. The photo is never saved.
+- **Driver signup**: phone code (Twilio Verify), then a CDL photo read for printed text only (name, class, expiration, state). Class A and Class B are accepted however the state prints the class (Kentucky "DA", Wisconsin "ABCD", "AM" with a motorcycle class); the rule is `commercialClass` in `src/lib/checks.ts`, and a commercial card turned away over its class leaves one line in the server log (a few letters of the class text and the state, nothing else). No face matching, no biometric data. The photo is never saved.
 - **Settlement upload**: photo, screenshot or PDF. AI reads carrier, USDOT, pay week, pay type, miles and pay. Driver confirms or fixes it, then answers three tap questions.
 - **Automatic checks**: name on statement must match the CDL, gross − deductions = net, miles × rate = mileage pay, duplicate files and duplicate weeks blocked, FMCSA authority check, edited numbers and signs of document editing sent to review, burst holds for sudden waves of uploads from new accounts, many signups from one network flagged.
 - **Payoff screen**: the driver's take-home against drivers like them (same state, equipment and pay type, widening to nationwide when there isn't enough data).
