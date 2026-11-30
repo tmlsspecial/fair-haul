@@ -3,6 +3,7 @@ import { and, desc, eq, gt } from "drizzle-orm";
 import twilio from "twilio";
 import { db, schema } from "@/db";
 import { devMode, hasTwilio, requireConfigured } from "./env";
+import { sendFailureMessage } from "./otp-errors";
 
 /** Normalize a US phone number to E.164 (+1XXXXXXXXXX). Returns null if it isn't a valid US number. */
 export function normalizeUsPhone(raw: string): string | null {
@@ -26,7 +27,7 @@ export async function sendCode(phone: string): Promise<SendResult> {
       return { ok: true };
     } catch (e) {
       console.error("Twilio send failed", e);
-      return { ok: false, error: "We couldn't text that number. Check it and try again." };
+      return { ok: false, error: sendFailureMessage((e as { code?: unknown } | null)?.code) };
     }
   }
   requireConfigured("Twilio Verify", false);
