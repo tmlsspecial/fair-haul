@@ -31,27 +31,34 @@ function Reasons({ list }: { list: string[] }) {
   );
 }
 
-function Buttons({ action, id }: { action: (f: FormData) => Promise<void>; id: string }) {
+/**
+ * Approve and Reject. Each button carries its own decision to the server (see actions.ts for why), and no field
+ * here is named "id" or "action": those names stand in for the form's own id and address in the browser.
+ * The hidden, switched-off first button makes Enter in the note box do nothing, so a decision is always a click.
+ */
+function Buttons({ action, id }: { action: (decision: string, f: FormData) => Promise<void>; id: string }) {
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="id" value={id} />
+    <form className="flex flex-wrap items-center gap-2">
+      <button type="submit" disabled hidden tabIndex={-1} aria-hidden="true" />
+      <input type="hidden" name="rowId" value={id} />
       <label htmlFor={`note-${id}`} className="sr-only">
         Note
       </label>
       <input id={`note-${id}`} name="note" placeholder="Note (optional)" className="field !min-h-11 max-w-[260px] !text-sm" />
-      <button name="action" value="approve" className="btn-primary !min-h-11 !px-4 !text-sm">
+      <button formAction={action.bind(null, "approve")} className="btn-primary !min-h-11 !px-4 !text-sm">
         Approve
       </button>
-      <button name="action" value="reject" className="btn-secondary !min-h-11 !px-4 !text-sm">
+      <button formAction={action.bind(null, "reject")} className="btn-secondary !min-h-11 !px-4 !text-sm">
         Reject
       </button>
     </form>
   );
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ note?: string }> }) {
   const session = await getSession();
   if (!session.admin) redirect("/admin/login");
+  const { note } = await searchParams;
 
   const [drivers, statements, [counts]] = await Promise.all([
     db.select().from(schema.drivers).where(eq(schema.drivers.status, "flagged")).orderBy(desc(schema.drivers.createdAt)).limit(100),
@@ -85,6 +92,12 @@ export default async function AdminPage() {
           </form>
         </div>
       </div>
+
+      {note === "nothing" ? (
+        <div role="status" className="rounded-2xl border border-bad/40 bg-card px-4 py-3 text-[15px] text-bad">
+          That click did not reach the server, so nothing was changed. Try the button again.
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         {[

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSession } from "@/lib/session";
+import { reviewDecision } from "@/lib/checks";
 
 const sha = (s: string) => createHash("sha256").update(s).digest();
 
@@ -26,10 +27,22 @@ async function requireAdmin() {
   if (!session.admin) redirect("/admin/login");
 }
 
-export async function reviewStatement(form: FormData) {
+/**
+ * Each button in the review queue calls its action with the decision already attached ("approve" or "reject"), so the
+ * decision cannot get lost on the way. It used to travel as the clicked button's own value, in a form that also had a
+ * field named "id". That field name hides the form's real id from the browser code that sends the form, the button's
+ * value was dropped, and the server read "no value" as "reject": every Approve click rejected. (Found Nov 30, 2026.)
+ */
+async function nothingDecided(what: string): Promise<never> {
+  console.error(`Review queue: no decision received for a ${what}. Nothing was changed.`);
+  redirect("/admin?note=nothing");
+}
+
+export async function reviewStatement(decision: string, form: FormData) {
   await requireAdmin();
-  const id = String(form.get("id"));
-  const action = form.get("action") === "approve" ? "approve" : "reject";
+  const id = String(form.get("rowId") ?? "");
+  const action = reviewDecision(decision);
+  if (!action || !id) return nothingDecided("statement");
   await db
     .update(schema.statements)
     .set({ status: action === "approve" ? "verified" : "rejected" })
@@ -38,10 +51,11 @@ export async function reviewStatement(form: FormData) {
   revalidatePath("/admin");
 }
 
-export async function reviewDriver(form: FormData) {
+export async function reviewDriver(decision: string, form: FormData) {
   await requireAdmin();
-  const id = String(form.get("id"));
-  const action = form.get("action") === "approve" ? "approve" : "reject";
+  const id = String(form.get("rowId") ?? "");
+  const action = reviewDecision(decision);
+  if (!action || !id) return nothingDecided("driver");
   await db
     .update(schema.drivers)
     .set(action === "approve" ? { status: "verified", verifiedAt: new Date() } : { status: "rejected" })

@@ -162,3 +162,11 @@ export const CDL_FLAG_LABELS: Record<string, string> = {
   cdl_screenshot: "CDL looks like a screenshot, not a photo",
   phone_reused_ip: "Many signups from the same network",
 };
+
+/**
+ * What the owner clicked in the review queue. Anything else (a missing or mangled value) is no decision at all,
+ * so nothing is changed: a rejection has to be asked for, it is never the fallback.
+ */
+export function reviewDecision(raw: unknown): "approve" | "reject" | null {
+  return raw === "approve" || raw === "reject" ? raw : null;
+}

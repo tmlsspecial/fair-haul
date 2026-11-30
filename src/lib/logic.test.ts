@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { namesMatch, companyKey } from "./names";
-import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext, commercialClass, classLogNote } from "./checks";
+import { runStatementChecks, checkCdl, type StatementNumbers, type CheckContext, commercialClass, classLogNote, reviewDecision } from "./checks";
 import { aggregateCarriers, rankCarriers, payTypeBands, peerComparison, paySnapshot, stateSummaries, windowStart, type StatementRow } from "./rankings";
 import { plural } from "./stats";
 
@@ -177,6 +177,18 @@ function makeRows(carrierId: string, drivers: number, weeks: number, netDollars:
       rows.push({ id: `${carrierId}-${d}-${w}`, carrierId, driverId: `${carrierId}-d${d}`, netCents: (netDollars + d * 10) * 100, payType, equipment: "dry_van", payPeriodEnd: "2026-11-22" });
   return rows;
 }
+
+describe("reviewDecision (what the owner clicked in the review queue)", () => {
+  it("reads the two buttons", () => {
+    expect(reviewDecision("approve")).toBe("approve");
+    expect(reviewDecision("reject")).toBe("reject");
+  });
+  it("treats a missing or unknown value as no decision at all, never as a rejection", () => {
+    // Nov 30, 2026: the browser dropped the clicked button's value, the server read "nothing" as "reject",
+    // and every Approve click rejected the driver or the statement.
+    for (const nothing of [null, undefined, "", "Approve", "approve ", "yes", 1, {}]) expect(reviewDecision(nothing)).toBeNull();
+  });
+});
 
 describe("rankings", () => {
   it("requires 4 statements from 2 drivers", () => {
