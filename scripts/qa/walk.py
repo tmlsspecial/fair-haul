@@ -286,6 +286,10 @@ class Walk:
         await self.shot("admin-numbers")
         await self.goto("/admin/numbers?days=28")
         await self.shot("admin-numbers-28-days")
+        # The owner's Stars page, as it ships: both switches off, the 12 items with their pictures and star prices.
+        # (Everything a driver sees of the star program is walked by stars.py, which switches it on.)
+        await self.goto("/admin/stars")
+        await self.shot("admin-stars")
 
 
 async def run(size: str):

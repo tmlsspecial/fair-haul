@@ -102,7 +102,7 @@ export function PrivacySection() {
 }
 
 /** Closing call to action: the founding hook, one button, and a one-tap invite. */
-export function FoundingSection({ foundingLeft, signedIn }: { foundingLeft: number; signedIn: boolean }) {
+export function FoundingSection({ foundingLeft, signedIn, starsOn = false }: { foundingLeft: number; signedIn: boolean; starsOn?: boolean }) {
   return (
     <section id="start" className="scroll-mt-20 border-t border-line">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-end justify-between gap-9 px-6 py-24 md:py-32">
@@ -110,8 +110,15 @@ export function FoundingSection({ foundingLeft, signedIn }: { foundingLeft: numb
           <h2 className="section-title !text-[clamp(38px,4.2vw,64px)]">{foundingLeft > 0 ? "Be one of the first 1,000." : "Put your pay on the record."}</h2>
           <p className="max-w-[600px] text-[18px] leading-relaxed text-muted">
             {foundingLeft > 0
-              ? `The first 1,000 verified drivers become Founding Drivers, with a numbered badge on their profile. ${foundingLeft.toLocaleString()} spots left.`
-              : "Every settlement you add makes the rankings sharper for the next driver on your lane."}
+              ? starsOn
+                ? `The first 1,000 verified drivers become Founding Drivers: a numbered badge, and stars for every statement that get you free trucker gear. ${foundingLeft.toLocaleString()} spots left.`
+                : `The first 1,000 verified drivers become Founding Drivers, with a numbered badge on their profile. ${foundingLeft.toLocaleString()} spots left.`
+              : "Every settlement you add makes the rankings sharper for the next driver on your lane."}{" "}
+            {starsOn && foundingLeft > 0 ? (
+              <Link href="/stars" className="tap whitespace-nowrap">
+                How stars work
+              </Link>
+            ) : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-4">

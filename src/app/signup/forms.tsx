@@ -6,15 +6,20 @@ import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { startPhone, verifyPhone, resendCode, submitCdl, setEquipment, type FormState } from "./actions";
 import { ErrorBox } from "@/components/site";
-import { readVisitNote } from "@/components/visit-tracker";
+import { readInvite, readVisitNote } from "@/components/visit-tracker";
 import { addTouch } from "@/lib/visit-source";
 
 const initial: FormState = {};
 
 /** Adds how this visit arrived (for example "instagram") to a sign-up form as it is sent. */
-const withVisit = (form: FormData) => addTouch(form, readVisitNote());
+const withVisit = (form: FormData) => {
+  const invite = readInvite(); // a founding driver's invite link opened on this device earlier
+  if (invite) form.set("inv", invite);
+  return addTouch(form, readVisitNote());
+};
 
-export function PhoneForm() {
+/** askInvite: the star program is on, so a driver who was told a founding driver's code can type it here. */
+export function PhoneForm({ askInvite = false }: { askInvite?: boolean }) {
   const [state, action, pending] = useActionState(startPhone, initial);
   return (
     <form action={(form) => action(withVisit(form))} className="relative flex flex-1 flex-col gap-5">
@@ -24,6 +29,17 @@ export function PhoneForm() {
         </label>
         <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(555) 555-5555" required className="field" />
       </div>
+      {askInvite ? (
+        <details className="text-[15px]">
+          <summary className="tap inline-block cursor-pointer text-muted">Have an invite code?</summary>
+          <div className="mt-3 flex flex-col gap-1.5">
+            <label htmlFor="invite" className="text-sm text-muted">
+              Invite code from a driver (optional)
+            </label>
+            <input id="invite" name="invite" className="field uppercase tracking-[0.18em]" maxLength={8} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+          </div>
+        </details>
+      ) : null}
       <ErrorBox message={state.error} />
       <div className="flex-1" />
       <button className="btn-primary w-full" disabled={pending}>

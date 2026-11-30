@@ -240,7 +240,42 @@ export default function Terms() {
         </li>
       </ul>
 
-      <h2>19. Contact</h2>
+      <h2 id="stars" className="scroll-mt-24">
+        19. Founding Driver stars
+      </h2>
+      <p>
+        The first 1,000 drivers whose CDL check passes are Founding Drivers. While the star program is running, Founding Drivers earn stars and can
+        exchange them for items in the store on the Service. Stars are a thank-you for contributing. They are not wages, and earning them does not make
+        you our employee or contractor.
+      </p>
+      <p>
+        <strong className="text-fg">Earning.</strong> You earn 2 stars for each of your statements that is verified, if its pay period ended no more than
+        28 days before you uploaded it, for no more than one statement per calendar week. You earn 1 star when a driver who signed up with your invite
+        link or code has a first statement verified. If a statement is later rejected, the stars it earned, and an invite star that rested on it, are
+        removed.
+      </p>
+      <p>
+        <strong className="text-fg">Stars never depend on what you report.</strong> You earn the same for a good week and a bad one, and for a good
+        rating and a bad one. Statements and ratings must be real (Section 4). Do not ask anyone to upload something untrue to earn stars.
+      </p>
+      <p>
+        <strong className="text-fg">The store.</strong> Items, their star prices and whether they are in stock are shown in the store and can change at
+        any time before you place an order. Pictures in the store are drawings of the kind of item; the item you receive may differ in brand, color or
+        detail. The lowest price is 10 stars. An order uses your stars when you place it. We ship at no charge to addresses in
+        the 50 United States and Washington DC. If we cannot ship an item, we cancel the order and return the stars. If an item arrives damaged or is
+        not what you ordered, email us within 30 days and we will replace it or return the stars.
+      </p>
+      <p>
+        <strong className="text-fg">Limits.</strong> Stars have no cash value, are not your property, and cannot be sold, transferred or combined
+        between accounts. One account per driver. We may remove stars, cancel orders and close accounts where stars were obtained with fake, duplicate
+        or altered statements, fake accounts, or by inviting yourself. You are responsible for any tax on items you receive.
+      </p>
+      <p>
+        <strong className="text-fg">Changes.</strong> We may change, pause or end the star program. If we end it, we will say so on the Service and you
+        will have at least 30 days to use the stars you hold. Closing your account ends your stars.
+      </p>
+
+      <h2>20. Contact</h2>
       <p>
         {LEGAL_ENTITY}
         <br />

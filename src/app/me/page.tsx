@@ -6,6 +6,8 @@ import { getSession } from "@/lib/session";
 import { EQUIPMENT, getDriver, getDriverStatements, foundingNumber } from "@/lib/data";
 import { formatUsd } from "@/lib/stats";
 import { logout } from "../signup/actions";
+import { Stars } from "@/components/stars";
+import { balanceOf, starSwitches } from "@/lib/star-program";
 
 export const metadata = { title: "My pay" };
 
@@ -29,6 +31,7 @@ export default async function MePage() {
   const founding = await foundingNumber(driver);
   const counted = rows.filter((r) => r.st.status === "verified" && r.st.netCents != null);
   const total = counted.reduce((s, r) => s + (r.st.netCents ?? 0), 0) / 100;
+  const starBalance = founding && (await starSwitches()).program ? await balanceOf(driver.id) : null;
 
   return (
     <StepShell step={driver.legalName ?? undefined}>
@@ -58,6 +61,16 @@ export default async function MePage() {
           <div className="num text-[32px] font-bold text-fg">{formatUsd(total)}</div>
         </div>
       </div>
+
+      {starBalance !== null ? (
+        <Link href="/stars" className="card flex items-center justify-between gap-3 px-4 py-3.5 text-fg no-underline">
+          <span className="text-[15px] font-semibold">Your stars</span>
+          <span className="flex items-center gap-3 text-[15px]">
+            <Stars n={starBalance} />
+            <span className="text-muted">See the gear</span>
+          </span>
+        </Link>
+      ) : null}
 
       <ul className="card flex flex-col px-4 py-1">
         {rows.length === 0 ? <li className="py-4 text-[15px] text-muted">No statements yet. Your first one takes about 30 seconds.</li> : null}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { spotsLeft, starSwitches } from "@/lib/star-program";
 import { SiteFooter } from "@/components/site";
 import { SiteHeader } from "@/components/site-header";
 import { ExitSign } from "@/components/rankings";
@@ -8,7 +9,7 @@ import { SettlementPaper } from "@/components/settlement-paper";
 import { HowItWorks, PrivacySection, FoundingSection } from "@/components/home-sections";
 import { Faq } from "@/components/faq";
 import { StateMap } from "@/components/state-map";
-import { driverHasVerifiedStatement, verifiedDriverCount, FOUNDING_LIMIT, EQUIPMENT, EQUIPMENT_KEYS, equipmentText, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
+import { driverHasVerifiedStatement, EQUIPMENT, EQUIPMENT_KEYS, equipmentText, getDriver, getPublicStats, getRankings, US_STATES, type Equipment } from "@/lib/data";
 import { RULES } from "@/lib/rankings";
 import { RUN_BY_CARRIER } from "@/lib/legal";
 import { stateShapes, MAP_VIEWBOX } from "@/lib/us-map";
@@ -20,7 +21,7 @@ export default async function Home() {
   const [driver, hasUploaded] = await Promise.all([getDriver(session.driverId), driverHasVerifiedStatement(session.driverId)]);
   // Signed-in drivers see their own equipment by default.
   const myEquipment = (driver?.equipment as Equipment | null) ?? "dry_van";
-  const foundingLeft = Math.max(FOUNDING_LIMIT - (await verifiedDriverCount()), 0);
+  const foundingLeft = await spotsLeft(); // the same count the Stars page and the owner page show
   // Logged-out visitors get no ranking data at all, not even hidden in the page.
   const [rankings, allStats] = await Promise.all([
     signedIn ? getRankings({ state: null, equipment: myEquipment, sort: "take_home" }) : null,
@@ -202,7 +203,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <FoundingSection foundingLeft={foundingLeft} signedIn={signedIn} />
+        <FoundingSection foundingLeft={foundingLeft} signedIn={signedIn} starsOn={(await starSwitches()).program} />
       </main>
       <SiteFooter />
     </>

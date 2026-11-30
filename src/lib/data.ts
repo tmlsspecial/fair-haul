@@ -1,5 +1,6 @@
-import { and, eq, gte, lte, ilike, or, inArray, desc, sql } from "drizzle-orm";
+import { and, eq, gte, ilike, or, inArray, desc, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { joinProgram, spotsLeft } from "./star-program";
 import {
   aggregateCarriers,
   paySnapshot,
@@ -270,23 +271,17 @@ export async function getPublicStats(opts: { equipment?: string; includeCarriers
 
 export type PublicStateStats = Awaited<ReturnType<typeof getPublicStats>>["states"][string];
 
-/** First 1,000 verified (non-demo) drivers are Founding Drivers. Returns their number, or null. */
-export const FOUNDING_LIMIT = 1000;
-export async function foundingNumber(driver: { id: string; status: string; verifiedAt: Date | null; isDemo: boolean } | null) {
+/**
+ * The first 1,000 verified (non-demo) drivers are Founding Drivers. Returns this driver's number, or null.
+ * The number is stored the moment a driver is verified and never changes. If a verified driver somehow has none
+ * yet, they take the next one here, the first time their badge is about to be shown, so no two drivers can ever
+ * be shown the same number.
+ */
+export async function foundingNumber(
+  driver: { id: string; status: string; verifiedAt: Date | null; isDemo: boolean; foundingNumber?: number | null } | null,
+) {
   if (!driver || driver.isDemo || driver.status !== "verified" || !driver.verifiedAt) return null;
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(schema.drivers)
-    .where(and(eq(schema.drivers.status, "verified"), eq(schema.drivers.isDemo, false), lte(schema.drivers.verifiedAt, driver.verifiedAt)));
-  const n = row?.n ?? 0;
-  return n > 0 && n <= FOUNDING_LIMIT ? n : null;
-}
-
-/** How many real verified drivers so far (for the founding-spots counter). */
-export async function verifiedDriverCount() {
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(schema.drivers)
-    .where(and(eq(schema.drivers.status, "verified"), eq(schema.drivers.isDemo, false)));
-  return row?.n ?? 0;
+  if (driver.foundingNumber) return driver.foundingNumber;
+  if ((await spotsLeft()) === 0) return null; // the usual case once the 1,000 are taken: one small query, no lock
+  return joinProgram(driver.id);
 }

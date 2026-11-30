@@ -11,9 +11,11 @@ import { checkCdl } from "@/lib/checks";
 import { nameKey } from "@/lib/names";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
-import { touchFrom } from "@/lib/visit-source";
+import { forCounting, touchFrom } from "@/lib/visit-source";
 import { isBot } from "@/lib/visit-rules";
 import { countCodeRequest } from "@/lib/visits";
+import { cleanInviteCode, inviteFromVisit } from "@/lib/stars";
+import { inviterFor, joinProgram } from "@/lib/star-program";
 
 export type FormState = { error?: string | null; info?: string | null };
 
@@ -23,16 +25,21 @@ export async function startPhone(_: FormState, form: FormData): Promise<FormStat
   const phone = normalizeUsPhone(String(form.get("phone") ?? ""));
   if (!phone) return { error: "Enter a 10-digit US mobile number." };
 
+  // An invite code is optional. If one was typed it has to be a real one, so a typo doesn't cost the inviter their star.
+  const typedInvite = String(form.get("invite") ?? "").trim();
+  if (typedInvite && !(await inviterFor(typedInvite))) return { error: "We couldn't find that invite code. Check it, or leave it empty." };
+
   const res = await sendCode(phone);
   if (!res.ok) return { error: res.error };
 
   const session = await getSession();
+  session.pendingInvite = cleanInviteCode(typedInvite) ?? undefined;
 
   // A number we have not seen before is a new sign-up reaching this step, so it is counted. Log-ins are not,
   // and neither are bots or the owner's own tests (the same rules as visit counting).
   try {
     const [known] = await db.select({ id: schema.drivers.id }).from(schema.drivers).where(eq(schema.drivers.phone, phone)).limit(1);
-    if (!known && !session.admin && !isBot((await headers()).get("user-agent"))) await countCodeRequest(touchFrom((name) => form.get(name)));
+    if (!known && !session.admin && !isBot((await headers()).get("user-agent"))) await countCodeRequest(forCounting(touchFrom((name) => form.get(name))));
   } catch (e) {
     console.error("Sign-up count failed", e);
   }
@@ -66,14 +73,18 @@ export async function verifyPhone(_: FormState, form: FormData): Promise<FormSta
   if (!driver) {
     // How this driver arrived (for example "instagram"), when the browser sent it. Labels only.
     const touch = typeof form.get("src") === "string" ? touchFrom((name) => form.get(name)) : null;
+    // Who invited them, if anyone: a code they typed, else the invite link they arrived by, else one opened earlier.
+    const invite = session.pendingInvite ?? inviteFromVisit(touch?.source, touch?.campaign) ?? String(form.get("inv") ?? "");
+    const labels = touch ? forCounting(touch) : null; // the inviter's code is kept as invitedBy, not as a campaign label
     [driver] = await db
       .insert(schema.drivers)
       .values({
         phone,
+        invitedBy: await inviterFor(invite).catch(() => null),
         signupIpHash: await ipHash(),
-        source: touch?.source ?? null,
-        campaign: touch?.campaign || null,
-        landing: touch?.landing ?? null,
+        source: labels?.source ?? null,
+        campaign: labels?.campaign || null,
+        landing: labels?.landing ?? null,
       })
       .returning();
   }
@@ -81,6 +92,7 @@ export async function verifyPhone(_: FormState, form: FormData): Promise<FormSta
   session.driverId = driver.id;
   session.pendingPhone = undefined;
   session.devCode = undefined;
+  session.pendingInvite = undefined;
   await session.save();
 
   if (driver.status === "rejected") redirect("/signup/rejected");
@@ -152,6 +164,9 @@ export async function submitCdl(_: FormState, form: FormData): Promise<FormState
       verifiedAt: flags.length ? null : new Date(),
     })
     .where(eq(schema.drivers.id, session.driverId));
+
+  // A verified driver takes the next founding spot (and their invite code) while there are spots, whether or not the star switch is on.
+  if (!flags.length) await joinProgram(session.driverId).catch((e) => console.error("Star program join failed", e));
 
   redirect("/signup/equipment");
 }

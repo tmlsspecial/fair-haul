@@ -4,6 +4,7 @@ import { getSession } from "@/lib/session";
 import { getDriver } from "@/lib/data";
 import { RUN_BY_CARRIER } from "@/lib/legal";
 import { PhoneForm } from "./forms";
+import { starSwitches } from "@/lib/star-program";
 
 export const metadata = { title: "Sign up or log in" };
 
@@ -25,7 +26,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <strong>Carrier pay is for verified drivers.</strong> Sign up with your phone and CDL to see what any carrier really pays. It takes about a minute.
         </div>
       ) : null}
-      <PhoneForm />
+      <PhoneForm askInvite={(await starSwitches()).program} />
       <Note>{RUN_BY_CARRIER ? "Your number is only used to sign in. We never share it with any carrier." : "Your number is only used to sign in. We never share it, and your carrier never sees it."}</Note>
     </StepShell>
   );

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { getSession } from "@/lib/session";
+import { awardForStatement, joinProgram, takeBackForStatement } from "@/lib/star-program";
 import { reviewDecision } from "@/lib/checks";
 
 const sha = (s: string) => createHash("sha256").update(s).digest();
@@ -48,6 +49,8 @@ export async function reviewStatement(decision: string, form: FormData) {
     .set({ status: action === "approve" ? "verified" : "rejected" })
     .where(eq(schema.statements.id, id));
   await db.insert(schema.reviewActions).values({ statementId: id, action, note: String(form.get("note") ?? "") || null });
+  // Stars follow the decision: an approved statement earns, a rejected one gives back what it earned.
+  await (action === "approve" ? awardForStatement(id) : takeBackForStatement(id)).catch((e) => console.error("Star update failed", e));
   revalidatePath("/admin");
 }
 
@@ -77,6 +80,19 @@ export async function reviewDriver(decision: string, form: FormData) {
     await db.update(schema.statements).set({ status: "rejected" }).where(eq(schema.statements.driverId, id));
   }
   await db.insert(schema.reviewActions).values({ driverId: id, action, note: String(form.get("note") ?? "") || null });
+  // Stars follow the decision here too: an approved driver takes a founding spot and their released statements earn;
+  // a rejected driver's statements give back anything they earned.
+  try {
+    const theirs = await db.select({ id: schema.statements.id, status: schema.statements.status }).from(schema.statements).where(eq(schema.statements.driverId, id));
+    if (action === "approve") {
+      await joinProgram(id);
+      for (const s of theirs) if (s.status === "verified") await awardForStatement(s.id);
+    } else {
+      for (const s of theirs) await takeBackForStatement(s.id);
+    }
+  } catch (e) {
+    console.error("Star update failed", e);
+  }
   revalidatePath("/admin");
 }
 

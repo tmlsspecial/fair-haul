@@ -11,7 +11,8 @@ What truck drivers really take home: verified settlement statements, ranked carr
 - **Payoff screen**: the driver's take-home against drivers like them (same state, equipment and pay type, widening to nationwide when there isn't enough data).
 - **Rankings**: nationwide by default, filter by state and equipment, sort by overall, take-home, home time or pay accuracy. Rolling 4 weeks. A carrier needs 4+ statements from 2+ drivers. Each driver counts once. States without enough data are greyed out.
 - **Carrier pages**: national and state rank, category ranks, pay ranges by driver type (hidden under 4 drivers, and locked until the visitor uploads a statement).
-- **Review queue** at `/admin` for the owner.
+- **Review queue** at `/admin` for the owner. Approve and Reject each send their own decision to the server (`reviewDecision` in `src/lib/checks.ts`); if no decision arrives, nothing is changed. Enter in the note box does nothing.
+- **Stars for Founding Drivers** (ships switched off): the first 1,000 verified drivers earn stars for statements and invites and exchange them for trucker gear at `/stars`. The owner runs it at `/admin/stars`. See "Star program" below.
 - **Numbers** at `/admin/numbers` for the owner: visits, each sign-up step, where visits came from, day by day. Last 7 or 28 days.
 
 Not built yet (on purpose, see the plan): carrier logins and DOT claims, hiring ads, the native app, voice notes, carrier template fingerprints (needs real data first).
@@ -40,9 +41,38 @@ Where a visit came from, most reliable signal first: `utm_source` (+ `utm_campai
 then the referring site, then the Instagram / Facebook / TikTok in-app browser, then a click id, else `direct`.
 Labels are lowercase letters, digits, dots, dashes and underscores, 40 characters at most; anything shaped like an email address
 or a phone number is refused. The invite and share buttons tag their links `?ref=invite` and `?ref=share`.
+A founding driver's own link is `?ref=invite.<their code>`. The code credits that driver and is not a campaign, so it is
+left out of the totals and of the new account's labels (`forCounting` in `src/lib/visit-source.ts`).
 
 Left out: bots, demo accounts, `/admin` pages, and the owner's visits on a browser logged in to `/admin`.
 Rules and their tests: `src/lib/visit-source.ts`, `src/lib/visit-rules.ts`. End-to-end check: `scripts/qa/visits.py`.
+
+## Star program
+
+For the first 1,000 drivers whose CDL check passes (Founding Drivers). Decided by the owner on Nov 30, 2026; the reasoning is in
+`docs/superpowers/specs/2026-11-30-star-program-design.md`.
+
+| Rule | Value |
+|---|---|
+| A verified statement | 2 stars, if its pay week ended no more than 28 days before the upload. One statement per calendar week earns. |
+| An invite | 1 star to the inviter when the invited driver's first statement is verified. |
+| The store | Items start at 10 stars. Free shipping to the 50 states and DC. The address is asked for at checkout only and erased 60 days after the order ships or is cancelled. |
+| What is reported | Plays no part. A good week and a bad week, a good rating and a bad one, earn the same. |
+
+- **Two switches, both off until the owner turns them on** at `/admin/stars`: the program (drivers see `/stars` and earn) and the
+  store (drivers can order). Turning the program on pays for statements from the last 4 pay weeks, counted from that day. Turning
+  it off hides everything, closes the store and keeps every driver's stars.
+- **Founding numbers are stored** (`drivers.founding_number`) the moment a driver is verified, whether or not the program is on, so
+  a number never changes. Migration `0005` numbered the drivers verified before that, in the order they were verified.
+- **The ledger** is `star_events`: a balance is the sum of a driver's rows. Unique indexes make each award happen once (per
+  statement, per driver and calendar week, per invited driver, per order).
+- **The 12 items** and their star prices are the owner's picks (`STARTER_PRODUCTS` in `src/lib/stars.ts`); he edits prices, stock,
+  sizes and what shows on the owner page. Each has a picture in `public/store/`: a drawing of the kind of item, not a photo of a
+  product. To use a photo of the real item, add the file there and store its name in `products.photo`.
+- **Orders**: the owner sees each one with the address to ship to, marks it shipped (with a tracking number if he has one) or
+  cancels it, which gives the stars and the item back.
+- Rules and their tests: `src/lib/stars.ts`, `src/lib/invite-code.ts`. Database work: `src/lib/star-program.ts`, tested against a
+  real database by `sh scripts/qa/db-tests.sh`. The whole thing in a browser: `scripts/qa/stars.py`.
 
 ## Run it locally
 

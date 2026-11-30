@@ -145,6 +145,17 @@ async def main():
         check(counts("instagram", "", "/")["visits"] == 1, "a link opened inside Instagram is filed under instagram")
         await ctx.close()
 
+        # 8a. A founding driver's invite link. The six characters after "invite." are that driver's code, not a campaign.
+        ctx = await browser.new_context(user_agent=PHONE_UA, **PHONE)
+        page = await ctx.new_page()
+        watch(page)
+        await counted(page, lambda: page.goto(BASE + "/?ref=invite.k7m2xq", wait_until="domcontentloaded"))
+        await page.wait_for_timeout(400)
+        kept = await page.evaluate("window.localStorage.getItem('fh_invite')")
+        check(counts("invite", "", "/")["visits"] == 1 and sql("select count(*) from visit_days where source = 'invite' and campaign <> ''")[0][0] == "0", "an invite link counts one visit under invite, with the driver's code left out of the totals")
+        check(kept == "k7m2xq", f"the browser keeps the code so the driver can be credited at sign-up: {kept}")
+        await ctx.close()
+
         # 8b. A script that fills in the sign-up form (it announces itself as HeadlessChrome) adds nothing.
         ctx = await browser.new_context(**PHONE)
         page = await ctx.new_page()

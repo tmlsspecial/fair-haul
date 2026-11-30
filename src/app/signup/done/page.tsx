@@ -6,6 +6,7 @@ import { CheckIcon } from "@/components/icons";
 import { getSession } from "@/lib/session";
 import { EQUIPMENT, getDriver, foundingNumber } from "@/lib/data";
 import { FoundingBadge } from "@/components/founding-badge";
+import { starSwitches } from "@/lib/star-program";
 
 export const metadata = { title: "You're verified" };
 
@@ -29,6 +30,7 @@ export default async function DonePage() {
   if (!driver.equipment) redirect("/signup/equipment");
   const review = driver.status === "flagged";
   const founding = await foundingNumber(driver);
+  const starsOn = (await starSwitches()).program;
 
   return (
     <StepShell>
@@ -39,6 +41,7 @@ export default async function DonePage() {
         <p className="max-w-[300px] text-[15px] leading-normal text-muted">
           {review
             ? "We need a quick manual check on your CDL. You can upload now, and your statements will count once it's done."
+            : founding && starsOn ? "That number is yours for good, and every statement you add earns 2 stars toward free gear. An upload takes about 30 seconds."
             : founding ? "You're one of the first drivers on FAIR HAUL, and that number is yours for good. Every upload from here takes about 30 seconds." : "You only do this once. Every upload from here takes about 30 seconds."}
         </p>
       </div>

@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/session";
-import { touchFrom } from "@/lib/visit-source";
+import { forCounting, touchFrom } from "@/lib/visit-source";
 import { fromOurSite, isBot } from "@/lib/visit-rules";
 import { countSignupView, countVisit } from "@/lib/visits";
 
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const session = await getSession();
   if (session.admin) return done();
 
-  const touch = touchFrom((name) => sent[name]);
+  const touch = forCounting(touchFrom((name) => sent[name]));
   if (sent.e === "visit_started") await countVisit(touch, Boolean(session.driverId));
   else await countSignupView(touch);
   return done();

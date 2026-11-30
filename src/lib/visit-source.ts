@@ -4,7 +4,18 @@
  * detail ("ta-joliet") and the kind of page it started on ("/rankings").
  */
 
+import { cleanInviteCode } from "./invite-code";
+
 export type Touch = { source: string; campaign: string; landing: string };
+
+/**
+ * The labels as they are stored. A founding driver's invite link carries that driver's personal code where a
+ * campaign name would go. The code is there to credit the driver, so it is left out of anything that is counted
+ * or kept as a label: otherwise every driver's code would become its own "campaign" in the totals.
+ */
+export function forCounting(touch: Touch): Touch {
+  return touch.source === "invite" && cleanInviteCode(touch.campaign) ? { ...touch, campaign: "" } : touch;
+}
 
 /**
  * A short, safe label: lowercase letters, digits, dots, dashes and underscores.

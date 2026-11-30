@@ -14,9 +14,9 @@ export const DISPUTES_EMAIL = "disputes@fairhaul.net";
 export const SITE_URL = "https://fairhaul.net";
 export const GOVERNING_STATE = "Illinois";
 export const VENUE_COUNTY = "Will County, Illinois";
-export const LAST_UPDATED = "November 29, 2026";
+export const LAST_UPDATED = "November 30, 2026";
 /** The Privacy Policy changes on its own schedule (visit counting was added on this date). */
-export const PRIVACY_UPDATED = "November 29, 2026";
+export const PRIVACY_UPDATED = "November 30, 2026";
 /** Disclosed in the Terms and Privacy pages: the owner of FAIR HAUL also owns a trucking carrier. */
 export const OWNER_CARRIER: string = "PAGNALI TRANS INC";
 /**

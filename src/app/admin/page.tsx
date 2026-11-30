@@ -87,6 +87,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link href="/admin/numbers" className="btn-secondary !min-h-11 !text-sm">
             Numbers
           </Link>
+          <Link href="/admin/stars" className="btn-secondary !min-h-11 !text-sm">
+            Stars
+          </Link>
           <form action={adminLogout}>
             <button className="btn-secondary !min-h-11 !text-sm">Log out</button>
           </form>

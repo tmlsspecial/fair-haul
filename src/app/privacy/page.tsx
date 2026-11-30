@@ -34,6 +34,10 @@ export default function Privacy() {
         <li>The public only ever sees totals, medians and ranges, and only once enough different drivers have reported on a carrier.</li>
         <li>{RUN_BY_CARRIER ? "Other carriers" : "Carriers"} never learn who uploaded a statement or who rated them.</li>
         <li>We count visits ourselves, as daily totals. No advertising trackers, no outside analytics service, no tracking cookies.</li>
+        <li>
+          If you use stars to get gear, we ask for a shipping address at checkout, and only then. We use it to ship that order and erase it 60 days
+          after the order ships.
+        </li>
         <li>You can delete your account and everything tied to it at any time by contacting us.</li>
       </ul>
 
@@ -81,6 +85,13 @@ export default function Privacy() {
         information is not personal information about you.
       </p>
       <p>
+        <strong className="text-fg">Stars, invites and store orders.</strong> For Founding Drivers we keep a record of the stars earned and used, and
+        which statement or invite each came from. If you signed up with another driver&apos;s invite link or code, we record that so they can be
+        credited; that driver sees how many drivers joined through them, never who. When you exchange stars for an item, you type the name and address
+        to ship it to. That is the only time we ask where you live. The people who run {BRAND} pack the orders, so they see the name and address on
+        an order (<Link href="#ownership">Section 6</Link> says who that is).
+      </p>
+      <p>
         <strong className="text-fg">Messages you send us.</strong> If you email us, we keep the email and our reply so we can help you and keep a record of
         the request.
       </p>
@@ -111,6 +122,11 @@ export default function Privacy() {
         We do not use your information for advertising, we do not build marketing profiles of you, and we do not make automated decisions about you
         that have legal or similarly significant effects without human review. Statements that fail automated checks are held for a person to look at;
         they are not silently rejected.
+      </p>
+
+      <p>
+        A shipping address is used only to ship the order it was typed for. An invite record is used only to credit the driver who invited you and to
+        catch drivers inviting themselves.
       </p>
 
       <h2>4. Automated reading (AI)</h2>
@@ -151,6 +167,11 @@ export default function Privacy() {
           this Policy.
         </li>
       </ul>
+
+      <p>
+        <strong className="text-fg">Shipping.</strong> When we ship a store order, the delivery company (for example the Postal Service or UPS) gets
+        the name and address on the package.
+      </p>
 
       <h2 id="ownership" className="scroll-mt-24">
         6. Ownership disclosure
@@ -205,6 +226,10 @@ export default function Privacy() {
         Visit counting (Section 1) sets no cookie of its own. It uses a short note in your browser tab&apos;s temporary storage that disappears when
         the tab is closed.
       </p>
+      <p>
+        If you open a driver&apos;s invite link, your browser also stores that driver&apos;s six-character invite code, so they are credited if you
+        sign up later. The code identifies them, not you. We use the stored copy only if you sign up, and we do not count visits by code.
+      </p>
 
       <h2>8. How long we keep information</h2>
       <ul className="list-disc space-y-2 pl-6">
@@ -224,6 +249,10 @@ export default function Privacy() {
         <li>
           <strong className="text-fg">Visit totals</strong> are daily counts that identify no one, and we keep them. The arrival label saved with an
           account is deleted with the account.
+        </li>
+        <li>
+          <strong className="text-fg">Shipping addresses</strong> are erased 60 days after the order is shipped or cancelled. The order line (item,
+          stars, date) and your star history are kept while your account is active.
         </li>
         <li>
           <strong className="text-fg">After deletion</strong> (Section 9), we may keep file fingerprints and salted IP hashes, which do not identify you, so

@@ -8,6 +8,7 @@ import { getSession, ipHash } from "@/lib/session";
 import { readSettlement, sniffType } from "@/lib/ai";
 import { createUnverifiedCarrier, findCarrierByDot, findCarrierByMc, findCarrierByName, findCarriers, type CarrierSearch } from "@/lib/fmcsa";
 import { parseCarrierQuery } from "@/lib/carrier-search";
+import { awardForStatement } from "@/lib/star-program";
 import { runStatementChecks } from "@/lib/checks";
 import { devMode } from "@/lib/env";
 import { EQUIPMENT } from "@/lib/data";
@@ -244,6 +245,10 @@ export async function confirmStatement(_: FormState, form: FormData): Promise<Fo
       confirmedAt: new Date(),
     })
     .where(eq(schema.statements.id, st.id));
+
+  // Stars for a verified statement (founding drivers, recent pay weeks). A statement held for review earns when the
+  // owner approves it. A problem here must never stop the upload itself.
+  if (!flags.length) await awardForStatement(st.id).catch((e) => console.error("Star award failed", e));
 
   redirect(`/upload/${st.id}/rate`);
 }

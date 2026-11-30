@@ -6,7 +6,10 @@ import { notFound, redirect } from "next/navigation";
 import { StepShell } from "@/components/site";
 import { RangeBar } from "@/components/range-bar";
 import { getSession } from "@/lib/session";
-import { equipmentText, PAY_TYPES, US_STATES, getCarrierProfile, getComparisonForStatement } from "@/lib/data";
+import { equipmentText, PAY_TYPES, US_STATES, getCarrierProfile, getComparisonForStatement, getDriver } from "@/lib/data";
+import { StarsEarned } from "@/components/stars";
+import { STARS, nextLine } from "@/lib/stars";
+import { balanceOf, starSwitches, statementStars, storeProducts } from "@/lib/star-program";
 import { RULES } from "@/lib/rankings";
 import { formatUsd, plural } from "@/lib/stats";
 
@@ -36,6 +39,12 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       ].join(" · ")
     : "";
   const diff = cmp ? net - cmp.p50 / 100 : 0;
+
+  // Founding drivers see what this statement earned them, while the star program is on.
+  const member = (await starSwitches()).program ? await getDriver(session.driverId) : null;
+  const starInfo = member?.foundingNumber
+    ? await Promise.all([statementStars(st.id), balanceOf(member.id), storeProducts()]).then(([result, balance, gear]) => ({ result, balance, next: nextLine(balance, gear) }))
+    : null;
 
   return (
     <StepShell>
@@ -118,8 +127,11 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       ) : null}
 
+      {starInfo ? <StarsEarned result={starInfo.result} balance={starInfo.balance} perStatement={STARS.perStatement} next={starInfo.next} /> : null}
+
       {carrier ? (
         <InviteDrivers
+          inviteCode={starInfo ? member?.inviteCode ?? null : null}
           carrier={carrier.legalName}
           drivers={Math.max(profile?.agg?.driverCount ?? 1, 1)}
           needDrivers={RULES.minDrivers}

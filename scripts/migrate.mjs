@@ -40,6 +40,13 @@ const pool = new pg.Pool({
 });
 try {
   await migrate(drizzle(pool), { migrationsFolder: "./drizzle" });
+  // Store orders: a shipping address is erased 60 days after its order is shipped or cancelled (lib/stars.ts says 60).
+  // The app also does this whenever an order is placed or the owner opens his orders; this covers a quiet stretch.
+  const erased = await pool.query(
+    `update orders set ship_name = null, ship_line1 = null, ship_line2 = null, ship_city = null, ship_state = null, ship_zip = null, address_erased_at = now()
+     where status in ('shipped', 'cancelled') and closed_at < now() - interval '60 days' and address_erased_at is null`,
+  );
+  if (erased.rowCount) console.log(`🧹 Erased the shipping address on ${erased.rowCount} old store order(s).`);
   console.log("✅ Database migrations applied.");
 } catch (e) {
   console.error("❌ Couldn't set up the database:", e.cause?.message ?? e.message);

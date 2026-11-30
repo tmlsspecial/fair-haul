@@ -157,6 +157,9 @@ def statement(sid: str) -> list[str]:
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     fmcsa_stub.serve(STUB_PORT)
+    # Start from no test drivers: the fifth sign-up from one network in a day is held for review, and a held driver's
+    # statements are held too, which is not what this script is checking.
+    subprocess.run(["sh", str(APP / "scripts/qa/reset-local.sh")], check=True, capture_output=True)
     # Carriers this script created on an earlier run would otherwise be "already on the site".
     sql("delete from carriers where is_demo = false and dot in ('53467','3687357','1285010','80806','54283','777123') and id not in (select carrier_id from statements where carrier_id is not null)")
     server = subprocess.Popen(

@@ -6,6 +6,7 @@ export type SessionData = {
   driverId?: string;
   pendingPhone?: string; // phone waiting for its code
   devCode?: string; // dev mode only: the code, shown on screen instead of texted
+  pendingInvite?: string; // an invite code typed at sign-up, kept until the account is created
   admin?: boolean;
 };
 

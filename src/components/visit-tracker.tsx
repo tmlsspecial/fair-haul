@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { firstTouch, type Touch } from "@/lib/visit-source";
+import { cleanInviteCode } from "@/lib/invite-code";
 
 /**
  * Counts a visit once per browser tab, with no cookie and nothing that identifies the visitor.
@@ -11,7 +12,18 @@ import { firstTouch, type Touch } from "@/lib/visit-source";
  */
 
 const KEY = "fh_visit";
+/** The one thing that outlives the tab: a founding driver's invite code, so they get credit if the friend signs up later. */
+const INVITE_KEY = "fh_invite";
 type VisitNote = Touch & { su?: 1 };
+
+/** The invite code from an invite link opened on this device, if any. Six characters; it says nothing about the visitor. */
+export function readInvite(): string | null {
+  try {
+    return window.localStorage.getItem(INVITE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 /** Used when the browser refuses tab storage, so a visit is still counted only once per page load. */
 let memory: VisitNote | null = null;
@@ -53,6 +65,11 @@ export function VisitTracker() {
       note = firstTouch({ href: window.location.href, referrer: document.referrer, userAgent: navigator.userAgent });
       save(note);
       send("visit_started", note);
+      if (note.source === "invite" && cleanInviteCode(note.campaign)) {
+        try {
+          window.localStorage.setItem(INVITE_KEY, note.campaign);
+        } catch {}
+      }
     }
     if (pathname.startsWith("/signup") && !note.su) {
       save({ ...note, su: 1 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { inviteMessage } from "@/lib/invite-code";
 
 /**
  * Growth loop on the result page: a carrier is ranked once enough statements from enough drivers
@@ -8,6 +9,7 @@ import { useState } from "react";
  * message; falls back to copy. The bar counts statements, which is what a carrier usually still needs.
  */
 export function InviteDrivers({
+  inviteCode = null,
   carrier,
   drivers,
   needDrivers,
@@ -16,6 +18,8 @@ export function InviteDrivers({
   weeks,
   ranked,
 }: {
+  /** A founding driver's own code: the link then credits them, and they earn a star when the friend adds a statement. */
+  inviteCode?: string | null;
   carrier: string;
   drivers: number;
   needDrivers: number;
@@ -28,7 +32,8 @@ export function InviteDrivers({
   const driversLeft = Math.max(needDrivers - drivers, 0);
   const filled = Math.min(statements, needStatements);
   const share = async () => {
-    const text = `I put my settlement on FAIR HAUL to see if ${carrier} pays fair. It's free and your name is never shown. Takes 30 seconds: ${window.location.origin}/?ref=invite`;
+    const link = `${window.location.origin}/?ref=invite${inviteCode ? `.${inviteCode.toLowerCase()}` : ""}`;
+    const text = inviteMessage({ link, carrier, rewarded: Boolean(inviteCode) });
     if (navigator.share) {
       try {
         await navigator.share({ text });
@@ -65,6 +70,7 @@ export function InviteDrivers({
           {copied ? "Copied. Paste it in a text" : "Text it to a driver"}
         </button>
       </div>
+      {inviteCode ? <p className="text-[13.5px] leading-normal text-muted">You get 1 star when they add their first statement.</p> : null}
       {ranked ? null : (
         <div className="flex gap-1.5" aria-hidden="true">
           {Array.from({ length: needStatements }, (_, i) => (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTouch, cleanLabel, firstTouch, normalizeLanding, touchFrom } from "./visit-source";
+import { addTouch, cleanLabel, firstTouch, forCounting, normalizeLanding, touchFrom } from "./visit-source";
 
 const HOME = "https://fairhaul.test/";
 
@@ -143,5 +143,19 @@ describe("firstTouch", () => {
 
   it("records the landing page as a pattern, never with an id", () => {
     expect(firstTouch({ href: HOME + "carriers/7654321?ref=invite" })).toEqual({ source: "invite", campaign: "", landing: "/carriers/:id" });
+  });
+});
+
+describe("forCounting", () => {
+  it("leaves a founding driver's invite code out of the counts: it credits a driver, it is not a campaign", () => {
+    expect(forCounting({ source: "invite", campaign: "k7m2xq", landing: "/" })).toEqual({ source: "invite", campaign: "", landing: "/" });
+    expect(forCounting(firstTouch({ href: "https://fairhaul.net/?ref=invite.K7M2XQ", referrer: "", userAgent: "" }))).toEqual({ source: "invite", campaign: "", landing: "/" });
+  });
+  it("keeps every other label as it is", () => {
+    const flyer = { source: "flyer", campaign: "ta-joliet", landing: "/" };
+    expect(forCounting(flyer)).toEqual(flyer);
+    expect(forCounting({ source: "instagram", campaign: "k7m2xq", landing: "/" }).campaign).toBe("k7m2xq"); // code-shaped, but not an invite
+    expect(forCounting({ source: "invite", campaign: "", landing: "/signup" })).toEqual({ source: "invite", campaign: "", landing: "/signup" });
+    expect(forCounting({ source: "invite", campaign: "truck-stop-cards", landing: "/" }).campaign).toBe("truck-stop-cards"); // a real campaign under invite
   });
 });
