@@ -14,8 +14,8 @@ export default function Home() {
         The driver pay rankings are closed, and new sign-ups are off. FAIR HAUL is being rebuilt.
       </p>
       <p className="max-w-[520px] text-[15px] leading-relaxed text-muted">
-        Signed up as a driver and want your information deleted, or have a question? Write to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Every driver account and all pay information from the old site were deleted on December 29, 2026. Questions? Write
+        to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <p className="font-mono text-[12.5px] text-muted">© {new Date().getFullYear()} FAIR HAUL</p>
     </main>

@@ -20,9 +20,8 @@ The site is being rebuilt as a paid trucking school. Until that is designed and 
 All of it is in git: the tag `old-pay-site` is the last commit that had it, and the branches `saved/*` hold its
 earlier looks.
 
-The live database still has the old site's tables (`src/db/schema.ts` still describes them, and `src/lib/visits.ts`
-still reads `drivers` in a report nothing calls). Dropping them deletes the drivers' accounts and pay figures for
-good, so it waits for the owner's explicit go-ahead; it is a new migration, and deploying it is what deletes.
+Its data is gone: migration `0006_drop_pay_site` dropped the old tables (drivers, statements, ratings, carriers,
+review actions, the star store) on Dec 29, 2026, after the owner confirmed it. `visit_days` was kept.
 
 ## Run it locally
 
