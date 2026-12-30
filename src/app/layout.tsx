@@ -7,9 +7,8 @@ import "./globals.css";
 import { VisitTracker } from "@/components/visit-tracker";
 
 export const metadata: Metadata = {
-  title: { default: "FAIR HAUL — what truck drivers really take home", template: "%s · FAIR HAUL" },
-  description:
-    "Real pay from verified truck driver settlement statements. See which carriers actually pay, nationwide and by state.",
+  title: { default: "FAIR HAUL", template: "%s · FAIR HAUL" },
+  description: "FAIR HAUL is being rebuilt. Something new for trucking is on the way.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b0d0c" };
